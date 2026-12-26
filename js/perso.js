@@ -1,6 +1,6 @@
 // Les gens : le joueur, les marchands et les pêcheurs du coin. Six morceaux articulés, tout le reste est peint dedans
 const Perso = (() => {
-  const { lam, ink } = W, { vcol, mergeC } = W.formes, M = new T3.Matrix4(), E = new T3.Euler(), mat = lam({ color: '#fff', vertexColors: true });
+  const { lam, ink } = W, { vcol, mergeC } = W.formes, M = new T3.Matrix4(), E = new T3.Euler(), mat = lam({ color: '#fff', vertexColors: true }), peau = lam({ color: '#fff', vertexColors: true }, { f: 'sN=0.;' });
   // petit atelier : on ajoute des pièces de couleur, on obtient une seule forme
   const Atelier = () => { const L = [], A = { L, g(g, c, p = [0, 0, 0], r, s) { if (!g.attributes.uv) g.setAttribute('uv', new T3.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); if (s) g.scale(...(Array.isArray(s) ? s : [s, s, s])); if (r) g.applyMatrix4(M.makeRotationFromEuler(E.set(...r))); g.translate(...p); const k = c.isColor ? c : C(c); L.push(vcol(g, typeof c === 'function' ? c : () => k)); return A; },
     b: (w, h, d, c, p, r) => A.g(new T3.BoxGeometry(w, h, d), c, p, r), c: (a, b, h, c, p, r, n = 10) => A.g(new T3.CylinderGeometry(a, b, h, n), c, p, r), s: (r, c, p, s, n = 12) => A.g(new T3.SphereGeometry(r, n, Math.round(n * .7)), c, p, 0, s), k: (r, h, c, p, q) => A.g(new T3.CapsuleGeometry(r, h, 3, 9), c, p, q),
@@ -8,7 +8,7 @@ const Perso = (() => {
   // o : peau, haut, bas, bottes, chapeau (couleur), coiffe (cap, paille, bonnet, marin, rien), poil (moustache, barbe, rien), cheveux, sac, gros
   function faire(o) {
     o = { peau: '#ffc48f', haut: '#ff5140', bas: '#3f5fb8', bottes: '#6b4226', chapeau: '#28b7a8', coiffe: 'cap', cheveux: '#5a3420', gros: 1, ...o }; const g = new T3.Group(), q = {}, H = .84, sombre = '#16213f', ombre = c => C(c).multiplyScalar(.72);
-    const piv = (n, x, y, z, a, par = g) => { const k = new T3.Group(); k.position.set(x, y, z); k.add(a.fin()); par.add(k); q[n] = k; return k; };
+    const piv = (n, x, y, z, a, par = g) => { const k = new T3.Group(); k.position.set(x, y, z); k.add(a.fin(2.4, peau)); par.add(k); q[n] = k; return k; };
     const B = o.gros, t = Atelier().k(.21 * B, .26, o.haut, [0, .26, 0]).c(.215 * B, .2 * B, .16, o.bas, [0, .02, 0], 0, 14).c(.222 * B, .222 * B, .05, '#6b4226', [0, .1, 0], 0, 14).b(.07, .06, .03, '#ffc928', [0, .1, -.215 * B]);
     if (o.gilet) t.c(.232 * B, .225 * B, .3, o.gilet, [0, .28, 0], 0, 14).b(.1, .1, .04, ombre(o.gilet), [.1, .26, -.215 * B]).b(.1, .1, .04, ombre(o.gilet), [-.1, .26, -.215 * B]).b(.04, .34, .03, o.haut, [0, .3, -.225 * B]);
     if (o.tablier) t.b(.3, .42, .04, o.tablier, [0, .16, -.21 * B]); if (o.sac) t.g(new T3.SphereGeometry(.2, 12, 9), o.sac, [0, .3, .27], 0, [1, 1.15, .72]).b(.26, .13, .08, ombre(o.sac), [0, .22, .4]).k(.055, .3, '#fff1cf', [0, .54, .28], [0, 0, 1.57]).c(.012, .02, 1.25, '#ff7a3c', [.2, .62, .3], [.12, 0, -.12], 6).c(.022, .024, .28, '#c98f52', [.13, .1, .24], [.12, 0, -.12], 7);

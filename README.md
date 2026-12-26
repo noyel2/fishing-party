@@ -4,8 +4,9 @@ Jeu de pêche en monde ouvert, pensé pour le téléphone. Une île entière à 
 Ouvre `index.html` : aucune installation, aucune compilation.
 
 ## Se promener
-- **Marcher** : pouce gauche. **Regarder** : pouce droit. Ordinateur : ZQSD ou flèches, souris, E pour agir, F pour pêcher, M carte, I sac.
-- **Pêcher** : le bouton rouge apparaît dès qu'il y a de l'eau devant toi. La caméra glisse jusqu'à la canne. « Marcher » pour repartir.
+- Vue de dessus, le nord toujours en haut. **Marcher** : pose le pouce n'importe où et glisse. **Zoomer** : pince à deux doigts, ou molette. Ordinateur : ZQSD ou flèches, E pour agir, F pour pêcher, M carte, I sac.
+- Les arbres se baissent quand ils cachent le personnage. Pastille jaune : boutique. Pastille rouge : un service à rendre.
+- **Pêcher** : le bouton rouge apparaît dès qu'il y a de l'eau devant toi. La caméra plonge sur le personnage et arrive dans ses yeux. « Marcher » pour repartir.
 - **Monter sa canne** : leurre pour la surface, bouchon et appât pour choisir la profondeur (surface, entre deux eaux, fond).
 - Le monde, les boutiques et les règles sont décrits dans [MONDE.md](MONDE.md).
 
