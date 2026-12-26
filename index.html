@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Fishing Party</title>
-<meta name="claude:search" content="Jeu de pêche en 3D, en français, pensé pour le téléphone. Une île ouverte vue de dessus : on touche l’eau n’importe où et la caméra descend derrière le pêcheur pour lancer à la première personne. Canne qui plie, fil élastique, poissons qui résistent, cycle jour et nuit, bateaux, marché, enchères, tournois. Open world 3D fishing game, realistic rod physics, cartoon style.">
+<meta name="claude:search" content="Jeu de pêche en 3D, en français, pensé pour le téléphone. Une île ouverte vue de dessus : on touche l’eau n’importe où et la caméra descend derrière le pêcheur pour lancer à la première personne. On lève la canne, on fouette, on tente le poisson dans un hublot sous-marin, on ferre, on tourne le moulinet et on contre ses départs. cycle jour et nuit, bateaux, marché, enchères, tournois. Open world 3D fishing game, realistic rod physics, cartoon style.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#58c4ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="game" aria-label="Île en 3D : glisse pour marcher ; en mode pêche, tire vers le bas pour armer, lâche pour lancer, tourne le moulinet pour ramener"></canvas>
+<canvas id="game" aria-label="Île en 3D : glisse pour marcher ; en mode pêche, tire vers le bas pour armer, fouette vers le haut pour lancer, tourne le moulinet pour ramener"></canvas>
 <div id="load"><div>Fishing Party<small>On remplit la mer…</small></div></div>
 <div id="joy" hidden><i id="knob"></i></div>
 <div id="bang" hidden><i></i><b>!</b></div>
@@ -22,7 +22,7 @@
 </div>
 <div id="tour" hidden></div>
 <div id="coach" role="status" hidden><b id="ctxt2"></b></div>
-<div id="fight" hidden><div id="bar"><i id="needle"></i></div><b id="fdist"></b></div>
+<div id="fight" hidden><div id="bar"><i id="needle"></i></div><div id="fpips" aria-hidden="true"></div><b id="fdist"></b></div>
 <div id="prompt"><button id="alt" class="btn alt" hidden></button><button id="act" class="btn" hidden><span id="atxt"></span><small id="asub"></small></button></div>
 <button id="back" class="btn alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l-7 7 7 7M4 12h17"/></svg>Ranger la canne</button>
 <button id="again" class="btn alt">Ramener</button>

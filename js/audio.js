@@ -1,7 +1,7 @@
 'use strict';
 // Sons et musique entièrement synthétisés : aucun fichier audio à charger.
 const Snd = (() => {
-  let ac, out, mus, noiseBuf, on = true, step = 0, next = 0, party = false;
+  let ac, out, mus, noiseBuf, hO, hG, wG, on = true, step = 0, next = 0, party = false;
   function init() {
     if (ac) { if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -9,6 +9,9 @@ const Snd = (() => {
     mus = ac.createGain(); mus.gain.value = .32; mus.connect(out);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // Fil qui chante et clapotis : deux sons continus, dosés en direct
+    hO = ac.createOscillator(); hO.type = 'sawtooth'; hG = ac.createGain(); hG.gain.value = 0; const hf = ac.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = 900; hf.Q.value = 2; hO.connect(hf).connect(hG).connect(out); hO.start();
+    const ws = ac.createBufferSource(), wf = ac.createBiquadFilter(), lf = ac.createOscillator(), lg = ac.createGain(); ws.buffer = noiseBuf; ws.loop = true; wf.type = 'lowpass'; wf.frequency.value = 420; wG = ac.createGain(); wG.gain.value = 0; lf.frequency.value = .23; lg.gain.value = 190; lf.connect(lg).connect(wf.frequency); lf.start(); ws.connect(wf).connect(wG).connect(out); ws.start();
     next = ac.currentTime + .1; setInterval(sched, 90);
   }
   function tone(f, d = .15, type = 'sine', v = .3, f2 = f, at = 0, dest = out) {
@@ -59,6 +62,9 @@ const Snd = (() => {
     coin(i = 0) { tone(1250 + i * 45, .07, 'square', .07, undefined, 0); tone(1870 + i * 45, .12, 'square', .07, undefined, .05); },
     buy() { [0, 7, 12].forEach((n, i) => tone(hz(n + 12), .15, 'square', .12, undefined, i * .07)); }, no() { tone(160, .16, 'square', .14, 110); },
     drag(k) { for (let i = 0; i < 5; i++) tone(1500 + k * 900, .018, 'square', .035, 900, i * .028); noise(.14, .05 + k * .05, 3800, 2600); }, whoosh() { noise(1.1, .16, 300, 1500); },
+    line(k, water) { if (!ac) return; const t = ac.currentTime; hG.gain.setTargetAtTime(k > .3 ? Math.min(.09, (k - .3) * .13) : 0, t, .06); hO.frequency.setTargetAtTime(150 + k * 330, t, .05); wG.gain.setTargetAtTime(water ? .22 : 0, t, .6); },
+    whip() { noise(.22, .5, 900, 6500); noise(.9, .12, 5200, 2200, .16); }, run() { noise(.5, .45, 700, 2400); tone(90, .35, 'sine', .5, 45); }, boom() { noise(.7, .7, 1900, 260); tone(150, .4, 'sine', .6, 40); },
+    tick(i) { tone(600 + i * 42, .03, 'square', .06); }, stamp() { tone(120, .2, 'sine', .6, 50); noise(.08, .4, 1500, 500); }, bird(n) { if (n) for (let i = 0; i < 4; i++) tone(4100, .03, 'sine', .035, 4000, i * .07); else for (let i = 0; i < 3; i++) tone(2300 + Math.random() * 900, .09, 'sine', .04, 3100, i * .13); },
     step() { noise(.05, .05, 500, 300); },
     ui() { tone(620, .05, 'triangle', .18); }, gull() { tone(1100, .22, 'sawtooth', .08, 700); tone(1200, .25, 'sawtooth', .08, 750, .25); }
   };

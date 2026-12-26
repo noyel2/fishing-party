@@ -6,10 +6,11 @@ Jeu de pêche 3D en français, pensé d'abord pour le téléphone. On ouvre `ind
 
 - **Se déplacer** : glisser le doigt, ou toucher un endroit.
 - **Pêcher n'importe où** : toucher l'eau, puis « Pêcher ici ». La caméra descend derrière le pêcheur jusqu'à ses yeux, sans coupure.
-- **Lancer** : tirer vers le bas pour lever la canne en arrière (plus loin = plus de puissance), viser, lâcher.
-- **Attirer** : attendre, mouliner doucement ou donner un petit coup de canne.
-- **Ferrer** : quand le bouchon plonge, tirer vers le bas.
-- **Ramener** : faire tourner le moulinet au doigt. Quand le poisson tire : lâcher la manivelle pour laisser filer, ou la bloquer pour freiner si le fil tient.
+- **Lancer** : tirer vers le bas pour lever la canne, viser, puis fouetter vers le haut (lâcher marche aussi).
+- **Tenter** : le hublot montre le poisson sous l'eau. Secouer la canne ou mouliner l'excite, s'arrêter le fait mordre.
+- **Ferrer** : attendre que le bouchon plonge vraiment, puis tirer vers le bas.
+- **Ramener** : faire tourner le moulinet au doigt.
+- **Contrer** : quand il file d'un côté, arrêter de mouliner et tirer la canne de l'autre côté pour le fatiguer.
 - **Sortir le poisson** : au bord, lever la canne.
 - Les bons coins (bulles, mouettes) changent chaque jour, la nuit change les prises, les bateaux donnent accès au large.
 - Ordinateur : flèche bas pour lever la canne, espace ou molette pour mouliner.
