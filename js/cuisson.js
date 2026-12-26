@@ -8,7 +8,7 @@ const Cuisson = (() => {
   const sm = R.shadowMap, r0 = sm.render.bind(sm); sm.render = (l, s, c) => r0(l, s, c === cam ? tous : c);
   const cases = Array.from({ length: K * K }, () => ({ i: 1e6, j: 1e6, s: '' })), md = v => ((v % K) + K) % K; let sig = '', actif = 1;
   // lecture dans la matière du sol : cOK vaut 1 si la case est prête
-  const lire = 'uniform sampler2D uB;uniform vec2 uI[16];uniform float uBon;', code = `vec2 cq=vec2(vWP.x,-vWP.z)/${C0}.;vec4 cb=texture2D(uB,cq/${K}.);if(uBon>0.){vec2 ci=floor(cq),cm=mod(ci,${K}.);vec2 id=uI[int(cm.y)*${K}+int(cm.x)];if(id==ci){cOK=1.;cS=cb.a;sN=0.;float dt=texture2D(uG,vWP.xz*.47).r;diffuseColor.rgb=cb.rgb*cb.rgb*(.72+.56*dt);}}`;
+  const lire = 'uniform sampler2D uB;uniform vec2 uI[16];uniform float uBon;', code = `vec2 cq=vec2(vWP.x,-vWP.z)/${C0}.;vec4 cb=texture2D(uB,cq/${K}.);if(uBon>0.){vec2 ci=floor(cq),cm=mod(ci,${K}.);vec2 id=uI[int(cm.y)*${K}+int(cm.x)];if(id==ci&&vUp>.66){cOK=1.;cS=cb.a;sN=0.;float dt=texture2D(uG,vWP.xz*.47).r;diffuseColor.rgb=cb.rgb*cb.rgb*(.72+.56*dt);}}`;
   const ecrire = `{ vec4 sc=vDirectionalShadowCoord[0]; float o=0.; for(int i=0;i<8;i++){ float a=float(i)*2.4,r=sqrt((float(i)+.5)/8.)*.0085; vec4 s2=sc; s2.xy+=vec2(cos(a),sin(a))*r; o+=getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,s2); } gl_FragColor=vec4(sqrt(clamp(diffuseColor.rgb,0.,1.)),smoothstep(.0,1.,o/8.)); }`;
   // la carte d'ombre de la cuisson est à part : celle de la vue n'est pas à refaire après
   let omB = null; const omM = new T3.Matrix4(), omV = new T3.Matrix4();
