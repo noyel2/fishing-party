@@ -2,7 +2,7 @@
 (() => {
   const $ = i => document.getElementById(i), KEY = 'fp-peche-1', CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
-  const D0 = { rec: {}, cast: 0, pop: 0, hook: 0, reel: 0, kept: 0, far: 0, ctr: 0, yank: 0, hold: 0, side: 0, pump: 0, tk: '', ts: -1 }; let S; try { S = { ...D0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { S = { ...D0 }; } const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+  const D0 = { rec: {}, cast: 0, pop: 0, hook: 0, reel: 0, kept: 0, far: 0, ctr: 0, yank: 0, hold: 0, side: 0, pump: 0, tk: '', ts: -1, amb: 'auto', ai: 'jour', an: 0 }; let S; try { S = { ...D0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { S = { ...D0 }; } const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   const { cam, scene, hands, drop, spray, stars, crown } = W, G = Gear.S, rad = Math.PI / 180, ease = (dt, r) => 1 - Math.exp(-dt * r);
   const V = () => new V3(), a = V(), b = V(), c = V(), u = V(), X = V(), Y = V(), Z = V(), M = new THREE.Matrix4();
   const flat = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
@@ -29,7 +29,7 @@
   const touch = () => { reel = keys.Space ? 1 : 0; for (const q of pts.values()) if (q.reel) reel = 1; fing.down = pts.size + (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown ? 1 : 0); };
   for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => Snd.start(), { passive: true });
   cv.addEventListener('pointerdown', e => {
-    Snd.start(); if (!$('cheat').hidden) { $('cheat').hidden = true; return; } if (st === 'hold') { fing.x = e.clientX; poke(); return; } try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+    Snd.start(); if (fermer()) return; if (st === 'hold') { fing.x = e.clientX; poke(); return; } try { cv.setPointerCapture(e.pointerId); } catch (x) { }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY, reel: st !== 'ready' && st !== 'whip' && e.clientY > W.h * BAS }); if (fing.id === null) Object.assign(fing, { id: e.pointerId, x: e.clientX, y: e.clientY, vx: 0, vy: 0, t: at(e) }); touch();
   });
   cv.addEventListener('pointermove', e => {
@@ -42,14 +42,21 @@
   });
   const up = e => { if (!pts.delete(e.pointerId)) return; if (e.pointerId === fing.id) { fing.id = null; if (st === 'ready' && armed) cast(clamp((peak - 70) / 55, 0, 1) * .62, 0); peak = notch = 0; } touch(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   const rOff = () => { for (const q of pts.values()) q.reel = false; touch(); }, calm = () => { pts.clear(); for (const k in keys) keys[k] = 0; fing.id = null; touch(); }; addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', calm); document.addEventListener('visibilitychange', calm);
-  const isKey = e => e.code === 'Space' || e.code.startsWith('Arrow'); addEventListener('keydown', e => { if (!isKey(e) || e.target.tagName === 'BUTTON' && (st === 'hold' || !$('cheat').hidden)) return; e.preventDefault(); keys[e.code] = 1; touch(); }); addEventListener('keyup', e => { if (isKey(e)) { keys[e.code] = 0; touch(); } });
+  const isKey = e => e.code === 'Space' || e.code.startsWith('Arrow'); addEventListener('keydown', e => { if (!isKey(e) || e.target.tagName === 'BUTTON' && (st === 'hold' || document.querySelector('.pan:not([hidden])'))) return; e.preventDefault(); keys[e.code] = 1; touch(); }); addEventListener('keyup', e => { if (isKey(e)) { keys[e.code] = 0; touch(); } });
   function arrows(dt) { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0); if (!x && !y) return; if (st === 'ready') yawT = clamp(yawT - x * dt * .8, -.95, .95); else if (grab()) { ryT = clamp(ryT + x * dt * 170, -SIDE, SIDE); rpT = clamp(rpT + y * dt * 130, 12, 100); if (y) fing.dy = 0; } }
 
   // mode triche : choisir le poisson et sa taille
   const triche = () => S.tk || S.ts >= 0, box = $('cheat'), paintCheat = () => { for (const b of box.querySelectorAll('button')) if ('k' in b.dataset || 's' in b.dataset) b.setAttribute('aria-pressed', 'k' in b.dataset ? b.dataset.k === S.tk : +b.dataset.s === S.ts); $('tri').classList.toggle('on', !!triche()); };
   for (const k in SP) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = SP[k].n; $('ck').append(b); }
   box.addEventListener('click', e => { const d = e.target.dataset; if ('k' in d) S.tk = d.k; else if ('s' in d) S.ts = +d.s; else if (e.target.id === 'cok') { box.hidden = true; return; } else return; save(); paintCheat(); if (st === 'water' && f && f.s !== 'rush') { bubble(lp, ''); hunter(1); } });
-  $('tri').onclick = () => { calm(); box.hidden = !box.hidden; }; paintCheat();
+  const fermer = () => { let n = 0; for (const p of document.querySelectorAll('.pan')) if (!p.hidden) { p.hidden = true; n++; } return n; }, ouvrir = p => { const o = p.hidden; calm(); fermer(); p.hidden = !o; };
+  $('tri').onclick = () => ouvrir(box); paintCheat();
+
+  // ambiances : au choix, ou une nouvelle toutes les deux prises
+  const paintAmb = () => { for (const b of $('al').children) b.setAttribute('aria-pressed', b.dataset.a === S.amb); }; let voile = 0;
+  function ambiance(id) { if (id === Look.id || voile) return; S.ai = id; save(); voile = 1; const e = $('fade'); e.hidden = false; e.className = ''; void e.offsetWidth; e.className = 'on'; setTimeout(() => { Look.set(id, [Gear.lure, Gear.line, ...(f ? [f.m] : [])]); requestAnimationFrame(() => requestAnimationFrame(() => { e.className = 'off'; say(Look.name(id), 1300); setTimeout(() => { e.hidden = true; voile = 0; }, 430); })); }, CALM ? 0 : 300); }
+  for (const [id, n] of [['auto', 'Change toute seule'], ...Look.list.map(i => [i, Look.name(i)])]) { const b = document.createElement('button'); b.dataset.a = id; b.textContent = n; $('al').append(b); }
+  $('al').onclick = e => { const id = e.target.dataset.a; if (!id) return; S.amb = id; S.an = 0; save(); paintAmb(); fermer(); if (id !== 'auto') ambiance(id); else say('Elle change toute seule', 1300); }; $('aok').onclick = fermer; $('amb').onclick = () => ouvrir($('ambs')); paintAmb();
   $('snd').onclick = () => { $('snd').setAttribute('aria-pressed', Snd.toggle()); }; $('keep').onclick = () => finish(1); $('free').onclick = () => finish(0);
 
   // chaque cran s'entend, la charge freine la main
@@ -164,9 +171,10 @@
   function finish(keep) { if (st !== 'hold') return; $('card').hidden = true; f.m.removeFromParent(); scene.add(f.m); from.copy(f.m.position); fq.copy(f.m.quaternion); Snd.whoosh(.1); if (keep) S.kept++; save(); go(keep ? 'keep' : 'free'); }
   function leaving(dt) {
     const q = Math.min(1, t / .6), kp = st === 'keep'; if (kp) { a.copy(W.bucket.position); a.y += .34; } else a.set(-Math.sin(yawH) * 5.4, 0, -Math.cos(yawH) * 5.4); f.m.position.lerpVectors(from, a, q); f.m.position.y += Math.sin(q * 3.1416) * .3; X.copy(a).sub(from).setY(-1.2 + (1 - q) * 2).normalize(); Z.set(1, 0, 0).applyQuaternion(cam.quaternion); Y.crossVectors(Z, X).normalize(); Z.crossVectors(X, Y); M.makeBasis(X, Y, Z); hq.setFromRotationMatrix(M); f.m.quaternion.copy(fq).slerp(hq, smooth(0, .6, q)); f.m.scale.setScalar(kp ? lerp(f.len, Math.min(f.len, .7), q) : f.len * lerp(1, 1.12, q)); f.ph += dt * 30; f.m.userData.u.uP.value = f.ph; f.m.userData.u.uA.value = .2;
-    if (q === 1) { if (kp) { bucketAdd(f.m, f.len); Snd.thud(); Snd.splash(.2); buzz(25); a.copy(W.bucket.position); spray(a.x, a.y + .3, a.z, 8, 1.6, .5, .02); f = null; } else { burst(a, clamp(f.len, .3, 1)); Snd.splash(.8); f.p.copy(a).setY(-.1); f.v.set(-Math.sin(yawH), -.12, -Math.cos(yawH)).multiplyScalar(2.2); f.h.copy(f.v).normalize(); f.roll = 0; f.t = 0; poseFish(dt, .3); gone.push(f); f = null; } ready(); }
+    if (q === 1) { if (kp) { bucketAdd(f.m, f.len); Snd.thud(); Snd.splash(.2); buzz(25); a.copy(W.bucket.position); spray(a.x, a.y + .3, a.z, 8, 1.6, .5, .02); f = null; } else { burst(a, clamp(f.len, .3, 1)); Snd.splash(.8); f.p.copy(a).setY(-.1); f.v.set(-Math.sin(yawH), -.12, -Math.cos(yawH)).multiplyScalar(2.2); f.h.copy(f.v).normalize(); f.roll = 0; f.t = 0; poseFish(dt, .3); gone.push(f); f = null; } ready(); tourne(); }
   }
   const stock = []; function bucketAdd(m, len) { if (stock.length > 4) stock.shift().m.removeFromParent(); m.removeFromParent(); W.bucket.add(m); const an = Math.random() * 6.28, l = Math.min(len, .7); m.scale.setScalar(l); X.set(Math.sin(an) * .22, -1, Math.cos(an) * .22).normalize(); Z.set(Math.cos(an), 0, -Math.sin(an)); Y.crossVectors(Z, X).normalize(); Z.crossVectors(X, Y); M.makeBasis(X, Y, Z); m.quaternion.setFromRotationMatrix(M); m.position.set(-Math.sin(an) * .03, .05, -Math.cos(an) * .03); m.userData.u.uC.value = .3; stock.push({ m, t: Math.random() * 3, w: 1, f: .8 }); }
+  function tourne() { if (S.amb === 'auto' && ++S.an >= 2) { S.an = 0; ambiance(Look.list[(Look.list.indexOf(S.ai) + 1) % Look.list.length]); } }
   function ready(len = .12) { clearFish(); go('ready'); rpT = 29; ryT = -4; armed = peak = notch = 0; T = load = 0; yawT = clamp(yaw, -.95, .95); L = len; if (len < .5) { lp.copy(tip).y -= len; lv.set(0, 0, 0); } }
 
   // ---------- leurre dans l'eau ----------
@@ -259,6 +267,6 @@
     if (st !== 'water') bubble(lp, ''); hint();
   }
   addEventListener('resize', () => W.size()); $('snd').setAttribute('aria-pressed', 'true'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
-  Promise.all(W.loads).then(() => new Promise(r => setTimeout(r, 60))).then(() => { W.size(); lp.set(0, 2, -2); W.bake(); go('ready'); step(.01); lp.copy(tip).y -= .5; look(.01); if (!window.TEST) requestAnimationFrame(frame); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 900); document.body.dataset.ok = 1; }).catch(e => { $('lt').textContent = 'Ton téléphone n’arrive pas à afficher la 3D.'; console.error(e); });
+  Promise.all(W.loads).then(() => new Promise(r => setTimeout(r, 60))).then(() => { W.size(); lp.set(0, 2, -2); Look.set(S.amb === 'auto' ? S.ai : S.amb, [], false); W.bake(); go('ready'); step(.01); lp.copy(tip).y -= .5; look(.01); if (!window.TEST) requestAnimationFrame(frame); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 900); document.body.dataset.ok = 1; }).catch(e => { $('lt').textContent = 'Ton téléphone n’arrive pas à afficher la 3D.'; console.error(e); });
   window.FP = { S, tick, Fish, hunter, get st() { return st; }, get f() { return f; }, get T() { return T; }, get L() { return L; }, get strain() { return strain; }, get slip() { return slip; }, get rp() { return rp; }, get lp() { return lp; }, get D() { return near(); }, get load() { return load; }, get cw() { return cw; }, set splat(v) { splat = v; } };
 })();
