@@ -33,7 +33,7 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 | `js/look.js` | ambiances : couleurs, lumière, météo |
 | `js/sound.js` | sons synthétisés |
 | `js/game.js` | gestes, comportement des poissons, combat, caméra |
-| `js/mains.js` | mains sculptées autour de la canne et de la manivelle |
+| `js/mains.js` | mains sculptées : prise de canne et manivelle pincée du bout des doigts |
 | `js/vivant.js` | canards et nénuphars qui réagissent |
 
 ## Sources

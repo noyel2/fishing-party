@@ -25,7 +25,7 @@ const Gear = (() => {
   // la manivelle, à gauche
   const CR = .068, crank = new THREE.Group(); crank.position.set(.034, 0, -.012); reel.add(crank); const cm = (q, m, p, w = 2) => { const o = new THREE.Mesh(q, m); o.position.set(...p); if (w) W.ink(o, w); crank.add(o); return o; }; cm(new THREE.CylinderGeometry(.011, .011, .012, 16).rotateZ(Math.PI / 2), gold, [.002, 0, 0]);
   { const sh = new THREE.Shape(); sh.absarc(0, 0, .0085, Math.PI, 0, false); sh.absarc(0, CR, .0068, 0, Math.PI, false); const q = new THREE.ExtrudeGeometry(sh, { depth: .005, bevelSize: .0015, bevelThickness: .0015, bevelSegments: 2 }); q.rotateY(Math.PI / 2); cm(q, steel, [.006, 0, 0]); cm(new THREE.CapsuleGeometry(.0062, .012, 4, 10).rotateZ(Math.PI / 2), steel, [.004, -.022, 0], 1.6); }
-  cm(new THREE.CylinderGeometry(.0045, .0045, .026, 10).rotateZ(Math.PI / 2), gold, [.024, CR, 0], 0); const KX = .05; cm(new THREE.CapsuleGeometry(.0125, .02, 6, 16).rotateZ(Math.PI / 2), red, [KX, CR, 0]);
+  cm(new THREE.CylinderGeometry(.0045, .0045, .026, 10).rotateZ(Math.PI / 2), gold, [.024, CR, 0], 0); const KX = .056; cm(new THREE.LatheGeometry([[.0001, -.029], [.008, -.0275], [.0132, -.022], [.0148, -.013], [.0142, 0], [.0148, .013], [.0132, .022], [.008, .0275], [.0001, .029]].map(p => new THREE.Vector2(...p)), 24).rotateZ(-Math.PI / 2), red, [KX, CR, 0]); cm(new THREE.CylinderGeometry(.0092, .0092, .005, 18).rotateZ(Math.PI / 2), gold, [KX - .029, CR, 0], 1.4);
   const rings = [.17, .33, .48, .62, .75, .87, 1].map((t, i) => { const r = .019 - i * .0019, m = new THREE.Mesh(new THREE.TorusGeometry(r, .0021, 6, 18), steel); m.userData = { t, r }; g.add(m); return m; });
 
   // ---------- mains : une forme par prise, voir mains.js ----------
@@ -43,14 +43,16 @@ const Gear = (() => {
     return { holder, pose, at, F };
   }
   // canne : l'index et le majeur devant le pied du moulinet, les deux autres derrière, le pouce couché dessus vers la pointe
-  const PR = { R: GR, q0: 2.6, sl: -.003, zs: [.0085, -.0145, -.0535, -.0745], dq: [0, 0, 0, -.05], dos: [.02, .5, -.86], pouce: [[-.016, .042, -.062], [.004, .036, -.034], [.0125, .0265, -.003], [.0135, .0245, .022]] };
+  const PR = { R: GR, q0: 2.6, sl: -.003, zs: [.0085, -.0145, -.0535, -.0745], dq: [0, 0, 0, -.05], dos: [.02, .45, -.86], pouce: [[-.016, .042, -.062], [.004, .036, -.034], [.0125, .0265, -.003], [.0135, .0245, .022]] };
   const rhM = new THREE.Matrix4();
-  // manivelle : comme une poignée de guidon, le dos de la main vers nous
-  const KN = { R: .0125, q0: 2.0, zs: [.022, .001, -.0195, -.038], l1: [.043, .045, .043, .041], dos: [.93, .3, -.14], pouce: [[.036, .02, .014], [.034, -.002, .034], [.018, -.0215, .036], [-.004, -.026, .027]] }, kRel = new THREE.Matrix4().makeBasis(new V3(0, 0, -1), new V3(0, 1, 0), new V3(-1, 0, 0));
+  // manivelle : pincée du bout des doigts, pouce d'un côté, index et majeur de l'autre, les deux derniers repliés sans toucher
+  // (x : vers nous, y : vers le haut, z : vers le moulinet, en mm)
+  const mm = l => l.map(p => p.map(x => x / 1000)), KN = { R: .0148, dem: .014, dz: -.013, tour: [.38, .7, .55], q0: 0, zs: [0, 0, 0, 0], dos: [.88, -.2, -.4], pouce: mm([[60, 10, -55], [50, 8, -27], [37, 8, -6], [22, 8, 8]]), doigts: [
+    [[15, 45, -38], [-22, 50, -18], [-33, 30, -4], [-19, 12, 4]], [[14, 38, -58], [-28, 40, -42], [-42, 17, -30], [-22, 0, -18]], [[16, 28, -76], [-20, 20, -68], [-28, -6, -60], [-10, -16, -54]], [[22, 16, -90], [-8, 2, -88], [-10, -20, -82], [6, -29, -76]]].map(mm) }, kRel = new THREE.Matrix4().makeBasis(new V3(0, 0, -1), new V3(0, 1, 0), new V3(-1, 0, 0));
   // talon : l'autre main, en miroir, derrière la première
   const BT = { ...PR, R: .018, zs: [.0335, .0115, -.0105, -.031], pouce: PR.pouce.map(([x, y, z]) => [x, y + .0015, z + .024]) }, btM = new THREE.Matrix4().makeScale(-1, 1, 1).setPosition(0, 0, -.2);
   const RH = hand({ tient: PR, lache: { ...PR, libre: [[.05, -.55, .8], [.25, -.5, .8], [.5, -.3, .8]] } }), LH = hand({ tourne: KN, talon: BT });
-  RH.pose('tient'); LH.pose('tourne');
+  S.KN = KN; RH.pose('tient'); LH.pose('tourne');
 
   const a = new V3(), b = new V3(), n1 = new V3(), n2 = new V3(), d = new V3(), up = new V3(0, 1, 0), last = new V3(), lv = new V3(), M = new THREE.Matrix4(), qh = new V3();
   // plie la canne : q = déplacement visé de la pointe
