@@ -1,6 +1,6 @@
 # Fishing Party
 
-Jeu de pêche en 3D à la première personne, pensé pour le téléphone. Un ponton, un lac de montagne, une canne.
+Jeu de pêche en 3D à la première personne, pensé pour le téléphone. Un ponton, un lac de montagne, une canne, le tout en dessin animé : contours à l'encre, ombres franches, poissons à gros yeux.
 Ouvre `index.html` : aucune installation, aucune compilation.
 
 ## Jouer
@@ -8,6 +8,8 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - **Animer** : petits coups vers le bas pour faire claquer le leurre à la surface.
 - **Ferrer** : quand l'eau explose, tire vers le bas ou mouline.
 - **Combattre** : maintiens le moulinet (glisse vers le haut pour aller plus vite), lâche-le quand le poisson démarre.
+- **Retourner** : penche la canne à l'opposé de sa course pour l'étourdir.
+- **Coup sec** : quand il saute, tire vers le bas pour le faire voler vers toi.
 - Ordinateur : souris pour la canne, Espace pour le moulinet.
 
 ## Fichiers
@@ -18,12 +20,11 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 | `js/fish.js` | espèces et modèles de poissons |
 | `js/sound.js` | sons synthétisés |
 | `js/game.js` | gestes, comportement des poissons, combat, caméra |
-| `js/assets.js` | arbres, rochers, herbe et mains, préparés à l'avance |
+| `js/assets.js` | géométrie des mains |
 
 ## Sources
 - three.js r159, licence MIT.
-- Arbres, rochers, herbe et fleurs : EZ-Tree de Daniel Greenheck, licence MIT ; écorces de TextureCan et Poly Haven.
 - Mains : `@webxr-input-profiles/assets`, licence MIT, Amazon.
 - Polices Lilita One et Nunito, licence OFL.
 
-L'ancienne version (carte, boutiques, tournois) reste dans l'historique git, commit `d53d80c`.
+L'ancienne version (carte, boutiques, tournois) reste dans l'historique git, commit `d53d80c`, et la version au décor réaliste dans `e0a74f3`.
