@@ -10,6 +10,7 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - **Mouliner** : laisse le doigt appuyé en bas de l'écran. Lâche quand le poisson démarre, sinon le fil casse.
 - **Bouger la canne** : glisse le doigt, même pendant que tu moulines. Vers le bas pour la lever, à gauche ou à droite pour la pencher.
 - **Fatiguer le poisson** : penche la canne à l'opposé de sa course, lève-la puis mouline pendant qu'elle redescend. La barre montre la force qui lui reste.
+- **Enchaîner** : ferrer tout de suite, retourner le poisson, lever la canne quand il souffle. Chaque bon geste monte le compteur (×2, ×3…) et le fatigue un peu plus. Forcer sur le fil remet à zéro.
 - **Coup sec** : quand il saute, tire vers le bas pour le faire voler vers toi.
 - **Mode triche** : le petit poisson en haut à gauche permet de choisir l'espèce et la taille. Ces prises ne comptent pas dans les records.
 - Ordinateur : souris ou flèches pour la canne, Espace pour le moulinet.
