@@ -89,7 +89,8 @@ const W = (() => {
   const lam = (o, a) => air(new T3.MeshToonMaterial({ gradientMap: ramp, ...o }), a);
   // contour à l'encre : la même forme, retournée et gonflée
   const INK = '#16213f', inkC = C(INK); const inkM = {}; const inkMat = (w = 2.4, v = '', o = {}) => { const k = w + v; if (!o.u && inkM[k]) return inkM[k]; const m = air(new T3.MeshBasicMaterial({ side: T3.BackSide }), { ink: w, v, ...o }); m.color = inkC; if (!o.u) inkM[k] = m; return m; };
-  function soft(g) { const p = g.attributes.position, n = g.attributes.normal, map = {}, N = new Float32Array(p.count * 3), key = i => Math.round(p.getX(i) * 2e3) + ',' + Math.round(p.getY(i) * 2e3) + ',' + Math.round(p.getZ(i) * 2e3); for (let i = 0; i < p.count; i++) { const k = map[key(i)] ||= new V3(); k.x += n.getX(i); k.y += n.getY(i); k.z += n.getZ(i); } for (let i = 0; i < p.count; i++) { const k = map[key(i)], l = k.length() || 1; N[i * 3] = k.x / l; N[i * 3 + 1] = k.y / l; N[i * 3 + 2] = k.z / l; } const G = new T3.BufferGeometry(); G.setAttribute('position', p); G.setAttribute('normal', new T3.BufferAttribute(N, 3)); if (g.index) G.setIndex(g.index); return G; }
+  const softs = new WeakMap(); function soft(g) { let G = softs.get(g); if (!G) softs.set(g, G = soft_(g)); return G; }
+  function soft_(g) { const p = g.attributes.position, n = g.attributes.normal, map = {}, N = new Float32Array(p.count * 3), key = i => Math.round(p.getX(i) * 2e3) + ',' + Math.round(p.getY(i) * 2e3) + ',' + Math.round(p.getZ(i) * 2e3); for (let i = 0; i < p.count; i++) { const k = map[key(i)] ||= new V3(); k.x += n.getX(i); k.y += n.getY(i); k.z += n.getZ(i); } for (let i = 0; i < p.count; i++) { const k = map[key(i)], l = k.length() || 1; N[i * 3] = k.x / l; N[i * 3 + 1] = k.y / l; N[i * 3 + 2] = k.z / l; } const G = new T3.BufferGeometry(); G.setAttribute('position', p); G.setAttribute('normal', new T3.BufferAttribute(N, 3)); if (g.index) G.setIndex(g.index); return G; }
   const ink = (o, w, v, u) => { const g = o.isSkinnedMesh || o.userData.live ? o.geometry : soft(o.geometry); let k; if (o.isSkinnedMesh) { k = new T3.SkinnedMesh(g, inkMat(w, v, u)); k.bind(o.skeleton, o.bindMatrix); } else k = new T3.Mesh(g, inkMat(w, v, u)); k.frustumCulled = o.frustumCulled; o.add(k); return o; };
   const add = (g, m, sh = 3, w = 0) => { const o = new T3.Mesh(g, m); o.castShadow = !!(sh & 1); o.receiveShadow = !!(sh & 2); if (w) ink(o, w); scene.add(o); return o; };
 
@@ -259,6 +260,7 @@ const crowns = [], cg = (() => { const n = 80, m = 5, P = [], I = []; for (let i
   function size() { Wd = innerWidth; Hg = innerHeight; R.setPixelRatio(dpr); R.setSize(Wd, Hg, false); px.value.set(2 / Wd, 2 / Hg); cam.aspect = vcam.aspect = Wd / Hg; const f = Wd < Hg ? 66 : 54; W.fov = f; vcam.fov = f; vcam.updateProjectionMatrix(); }
   // netteté : on ne baisse la définition que si ça rame vraiment, jamais sous 1,6, et on la remonte si ça n'a rien changé
   const best = dpr, low = Math.min(best, 1.6), ts = []; let was = 0, stuck = 0, wait = 60;
+  const lens = (w, h) => px.value.set(2 / w, 2 / h);
   function pace(dt) {
     if (wait-- > 0) return; ts.push(dt); if (ts.length < 80) return; const m = ts.sort((a, b) => a - b)[40]; ts.length = 0;
     if (was && m > was * .9) { dpr = Math.min(best, dpr / .82); was = 0; stuck = 1; wait = 20; return size(); } was = 0;
@@ -266,5 +268,5 @@ const crowns = [], cg = (() => { const n = 80, m = 5, P = [], I = []; for (let i
   }
   function sync() { cam.updateProjectionMatrix(); cam.updateMatrixWorld(); vcam.position.copy(cam.position); vcam.quaternion.copy(cam.quaternion); vcam.updateMatrixWorld(); }
   function draw() { LK.lkPx.value = dpr; dm.uniforms.k.value = Hg * dpr / (2 * Math.tan(cam.fov * Math.PI / 360)); sync(); s2.position.set(-.7, .8, .75).applyQuaternion(cam.quaternion).add(cam.position); s2.target.position.copy(cam.position); R.clear(); R.render(scene, cam); R.clearDepth(); R.render(hands, vcam); }
-  return { R, scene, hands, deco, cam, vcam, time, geo, paint, air, lam, ink, inkMat, ramp, merge, box, cyl, bucket, drop, spray, smoke, stars, crown, drip, stepSim, bake, size, pace, sync, draw, loads, waves, DY, DZ, INK, fov: 66, sun, inkC, get dpr() { return dpr; }, get h() { return Hg; }, get w() { return Wd; } };
+  return { R, scene, hands, deco, cam, vcam, time, geo, paint, air, lam, ink, inkMat, ramp, merge, box, cyl, bucket, drop, spray, smoke, stars, crown, drip, stepSim, bake, size, lens, pace, sync, draw, loads, waves, DY, DZ, INK, fov: 66, sun, inkC, get dpr() { return dpr; }, get h() { return Hg; }, get w() { return Wd; } };
 })();

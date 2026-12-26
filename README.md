@@ -12,7 +12,8 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - **Fatiguer le poisson** : penche la canne à l'opposé de sa course, lève-la puis mouline pendant qu'elle redescend. La barre montre la force qui lui reste.
 - **Enchaîner** : ferrer tout de suite, retourner le poisson, lever la canne quand il souffle. Chaque bon geste monte le compteur (×2, ×3…) et le fatigue un peu plus. Forcer sur le fil remet à zéro.
 - **Coup sec** : quand il saute, tire vers le bas pour le faire voler vers toi.
-- **Mode triche** : le petit poisson en haut à gauche permet de choisir l'espèce et la taille. Ces prises ne comptent pas dans les records.
+- **Mode triche** : le petit poisson en haut à gauche permet de choisir la prise et la taille. Ces prises ne comptent pas dans les records.
+- **Bestiaire** : le livre en haut à gauche montre les 56 prises, leurs caractéristiques, leur capacité et des indices sur celles qui manquent. L'ambiance et la distance du lancer changent ce qui mord.
 - **Ambiances** : le soleil en haut à gauche permet d'en choisir une parmi neuf, ou de les laisser changer toutes les deux prises.
 - Ordinateur : souris ou flèches pour la canne, Espace pour le moulinet.
 
@@ -21,7 +22,9 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 | --- | --- |
 | `js/world.js` | lac, forêt, ponton, camping-car, eau et ondes |
 | `js/gear.js` | canne qui plie, moulinet, mains, fil, leurre |
-| `js/fish.js` | espèces et modèles de poissons |
+| `js/fish.js` | modèles de poissons, boîte à outils des autres modèles, tirage |
+| `js/betes.js` | les 50 autres prises, raretés et capacités |
+| `js/bestiaire.js` | écran du bestiaire |
 | `js/look.js` | ambiances : couleurs, lumière, météo |
 | `js/sound.js` | sons synthétisés |
 | `js/game.js` | gestes, comportement des poissons, combat, caméra |
