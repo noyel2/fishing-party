@@ -37,8 +37,8 @@ const FISH = [
   F('brume', 'Anguille des brumes', 1, 3, 120, [4, 12], 430, 3, [.55, 1], { k: 'eel', c: '#8f8fd0', c2: '#dcdcff', h: .07 }, 'On la voit surtout quand elle part.'),
   F('nessie', 'Nessie (la petite)', 1, 4, 170, [180, 400], 1300, 3.7, [.7, 1], { k: 'eel', c: '#2f9e86', c2: '#b8f2cf', h: .11, acc: 'beret' }, 'Sa mère est au courant.'),
 
-  F('sardine', 'Sardine à l’huile', 2, 0, 42, [.1, .4], 170, 1.9, [.02, .5], { c: '#5c8fc4', c2: '#eef7ff', h: .15, pat: 'line', pc: '#ffd84a' }, 'Déjà assaisonnée.'),
-  F('maquereau', 'Maquereau louche', 2, 0, 58, [.5, 2], 210, 2.2, [.1, .7], { c: '#2b8a8a', c2: '#e6fff4', h: .17, pat: 'stripe', pc: '#0f4c57', acc: 'glasses' }, 'Il connaît un gars qui connaît un gars.'),
+  F('sardine', 'Sardine à l’huile', 2, 0, 42, [.1, .4], 60, 1.3, [.02, .5], { c: '#5c8fc4', c2: '#eef7ff', h: .15, pat: 'line', pc: '#ffd84a' }, 'Déjà assaisonnée.'),
+  F('maquereau', 'Maquereau louche', 2, 0, 58, [.5, 2], 110, 1.8, [.1, .7], { c: '#2b8a8a', c2: '#e6fff4', h: .17, pat: 'stripe', pc: '#0f4c57', acc: 'glasses' }, 'Il connaît un gars qui connaît un gars.'),
   F('dorade', 'Dorade dorée', 2, 1, 66, [1, 5], 420, 3, [.2, .8], { c: '#f08a4b', c2: '#ffe3b0', h: .31, pat: 'scale' }, 'Elle a son propre coiffeur.'),
   F('pirate', 'Bar à tribord', 2, 2, 86, [3, 12], 850, 3.8, [.3, .9], { c: '#6b7688', c2: '#e2e7ef', h: .22, acc: 'patch' }, 'Il a une jambe de bois. Ne demande pas.'),
   F('espadon', 'Espadon bretteur', 2, 3, 150, [60, 200], 1900, 5, [.35, .95], { c: '#3f5fb5', c2: '#d8e6ff', h: .15, acc: 'sword' }, 'En garde !'),
@@ -145,7 +145,7 @@ const QUESTS = [
 ];
 
 const BIDDERS = ['La Baronne', 'Un monsieur louche', 'Mamie Turbo', 'Le musée du slip', 'Un cousin de Nessie', 'Jean-Plouf', 'Une mouette riche'];
-const PAPI = ['Vise les ombres, petit. Pile dessus, ça mord tout de suite.', 'Quand ça tire à gauche, penche à droite. Et inversement.', 'Plus tu lances loin, plus c’est gros. Il te faut du meilleur fil.', 'Une lueur dans l’eau ? Lance dessus. C’est jamais un poisson.', 'Au marché, le poisson du jour se vend bien plus cher.', 'Aux enchères, le secret, c’est de savoir s’arrêter.', 'Avec un chalutier, tu peux prendre la mer. Il paraît qu’il y a un lagon à l’est.', 'À l’ouest, l’eau est noire. J’y suis allé. J’en suis revenu bizarre.', 'Le silure ? Je le cherche depuis 1974. Lui aussi me cherche.'];
+const PAPI = ['Touche l’eau où tu veux, petit. On pêche partout ici.', 'Des bulles, des mouettes qui tournent ? Y a du monde dessous.', 'Les gros dorment dans les trous profonds. Près du bord, c’est la friture.', 'Chaque poisson a son caractère. Regarde ce qu’il veut avant de tirer.', 'Quand il part à droite, couche ta canne à gauche. Ça le fatigue deux fois plus vite.', 'Fil rouge, doigt levé. Toujours.', 'Les roseaux, les rochers, les nénuphars : ils adorent s’y planquer.', 'La nuit, c’est autre chose qui mord.', 'Les bons coins bougent chaque matin. Regarde ta carte, elle se souvient.'];
 const FAILS = {
   snap: ['CRAC ! Il est parti avec ton fil.', 'Ta ligne a démissionné.', 'Trop fort, champion.'],
   slack: ['Il s’est décroché en sifflotant.', 'Trop mou ! Il est rentré chez lui.'],
