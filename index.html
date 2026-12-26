@@ -17,12 +17,14 @@
 <div id="hud"><b id="or"><i></i><span id="orn">0</span></b><button id="obj"></button></div>
 <button id="bsac" class="ic" aria-label="Sac et matériel"><svg viewBox="0 0 24 24"><path d="M5 9.500C5 7 7 5.500 9 5.500h6c2 0 4 1.500 4 4V20a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 20z"/><path class="w" d="M9 5.500V4a3 3 0 0 1 6 0v1.500M8 13.500h8v4.500H8z"/></svg></button>
 <button id="bcar" class="ic" aria-label="Carte de l’île"><svg viewBox="0 0 24 24"><path d="M2.500 6 9 3.500l6 2.500 6.500-2.500V18L15 20.500 9 18l-6.500 2.500z"/><path class="w" d="M9 3.500V18M15 6v14.500"/></svg></button>
+<button id="bcah" class="ic" aria-label="Mon carnet"><svg viewBox="0 0 24 24"><path d="M5.500 3h12A1.500 1.500 0 0 1 19 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-12z"/><path class="w" d="M8.500 3v18M3.500 7h3.500M3.500 12h3.500M3.500 17h3.500M11.500 8h4.500M11.500 12h4.500"/></svg></button>
+<div id="gar"><button id="gve" hidden aria-label="Bicyclette"><svg viewBox="0 0 24 24"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16 9 8.500h6.500M9 8.500l3.500 7.500h-7M12.500 16l3-7.500M14.500 5.500h2.500l1.500 10.500M7.500 6.500h3"/></svg></button><button id="gba" hidden aria-label="Montgolfière"><svg viewBox="0 0 24 24"><path d="M12 2.500c-4.500 0-7.500 3-7.500 6.800 0 3.500 3.500 6 5 8.200h5c1.500-2.200 5-4.700 5-8.200 0-3.800-3-6.800-7.500-6.800zM12 2.500c-2.500 2-3 9-1.500 15M12 2.500c2.500 2 3 9 1.500 15M9.800 19.500h4.400v2.500H9.800z"/></svg></button><button id="gau" hidden aria-label="Appeler la voiture"><svg viewBox="0 0 24 24"><path d="M3 15.500v-3l2.500-1L7.500 7h8l3 4.500 2.500 1v3zM7.500 11.500h10M12 7v4.500"/><circle cx="7.500" cy="16.500" r="2"/><circle cx="16.500" cy="16.500" r="2"/></svg></button></div>
 <div id="joy" hidden><i></i></div>
 <div id="acts"><button id="flo" hidden>Float tube</button><button id="act" hidden></button><button id="pec" hidden>Pêcher</button></div>
 <div id="fp"><button id="mar">Marcher</button><button id="rig"><small>Au bout du fil</small><span id="rigt"></span></button><button id="etg" hidden data-e="2"><i></i><span id="etgt"></span></button></div>
 <div id="lieu" hidden><b></b><span></span></div>
-<section id="dial" hidden aria-label="Dialogue"><b id="dn"></b><p id="dt"></p><div id="dc"></div></section>
-<section id="men" hidden><header><h2 id="mt"></h2><b class="or2"><i></i><span id="mo"></span></b><button id="mx" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header><nav id="mn"></nav><div id="mb"></div></section>
+<section id="dial" hidden aria-label="Dialogue"><canvas id="dp" hidden aria-hidden="true"></canvas><b id="dn"></b><p id="dt"></p><div id="dc"></div></section>
+<section id="men" hidden><header><canvas id="mp" hidden aria-hidden="true"></canvas><h2 id="mt"></h2><b class="or2"><i></i><span id="mo"></span></b><button id="mx" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header><nav id="mn"></nav><div id="mb"></div></section>
 <div id="dist"></div><div id="pow" hidden aria-hidden="true"><i id="pw"></i></div><div id="tip" role="status"></div><span id="gf" hidden></span><div id="say" role="status"></div>
 <div id="reel" hidden aria-hidden="true"></div>
 <section id="cheat" class="pan" hidden aria-label="Mode triche"><h2>Mode triche</h2><p>Quelle taille ?</p><div><button data-s="-1">Au hasard</button><button data-s="0">Petit</button><button data-s="1">Moyen</button><button data-s="2">Gros</button><button data-s="3">Monstre</button></div><p>Pour visiter plus vite</p><div><button id="tor">+ 1 000 pièces</button><button id="tpo">Ouvrir les portails</button></div><p>Quelle prise ?</p><div id="ck"><button data-k="">Au hasard</button></div><button class="ok" id="cok">C’est parti</button></section>
@@ -42,6 +44,7 @@ addEventListener('error',function(e){if(!document.body.dataset.ok)Panne('Le jeu 
 <script defer src="js/world.js"></script>
 <script defer src="js/perso.js"></script>
 <script defer src="js/maquette.js"></script>
+<script defer src="js/engins.js"></script>
 <script defer src="js/cuisson.js"></script>
 <script defer src="js/plan.js"></script>
 <script defer src="js/ile.js"></script>
@@ -49,6 +52,7 @@ addEventListener('error',function(e){if(!document.body.dataset.ok)Panne('Le jeu 
 <script defer src="js/fish.js"></script>
 <script defer src="js/betes.js"></script>
 <script defer src="js/especes.js"></script>
+<script defer src="js/fers.js"></script>
 <script defer src="js/materiel.js"></script>
 <script defer src="js/mains.js"></script>
 <script defer src="js/gear.js"></script>
@@ -57,8 +61,10 @@ addEventListener('error',function(e){if(!document.body.dataset.ok)Panne('Le jeu 
 <script defer src="js/vivant.js"></script>
 <script defer src="js/coins.js"></script>
 <script defer src="js/bestiaire.js"></script>
+<script defer src="js/icones.js"></script>
 <script defer src="js/game.js"></script>
 <script defer src="js/menus.js"></script>
 <script defer src="js/monde.js"></script>
+<script defer src="js/histoires.js"></script>
 </body>
 </html>

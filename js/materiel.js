@@ -32,18 +32,25 @@ const Mat = (() => {
     pain: { n: 'Mie de pain', p: 0, k: 'p', d: 'Gratuite et sans fin. Chevesnes, ablettes, canards.' }, asticot: { n: 'Asticots', p: 2, k: 'a', d: 'Petits blancs, truites et ombles.' }, ver: { n: 'Vers de terre', p: 3, k: 'v', d: 'Presque tout ce qui vit au fond.' }, mais: { n: 'Maïs doux', p: 3, k: 'm', d: 'Carpes, tanches, brèmes.' },
     vif: { n: 'Petit poisson', p: 8, k: 'f', d: 'Pour tout ce qui a des dents.' }, crevette: { n: 'Crevettes', p: 6, k: 'c', d: 'La mer entière en raffole.' }, fromage: { n: 'Fromage qui pue', p: 5, k: 'x', d: 'Silures, barbeaux et vieilles bottes.' }, larve: { n: 'Larves lumineuses', p: 15, k: 'l', d: 'Pour les habitants du noir.' }, paillettes: { n: 'Paillettes bizarres', p: 25, k: 'b', rare: 1.5, d: 'Attire ce qui ne devrait pas exister.' },
   };
-  const DIVERS = {
-    sac2: { n: 'Grand sac', p: 110, d: '16 places au lieu de 8.' }, sac3: { n: 'Sac sans fond', p: 640, d: '30 places. On a perdu un stagiaire dedans.' },
-    tube: { n: 'Float tube canard', p: 240, d: 'Pour flotter sur les lacs, étangs et rivières.' }, bateau: { n: 'La Coquille', p: 1350, d: 'Un bateau à moteur. La mer est à toi.' }, voiture: { n: 'La Pistachette', p: 2300, d: 'Trois fois plus vite qu’à pied, et 20 places dans le coffre.' }, coffre: { n: 'Remorque', p: 1600, d: '60 places dans le coffre de la voiture.' },
+  const MOUCHES = {
+    seche: { n: 'Mouche sèche', p: 0, e: {}, d: 'Une plume, un fil, et beaucoup de légèreté.' }, sauterelle: { n: 'Sauterelle', p: 240, e: { gros: .45 }, d: 'Un gros insecte pour de grosses bouches.' }, luciole: { n: 'Luciole', p: 900, e: { rare: 1.6, holo: 1.6 }, d: 'Elle luit doucement. Les raretés montent la voir.' },
   };
-  const TOUT = { cannes: CANNES, moulinets: MOULINETS, hamecons: HAMECONS, leurres: LEURRES, appats: APPATS, divers: DIVERS };
-  const D0 = { or: 0, sac: [], malle: [], a: { cannes: ['bambou'], moulinets: ['tictac'], hamecons: ['simple'], leurres: ['grenouille'], divers: [] }, eq: { cannes: 'bambou', moulinets: 'tictac', hamecons: 'simple', leurres: 'grenouille', appats: 'pain' }, app: {}, rig: 'leurre', etg: 2, vues: [], cof: [], port: [], q: {}, obj: 0, pos: null, bat: null, auto: null, vendu: 0, gagne: 0, cle: 0 };
+  const DIVERS = {
+    aimant: { n: 'Aimant de pêche', p: 60, d: 'Il remonte tout ce qui est en fer au fond de l’eau.' }, mouche: { n: 'Soie et mouches', p: 180, d: 'La pêche à la mouche : du rythme et de la douceur.' }, velo: { n: 'Bicyclette', p: 520, d: 'Ou fais-la réparer avec des pièces trouvées à l’aimant.' }, aimant2: { n: 'Gros aimant', p: 0, d: '' }, ballon: { n: 'Montgolfière', p: 0, d: '' }, phare: { n: 'Lampe du phare', p: 0, d: '' },
+    sac2: { n: 'Grand sac', p: 110, d: '16 places au lieu de 8.' }, sac3: { n: 'Sac sans fond', p: 640, d: '30 places. On a perdu un stagiaire dedans.' },
+    tube: { n: 'Float tube canard', p: 240, d: 'Pour flotter sur les lacs, étangs et rivières.' }, bateau: { n: 'La Coquille', p: 1100, d: 'Un bateau à moteur. La mer est à toi.' }, voiture: { n: 'La Pistachette', p: 1400, d: 'Presque deux fois plus vite qu’à pied, et 20 places dans le coffre.' }, coffre: { n: 'Remorque', p: 900, d: '60 places dans le coffre de la voiture.' },
+  };
+  const TOUT = { cannes: CANNES, moulinets: MOULINETS, hamecons: HAMECONS, leurres: LEURRES, mouches: MOUCHES, appats: APPATS, divers: DIVERS };
+  const D0 = { or: 0, sac: [], malle: [], a: { cannes: ['bambou'], moulinets: ['tictac'], hamecons: ['simple'], leurres: ['grenouille'], mouches: ['seche'], divers: [] }, eq: { cannes: 'bambou', moulinets: 'tictac', hamecons: 'simple', leurres: 'grenouille', mouches: 'seche', appats: 'pain' }, app: {}, tr: {}, ch: 0, pages: [], myst: {}, rig: 'leurre', etg: 2, vues: [], cof: [], port: [], q: {}, obj: 0, pos: null, bat: null, auto: null, vendu: 0, gagne: 0, cle: 0 };
   let S = null; const dit = [];
-  function init(s) { S = s; for (const k in D0) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(D0[k])); }
+  function init(s) { S = s; for (const k in D0) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(D0[k])); for (const n of ['a', 'eq']) for (const k in D0[n]) S[n][k] ??= JSON.parse(JSON.stringify(D0[n][k])); }
   const a = (t, k) => t === 'appats' ? k === 'pain' || (S.app[k] || 0) > 0 : S.a[t].includes(k), eq = t => TOUT[t][S.eq[t]] || Object.values(TOUT[t])[0];
-  function stats() { const o = { lancer: 1, solide: 1, pousse: 1, vite: 1, frein: 0, rate: 1, fenetre: 1, gros: 0, rare: 1, holo: 1 }; for (const t of ['cannes', 'moulinets', 'hamecons', ...(S.rig === 'leurre' ? ['leurres'] : [])]) for (const [k, v] of Object.entries(eq(t).e)) o[k] = k === 'frein' || k === 'gros' ? o[k] + v : o[k] * v; return o; }
+  function stats() { const o = { lancer: 1, solide: 1, pousse: 1, vite: 1, frein: 0, rate: 1, fenetre: 1, gros: 0, rare: 1, holo: 1 }; for (const t of ['cannes', 'moulinets', 'hamecons', ...(S.rig === 'leurre' ? ['leurres'] : S.rig === 'mouche' ? ['mouches'] : [])]) for (const [k, v] of Object.entries(eq(t).e)) o[k] = k === 'frein' || k === 'gros' ? o[k] + v : o[k] * v; return o; }
   const places = () => a('divers', 'sac3') ? 30 : a('divers', 'sac2') ? 16 : 8, malle = () => a('divers', 'coffre') ? 60 : a('divers', 'voiture') ? 20 : 0;
-  const PR = [9, 24, 70, 210, 1000], prix = f => Math.max(1, Math.round(PR[SP[f.k].r] * SP[f.k].prix * (.55 + 1.5 * Math.min(1.2, f.q)) * (SP[f.k].fa === 't' ? .6 : 1) * (f.ho ? 5 : 1)));
+  const PR = [9, 24, 70, 210, 1000], prix = f => SP[f.k].fe ? SP[f.k].or : Math.max(1, Math.round(PR[SP[f.k].r] * SP[f.k].prix * (.55 + 1.5 * Math.min(1.2, f.q)) * (SP[f.k].fa === 't' ? .6 : 1) * (f.ho ? 5 : 1)));
   const gagne = n => { S.or += n; S.gagne += n; for (const f of dit) f(); }, paie = n => { if (S.or < n) return false; S.or -= n; for (const f of dit) f(); return true; };
-  return { CANNES, MOULINETS, HAMECONS, LEURRES, APPATS, DIVERS, TOUT, init, a, eq, stats, places, malle, prix, gagne, paie, change: f => dit.push(f), get S() { return S; } };
+  // les pièces trouvées à l'aimant et ce que l'atelier en fait
+  const manque = k => Object.entries(ATELIER[k].il).filter(([p, n]) => (S.tr[p] || 0) < n), fini = k => k === 'excali' ? a('cannes', k) : a('divers', k);
+  function repare(k) { if (fini(k) || manque(k).length || !paie(ATELIER[k].p)) return false; for (const [p, n] of Object.entries(ATELIER[k].il)) S.tr[p] -= n; if (k === 'excali') { S.a.cannes.push(k); S.eq.cannes = k; } else S.a.divers.push(k); return true; }
+  return { manque, fini, repare, CANNES, MOULINETS, HAMECONS, LEURRES, MOUCHES, APPATS, DIVERS, TOUT, init, a, eq, stats, places, malle, prix, gagne, paie, change: f => dit.push(f), get S() { return S; } };
 })();
