@@ -7,7 +7,7 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - **Lancer** : tire le doigt vers le bas pour armer la canne, puis fouette vers le haut. Touche l'écran en vol pour freiner le leurre. Glisse de côté pour viser.
 - **Animer** : petits coups vers le bas pour faire claquer le leurre à la surface.
 - **Ferrer** : quand l'eau explose, tire vers le bas ou mouline.
-- **Combattre** : maintiens le moulinet (glisse vers le haut pour aller plus vite), lâche-le quand le poisson démarre.
+- **Combattre** : appuie sur la main gauche pour mouliner, fais des ronds avec le doigt pour aller plus vite, lâche quand le poisson démarre. Lever la canne fatigue les gros.
 - **Retourner** : penche la canne à l'opposé de sa course pour l'étourdir.
 - **Coup sec** : quand il saute, tire vers le bas pour le faire voler vers toi.
 - Ordinateur : souris pour la canne, Espace pour le moulinet.

@@ -9,11 +9,11 @@
 </head>
 <body>
 <canvas id="c" aria-label="Lac vu depuis un ponton, canne à pêche en main"></canvas>
-<div id="lines"></div><div id="vig"></div><div id="mark" hidden></div><div id="words" aria-hidden="true"></div><div id="lens"></div>
+<div id="glow"></div><div id="lines"></div><div id="vig"></div><div id="mark" hidden></div><div id="words" aria-hidden="true"></div><div id="lens"></div>
 <button id="snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
-<div id="say" role="status"></div>
+<div id="dist"></div><div id="say" role="status"></div>
 <div id="ghost" hidden><span id="gf"></span><b id="gt"></b></div>
-<button id="reel" hidden aria-label="Mouliner"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" class="o"/><circle cx="60" cy="60" r="44" class="s"/><g id="kn"><rect x="55" y="16" width="10" height="46" rx="5" class="a"/><circle cx="60" cy="20" r="13" class="k"/></g><circle cx="60" cy="60" r="10" class="a"/></svg></button>
+<button id="reel" hidden aria-label="Mouliner"><svg viewBox="0 0 200 200"><g id="kn"><path d="M100 14a86 86 0 0 1 81 57M100 186a86 86 0 0 1-81-57"/><path d="M190 48l-8 26-24-12M10 152l8-26 24 12"/></g></svg></button>
 <section id="card" hidden><h1 id="nm"></h1><p id="kg"></p><p id="sub"></p><div><button id="free">Relâcher</button><button id="keep">Au seau</button></div></section>
 <div id="load"><h1>Fishing Party</h1><p id="lt">Le lac se réveille…</p></div>
 <script src="js/three.min.js"></script>
