@@ -33,11 +33,11 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 | `js/look.js` | ambiances : couleurs, lumière, météo |
 | `js/sound.js` | sons synthétisés |
 | `js/game.js` | gestes, comportement des poissons, combat, caméra |
-| `js/assets.js` | géométrie des mains |
+| `js/mains.js` | mains sculptées autour de la canne et de la manivelle |
+| `js/vivant.js` | canards et nénuphars qui réagissent |
 
 ## Sources
 - three.js r159, licence MIT.
-- Mains : `@webxr-input-profiles/assets`, licence MIT, Amazon.
 - Polices Lilita One et Nunito, licence OFL.
 
 L'ancienne version (carte, boutiques, tournois) reste dans l'historique git, commit `d53d80c`, et la version au décor réaliste dans `e0a74f3`.

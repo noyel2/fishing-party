@@ -34,13 +34,7 @@ const W = (() => {
   R.toneMapping = T3.NoToneMapping; R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.localClippingEnabled = true;
   const scene = new T3.Scene(), hands = new T3.Scene(), cam = new T3.PerspectiveCamera(66, 1, .08, 1600), vcam = new T3.PerspectiveCamera(66, 1, .05, 30);
   cam.position.copy(EYE); vcam.position.copy(EYE);
-  const time = { value: 0 }, px = { value: new T3.Vector2(400, 800) }, loads = [], A = window.ASSETS;
-  function geo(g) {
-    const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer, G = new T3.BufferGeometry();
-    const p = new Int16Array(b(g.p)), P = new Float32Array(p.length); for (let i = 0; i < p.length; i++) P[i] = p[i] / 32767 * g.s;
-    G.setAttribute('position', new T3.BufferAttribute(P, 3)); G.setAttribute('normal', new T3.BufferAttribute(new Int8Array(b(g.n)), 3, true)); G.setIndex(new T3.BufferAttribute(new Uint16Array(b(g.i)), 1));
-    G.setAttribute('skinIndex', new T3.BufferAttribute(new Uint8Array(b(g.si)), 4)); G.setAttribute('skinWeight', new T3.BufferAttribute(new Uint8Array(b(g.sw)), 4, true)); return G;
-  }
+  const time = { value: 0 }, px = { value: new T3.Vector2(400, 800) }, loads = [], PADS = {};
   const paint = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T3.RepeatWrapping; return t; };
   // vagues : normales répétables
   const waves = (() => {
@@ -124,7 +118,7 @@ const W = (() => {
   // ---------- forêt en choux ----------
   const M4 = new T3.Matrix4(), Q = new T3.Quaternion(), Eu = new T3.Euler();
   const seen = (x, z) => Math.abs(Math.atan2(x, -z)) < 1.95; // hors de ce secteur, jamais visible depuis le ponton
-  const inst = (g, m, list, sh = 3, w = 0, v) => { const mk = (g, m) => { const o = new T3.InstancedMesh(g, m, list.length); list.forEach((a, i) => { M4.compose(new V3(a[0], a[1], a[2]), Q.setFromEuler(Eu.set(a[5] || 0, a[4] || 0, a[6] || 0)), a[3].isVector3 ? a[3] : new V3(a[3], a[3], a[3])); o.setMatrixAt(i, M4); if (a[7] && m.type !== 'MeshBasicMaterial') o.setColorAt(i, a[7]); }); o.frustumCulled = false; scene.add(o); return o; }; const o = mk(g, m); o.castShadow = !!(sh & 1); o.receiveShadow = !!(sh & 2); if (w) mk(soft(g), inkMat(w, v)); return o; };
+  const inst = (g, m, list, sh = 3, w = 0, v) => { const mk = (g, m) => { const o = new T3.InstancedMesh(g, m, list.length); list.forEach((a, i) => { M4.compose(new V3(a[0], a[1], a[2]), Q.setFromEuler(Eu.set(a[5] || 0, a[4] || 0, a[6] || 0)), a[3].isVector3 ? a[3] : new V3(a[3], a[3], a[3])); o.setMatrixAt(i, M4); if (a[7] && m.type !== 'MeshBasicMaterial') o.setColorAt(i, a[7]); }); o.frustumCulled = false; scene.add(o); return o; }; const o = mk(g, m); o.castShadow = !!(sh & 1); o.receiveShadow = !!(sh & 2); if (w) o.userData.ink = mk(soft(g), inkMat(w, v)); return o; };
   const vcol = (g, f) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const k = f(p.getX(i), p.getY(i), p.getZ(i)); c.set([k.r, k.g, k.b], i * 3); } g.setAttribute('color', new T3.BufferAttribute(c, 3)); return g; };
   function mergeC(l) { const g = merge(l), n = g.attributes.position.count, c = new Float32Array(n * 3); let o = 0; l.forEach(q => { c.set(q.attributes.color.array, o); o += q.attributes.color.array.length; }); g.setAttribute('color', new T3.BufferAttribute(c, 3)); return g; }
   const TR = C('#a5602f'), white = C('#fff');
@@ -152,7 +146,7 @@ const W = (() => {
     const pet = n => { const l = []; for (let i = 0; i < n; i++) { const p = new T3.SphereGeometry(.5, 5, 3); p.scale(.5, .16, .9); p.translate(0, 0, .5); p.rotateX(-.35); p.rotateY(i / n * 6.283); l.push(p); } return merge(l); }; ['#ffffff', '#ffd23f', '#ff6fae'].forEach((c, i) => { inst(pet(6), wm({ color: c }), fl[i], 0, 1.6, wd); const e = new T3.SphereGeometry(.28, 6, 4); e.translate(0, .12, 0); inst(e, wm({ color: '#ff9d1f' }), fl[i], 0); });
     // nénuphars dodus
     const s = new T3.CylinderGeometry(1, .92, .14, 26, 1, false, .25, 5.8), pads = [], bl = []; for (const [cx, cz, n, sp] of [[7.4, -11.5, 15, 2.2], [-7.6, -13.5, 13, 2.1], [3.4, -24, 10, 1.8], [-4.5, -25.8, 8, 1.6]]) for (let i = 0; i < n; i++) { const a = i * 2.4, r = Math.sqrt(i / n) * sp, x = cx + Math.cos(a) * r * 1.35, z = cz + Math.sin(a) * r, q = .26 + sr() * .2; pads.push([x, .02, z, new V3(q, .3, q), sr() * 6, 0, 0, new T3.Color().setHSL(.29 + sr() * .05, .62, .42 + sr() * .1)]); if (i % 5 === 1) bl.push([x, .12, z, .22]); }
-    const bob = '{vec3 ip=instanceMatrix[3].xyz;transformed.y+=sin(uT*1.6+ip.x*1.7+ip.z)*.08;}'; inst(s, lam({ color: '#fff' }, { v: bob }), pads, 2, 2, bob); inst(pet(9), lam({ color: '#ff9ccb' }), bl, 0, 1.6);
+    const bob = '{vec3 ip=instanceMatrix[3].xyz;transformed.y+=sin(uT*1.6+ip.x*1.7+ip.z)*.08;}'; PADS.m = inst(s, lam({ color: '#fff' }, { v: bob }), pads, 2, 2, bob); PADS.ink = PADS.m.userData.ink; PADS.fl = inst(pet(9), lam({ color: '#ff9ccb' }), bl, 0); PADS.list = pads; PADS.bl = bl;
   }
 
   // ---------- ponton ----------
@@ -212,7 +206,7 @@ const W = (() => {
     vec3 M=normalize(vec3(n.x,1.,n.y));float c=max(dot(V,M),0.02);float F=.05+.95*pow(1.-c,3.4);F=min(F,.86);
     vec3 r=reflect(-V,M);r.y=abs(r.y)+.004;vec3 col=textureCube(E,r,4.6).rgb*lkRt;
     float d=texture2D(B,vec2((q.x+70.)/140.,(q.y+110.)/140.)).r*5.,k=texture2D(N,q*.12+t*.012).z,k2=texture2D(N,q*.21-t*.016).z;
-    float sh=step(d+(k-.5)*.7,.34+.1*sin(t*1.3));float l2=d-.85-(k-.5)*.9-.18*sin(t*1.1+q.x*.3);float ec=step(abs(l2),.075*smoothstep(.34,.62,k2))*.5;
+    float sh=step(d+(k-.5)*.7*smoothstep(1.,12.,D),(.34+.1*sin(t*1.3))*smoothstep(-4.,14.,D));float l2=d-.85-(k-.5)*.9-.18*sin(t*1.1+q.x*.3);float ec=step(abs(l2),.075*smoothstep(.34,.62,k2))*.5;
     float fo=step(1.,foam*1.5+k2*.62+k*.22);vec2 g1=vec2(q.x*.045+.02*sin(q.y*.9+t*.5),q.y*.16+t*.012);float ln=texture2D(N,g1).z,ms=texture2D(N,q*.021+t*.004).z;float wd=.03*smoothstep(.52,.72,ms);float gl=step(abs(ln-.5),wd)*step(.004,wd)*step(4.5,D)*(1.-smoothstep(15.,27.,D));
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
@@ -242,13 +236,13 @@ const crowns = [], cg = (() => { const n = 80, m = 5, P = [], I = []; for (let i
   const keep = { u: { uP: { value: 0 } } }, ducks = [], flies = []; let dfly;
   {
     const sp = new T3.SphereGeometry(1, 14, 10), P = (g, c, p, sc, w = 1.6, q = sp) => { const o = new T3.Mesh(q, lam({ color: c }, keep)); o.position.set(...p); o.scale.set(...sc); if (w) ink(o, w); g.add(o); return o; };
-    for (let i = 0; i < 4; i++) { const g = new T3.Group(), k = i ? .42 : 1, b = i ? '#ffd84a' : '#fff'; P(g, b, [0, .1, 0], [.2, .16, .32], 2); P(g, b, [0, .19, .27], [.1, .1, .11], 1.8).rotation.x = -.7; P(g, i ? b : '#fff', [0, .26, -.22], [.075, .16, .085], 1.8); P(g, i ? b : '#1f9d62', [0, .4, -.26], [.12, .12, .13], 2); P(g, '#ff9a2e', [0, .37, -.42], [.06, .022, .08], 1.4); for (const s of [1, -1]) { P(g, '#16213f', [s * .085, .43, -.33], [.022, .028, .022], 0); P(g, i ? '#ffc42e' : '#d9e4f2', [s * .17, .14, .04], [.05, .1, .21], 1.4); } g.scale.setScalar(k * 1.25); scene.add(g); ducks.push({ g, t: i * -1.15 - (i ? .7 : 0), x: 0, z: 0 }); }
+    for (let i = 0; i < 4; i++) { const g = new T3.Group(), ailes = [], yeux = [], k = i ? .42 : 1, b = i ? '#ffd84a' : '#fff'; P(g, b, [0, .1, 0], [.2, .16, .32], 2); P(g, b, [0, .19, .27], [.1, .1, .11], 1.8).rotation.x = -.7; P(g, i ? b : '#fff', [0, .26, -.22], [.075, .16, .085], 1.8); P(g, i ? b : '#1f9d62', [0, .4, -.26], [.12, .12, .13], 2); P(g, '#ff9a2e', [0, .37, -.42], [.06, .022, .08], 1.4); for (const s of [1, -1]) { yeux.push(P(g, '#16213f', [s * .085, .43, -.33], [.022, .028, .022], 0)); const a = P(g, i ? '#ffc42e' : '#d9e4f2', [s * .17, .14, .04], [.05, .1, .21], 1.4); a.s = s; ailes.push(a); } g.scale.setScalar(k * 1.25); scene.add(g); ducks.push({ g, ailes, yeux }); }
     const w1 = new T3.CircleGeometry(.06, 10), w2 = new T3.CircleGeometry(.042, 10); w1.scale(1.15, .8, 1); w1.rotateZ(.5); w1.translate(.06, .035, 0); w2.translate(.045, -.04, 0); const wg = merge([w1, w2]); wg.rotateX(-Math.PI / 2); for (let i = 0; i < 4; i++) { const g = new T3.Group(), m = lam({ color: ['#ff8ad0', '#ffd23f', '#8fe3ff'][i % 3], side: T3.DoubleSide }), a = new T3.Mesh(wg, m), b = new T3.Mesh(wg, m); b.scale.x = -1; g.add(a, b); P(g, '#16213f', [0, 0, 0], [.012, .012, .05], 0); scene.add(g); flies.push({ g, a, b, s: i * 7.3, x: (i % 2 ? 1 : -1) * (4.2 + i * .5), z: -4.2 - i * .6 }); }
     dfly = new T3.Group(); { const m = new T3.MeshToonMaterial({ gradientMap: ramp, color: '#24b7e8' }), b = new T3.Mesh(new T3.CapsuleGeometry(.0045, .06, 3, 8).rotateX(Math.PI / 2), m); b.position.z = .025; ink(b, 1.4); const h = new T3.Mesh(new T3.SphereGeometry(.0095, 10, 8), new T3.MeshToonMaterial({ gradientMap: ramp, color: '#ff4f3d' })); h.position.z = -.018; ink(h, 1.4); dfly.add(b, h); const q = new T3.SphereGeometry(1, 10, 6); dfly.w = []; for (const s of [1, -1]) for (const z of [-.006, .012]) { const w = new T3.Mesh(q, new T3.MeshBasicMaterial({ color: '#e8fbff', transparent: true, opacity: .8 })), pv = new T3.Group(); w.scale.set(.03, .0012, .0075); w.position.x = s * .031; pv.add(w); pv.position.set(0, .006, z); pv.s = s; dfly.add(pv); dfly.w.push(pv); } dfly.p = new V3(.6, .9, -2); dfly.scale.setScalar(1.5); hands.add(dfly); dfly.visible = false; }
   }
   const PN = 34, pm = new T3.InstancedMesh(new T3.CircleGeometry(.055, 6).scale(1, .6, 1), lam({ color: '#fff', side: T3.DoubleSide }), PN), pd = []; for (let i = 0; i < PN; i++) { pd.push([sr() * 24 - 12, sr() * 6, -2 - sr() * 20, sr() * 6]); pm.setColorAt(i, C(['#ffc4de', '#fff1c4', '#ffb04a'][i % 3])); } pm.frustumCulled = false; scene.add(pm); const dqv = new V3(), one1 = new V3(1, 1, 1);
   function deco(dt, S) {
-    const t = time.value; for (const d of ducks) { const q = (t + d.t) * .085, x = -5.5 + Math.sin(q) * 5.2, z = -22 + Math.sin(q * 2) * 3; const a = Math.atan2(-(x - d.x), -(z - d.z)); if (dt) { d.g.rotation.y = a; d.g.rotation.z = Math.sin(t * 5 + d.t) * .06; } d.x = x; d.z = z; d.g.position.set(x, Math.sin(t * 2 + d.t) * .015 - .02, z); if (Math.random() < dt * 5) drop(x, z, .16, .13); }
+    const t = time.value;
     for (const f of flies) { const q = t * .5 + f.s; f.g.position.set(f.x + Math.sin(q) * .8 + Math.sin(q * 2.7) * .3, 1.5 + Math.sin(q * 1.9) * .35 + Math.sin(t * 7 + f.s) * .05, f.z + Math.cos(q * .8) * 1.2); f.g.rotation.y = q + 1.6; f.a.rotation.z = -.15 + Math.abs(Math.sin(t * 11 + f.s)) * 1; f.b.rotation.z = -f.a.rotation.z; }
     pd.forEach((p, i) => { p[1] -= dt * .32; p[0] += dt * (.35 + Math.sin(t + p[3]) * .3); if (p[1] < .02) { p[1] = 6; p[0] = Math.random() * 24 - 14; } M4.compose(dqv.set(p[0], p[1], p[2]), Q.setFromEuler(Eu.set(t * 1.3 + p[3], t + p[3], t * .8)), one1); pm.setMatrixAt(i, M4); }); pm.instanceMatrix.needsUpdate = true;
     // la libellule vient se poser au bout de la canne quand on ne bouge plus
@@ -268,5 +262,5 @@ const crowns = [], cg = (() => { const n = 80, m = 5, P = [], I = []; for (let i
   }
   function sync() { cam.updateProjectionMatrix(); cam.updateMatrixWorld(); vcam.position.copy(cam.position); vcam.quaternion.copy(cam.quaternion); vcam.updateMatrixWorld(); }
   function draw() { LK.lkPx.value = dpr; dm.uniforms.k.value = Hg * dpr / (2 * Math.tan(cam.fov * Math.PI / 360)); sync(); s2.position.set(-.7, .8, .75).applyQuaternion(cam.quaternion).add(cam.position); s2.target.position.copy(cam.position); R.clear(); R.render(scene, cam); R.clearDepth(); R.render(hands, vcam); }
-  return { R, scene, hands, deco, cam, vcam, time, geo, paint, air, lam, ink, inkMat, ramp, merge, box, cyl, bucket, drop, spray, smoke, stars, crown, drip, stepSim, bake, size, lens, pace, sync, draw, loads, waves, DY, DZ, INK, fov: 66, sun, inkC, get dpr() { return dpr; }, get h() { return Hg; }, get w() { return Wd; } };
+  return { R, scene, hands, deco, cam, vcam, time, pads: PADS, ducks, paint, air, lam, ink, inkMat, ramp, merge, box, cyl, bucket, drop, spray, smoke, stars, crown, drip, stepSim, bake, size, lens, pace, sync, draw, loads, waves, DY, DZ, INK, fov: 66, sun, inkC, get dpr() { return dpr; }, get h() { return Hg; }, get w() { return Wd; } };
 })();

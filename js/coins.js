@@ -16,13 +16,13 @@ const Coins = (() => {
     s.or = Math.random() < .22 ? 1 : 0; s.t = 0; s.off = 0; s.life = rnd(45, 80); s.o.position.set(s.x, 0, s.z); s.o.scale.setScalar(.001); s.k = 0; for (const m of s.rings) m.material.color.set(s.or ? '#ffd62e' : '#ffffff'); for (const j of s.sauts) j.c.material.color.set(s.or ? '#ffd62e' : ['#ff8a4a', '#7fd6ff', '#ff9ac0', '#a8e05f'][Math.random() * 4 | 0]);
   }
   mk(); mk();
-  function step(dt, libre, yaw) {
+  function step(dt, libre, yaw, vus) {
     for (const s of L) {
       s.t += dt; if (libre && s.t > s.life) s.off = 1; s.k = clamp(s.k + dt * (s.off ? -2.2 : 1.4), 0, 1); if (s.off && !s.k) { if (libre) place(s, yaw); else { s.o.visible = false; for (const j of s.sauts) j.p.visible = false; continue; } } s.o.visible = true;
       s.o.scale.setScalar(Math.max(.001, s.r * (1 - Math.pow(1 - s.k, 3)))); s.rings.forEach((m, i) => { const q = (s.t * .28 + i / 3) % 1; m.scale.setScalar(.3 + q * .7); m.position.y = .03; m.material.opacity = Math.sin(q * 3.1416) * .85; });
       s.fs.forEach((p, i) => { p.rotation.y += dt * (.9 + i * .25) * (i % 2 ? 1 : 1.2); });
       for (const j of s.sauts) {
-        const z = 1 + s.R * .07, T = .85; if (j.t < 0) { j.t += dt; j.p.visible = false; if (j.t >= 0 && !s.off && s.k > .9) { j.t = .0001; j.d = Math.random() < .5 ? 1 : -1; j.a = rnd(-.5, .5); W.spray(s.x + j.a * s.r - j.d * .4 * z, .03, s.z, 5, 1.6 * Math.sqrt(z), .7, .035 * z); } else if (j.t >= 0) j.t = -.5; continue; }
+        const z = 1 + s.R * .07, T = .85; if (j.t < 0) { j.t += dt; j.p.visible = false; if (j.t >= 0 && vus && !s.off && s.k > .9) { j.t = .0001; j.d = Math.random() < .5 ? 1 : -1; j.a = rnd(-.5, .5); W.spray(s.x + j.a * s.r - j.d * .4 * z, .03, s.z, 5, 1.6 * Math.sqrt(z), .7, .035 * z); } else if (j.t >= 0) j.t = -.5; continue; }
         j.t += dt; const q = j.t / T; if (q >= 1) { j.t = -rnd(.5, 2.2); j.p.visible = false; W.spray(s.x + j.a * s.r + j.d * .4 * z, .03, s.z, 6, 1.7 * Math.sqrt(z), .8, .035 * z); continue; }
         j.p.visible = true; j.p.position.set(s.x + j.a * s.r + j.d * (q - .5) * .8 * z, Math.sin(q * 3.1416) * .75 * z - .08 * z, s.z); j.p.quaternion.copy(W.cam.quaternion); j.p.rotateZ(j.d * (.5 - q) * 2.2); j.p.scale.set(j.d * .5 * z, .5 * z, .5 * z);
       }
@@ -33,5 +33,7 @@ const Coins = (() => {
   // petit coup de pouce : un lancer presque dans l'axe d'un coin s'aligne dessus
   const vise = an => { for (const s of L) if (!s.off && Math.abs(an - s.an) < Math.min(.09, s.r / s.R * .9)) return lerp(an, s.an, .7); return an; };
   const vol = p => { ombre.visible = !!p; if (p) { ombre.position.x = p.x; ombre.position.z = p.z; const z = 1 + Math.hypot(p.x, p.z) * .07; ombre.scale.setScalar(.14 * z * (1 + p.y * .03)); } };
-  return { g, L, step, dans, vise, vol, vide: s => { if (s) s.off = 1; } };
+  // une bagarre qui traverse un coin fait fuir tout le monde
+  const peur = a => { if (a) for (const s of L) if (!s.off && s.k > .5 && Math.hypot(a.x - s.x, a.z - s.z) < s.r * .8 + a.r) { s.off = 1; for (const j of s.sauts) if (j.t < 0) j.t = .0001; W.spray(s.x, .05, s.z, 14, 2.6, 1.8, .06 * (1 + s.R * .04)); } };
+  return { g, L, peur, step, dans, vise, vol, vide: s => { if (s) s.off = 1; } };
 })();
