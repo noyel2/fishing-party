@@ -3,25 +3,34 @@
 <head>
 <meta charset="utf-8">
 <title>Fishing Party</title>
-<meta name="claude:search" content="Jeu de pêche en 3D, style dessin animé, à la première personne, pour téléphone et ordinateur. Sur un ponton face à un lac de montagne, on arme sa canne, on la fouette vers le haut pour lancer, on fait claquer un leurre à la surface, puis on ferre et on combat 56 prises : brochets, requin à brassards, crabe boxeur, baguette de mer, soucoupe volante, Nessie. Bestiaire à compléter. Autres noms : simulateur de pêche, fishing game.">
+<meta name="claude:search" content="Jeu de pêche en monde ouvert, 3D style dessin animé, pour téléphone et ordinateur. On se promène sur une île (lac, rivière, marais, montagne, canyon, lagon, grotte, mer), on parle aux pêcheurs, on achète cannes, moulinets, hameçons et appâts, float tube, bateau et voiture, puis on pêche à la première personne au leurre ou au bouchon : 91 prises, versions holographiques, bestiaire. Autres noms : fishing game, simulateur de pêche.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="c" aria-label="Lac vu depuis un ponton, canne à pêche en main"></canvas>
+<canvas id="c" aria-label="Une île en 3D à explorer et à pêcher"></canvas>
 <div id="lines" hidden></div><div id="vig"></div><div id="lens"></div><div id="mark" hidden></div><div id="words" aria-hidden="true"></div>
 <button id="snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 <button id="tri" aria-label="Mode triche : choisir la prise"><svg viewBox="0 0 24 24"><path d="M2.5 12c3-5 9-6.500 13-2l5-3.500v11L15.500 14c-4 4.500-10 3-13-2z"/><circle cx="7.500" cy="11" r="1.200"/></svg></button>
 <button id="amb" aria-label="Choisir l’ambiance"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.600"/><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/></svg></button>
 <button id="bst" aria-label="Bestiaire"><svg viewBox="0 0 24 24"><path d="M12 6C9.500 3.800 6 3.500 2.500 4v14.500c3.500-.5 7-.2 9.500 2 2.500-2.200 6-2.500 9.500-2V4C18 3.500 14.500 3.800 12 6z"/><path class="w" d="M12 6v14"/></svg><b id="nv" hidden></b></button>
+<div id="hud"><b id="or"><i></i><span id="orn">0</span></b><button id="obj"></button></div>
+<button id="bsac" class="ic" aria-label="Sac et matériel"><svg viewBox="0 0 24 24"><path d="M5 9.500C5 7 7 5.500 9 5.500h6c2 0 4 1.500 4 4V20a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 20z"/><path class="w" d="M9 5.500V4a3 3 0 0 1 6 0v1.500M8 13.500h8v4.500H8z"/></svg></button>
+<button id="bcar" class="ic" aria-label="Carte de l’île"><svg viewBox="0 0 24 24"><path d="M2.500 6 9 3.500l6 2.500 6.500-2.500V18L15 20.500 9 18l-6.500 2.500z"/><path class="w" d="M9 3.500V18M15 6v14.500"/></svg></button>
+<div id="joy" hidden><i></i></div>
+<div id="acts"><button id="flo" hidden>Float tube</button><button id="act" hidden></button><button id="pec" hidden>Pêcher</button></div>
+<div id="fp"><button id="mar">Marcher</button><button id="rig"><small>Au bout du fil</small><span id="rigt"></span></button><button id="etg" hidden data-e="2"><i></i><span id="etgt"></span></button></div>
+<div id="lieu" hidden><b></b><span></span></div>
+<section id="dial" hidden aria-label="Dialogue"><b id="dn"></b><p id="dt"></p><div id="dc"></div></section>
+<section id="men" hidden><header><h2 id="mt"></h2><b class="or2"><i></i><span id="mo"></span></b><button id="mx" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header><nav id="mn"></nav><div id="mb"></div></section>
 <div id="dist"></div><div id="pow" hidden aria-hidden="true"><i id="pw"></i></div><div id="tip" role="status"></div><span id="gf" hidden></span><div id="say" role="status"></div>
 <div id="reel" hidden aria-hidden="true"></div>
-<section id="cheat" class="pan" hidden aria-label="Mode triche"><h2>Mode triche</h2><p>Quelle taille ?</p><div><button data-s="-1">Au hasard</button><button data-s="0">Petit</button><button data-s="1">Moyen</button><button data-s="2">Gros</button><button data-s="3">Monstre</button></div><p>Quelle prise ?</p><div id="ck"><button data-k="">Au hasard</button></div><button class="ok" id="cok">C’est parti</button></section>
+<section id="cheat" class="pan" hidden aria-label="Mode triche"><h2>Mode triche</h2><p>Quelle taille ?</p><div><button data-s="-1">Au hasard</button><button data-s="0">Petit</button><button data-s="1">Moyen</button><button data-s="2">Gros</button><button data-s="3">Monstre</button></div><p>Pour visiter plus vite</p><div><button id="tor">+ 1 000 pièces</button><button id="tpo">Ouvrir les portails</button></div><p>Quelle prise ?</p><div id="ck"><button data-k="">Au hasard</button></div><button class="ok" id="cok">C’est parti</button></section>
 <section id="ambs" class="pan" hidden aria-label="Ambiance"><h2>Ambiance</h2><p>Au fil des prises, elle change toute seule.</p><div id="al"></div><button class="ok" id="aok">C’est parti</button></section>
 <section id="bes" hidden aria-label="Bestiaire"><header><h2>Bestiaire</h2><b id="bn"></b><button id="bx" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header><div id="bl"></div><div id="bf" hidden></div></section>
 <div id="fade" hidden></div>
 <section id="card" hidden><header><h1 id="nm"></h1><p id="kg"></p></header><footer><b id="tam"></b><p id="sub"></p><div><button id="free">Relâcher</button><button id="keep">Au seau</button></div></footer></section>
-<div id="load"><h1>Fishing Party</h1><p id="lt">Le lac se réveille…</p></div>
+<div id="load"><h1>Fishing Party</h1><p id="lt">L’île se réveille…</p></div>
 <script>
 // si le dernier lancement n'est pas allé au bout, on repart en version légère (pour de bon à la deuxième fois) ; et une panne se dit toujours à l'écran
 var LEGER=false;try{var LS=localStorage,n=+(LS.getItem('fp-boot')||0),r=+(LS.getItem('fp-rate')||0);if(n>0)LS.setItem('fp-rate',++r);LEGER=n>0||r>1;LS.setItem('fp-boot',1);addEventListener('pagehide',function(){LS.setItem('fp-boot',0)})}catch(e){}
@@ -29,9 +38,15 @@ function Panne(t,d){var p=document.getElementById('panne');if(p)return;p=documen
 addEventListener('error',function(e){if(!document.body.dataset.ok)Panne('Le jeu n’a pas pu démarrer.',e.message?e.message+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')':'fichier manquant : '+String(e.target&&(e.target.src||e.target.href)||'').split('/').pop())},true);
 </script>
 <script defer src="js/three.min.js"></script>
+<script defer src="js/carte.js"></script>
 <script defer src="js/world.js"></script>
+<script defer src="js/ile.js"></script>
+<script defer src="js/perso.js"></script>
+<script defer src="js/lieux.js"></script>
 <script defer src="js/fish.js"></script>
 <script defer src="js/betes.js"></script>
+<script defer src="js/especes.js"></script>
+<script defer src="js/materiel.js"></script>
 <script defer src="js/mains.js"></script>
 <script defer src="js/gear.js"></script>
 <script defer src="js/sound.js"></script>
@@ -40,5 +55,7 @@ addEventListener('error',function(e){if(!document.body.dataset.ok)Panne('Le jeu 
 <script defer src="js/coins.js"></script>
 <script defer src="js/bestiaire.js"></script>
 <script defer src="js/game.js"></script>
+<script defer src="js/menus.js"></script>
+<script defer src="js/monde.js"></script>
 </body>
 </html>

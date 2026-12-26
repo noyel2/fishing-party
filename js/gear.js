@@ -100,5 +100,14 @@ const Gear = (() => {
     for (const s of [1, -1]) { ad(sp, '#fff', [s * .036, .056, -.034], [.028, .03, .028]); eyes.push(ad(sp, '#16213f', [s * .039, .06, -.055], [.013, .016, .011], 0)); const l = ad(new THREE.CapsuleGeometry(.012, .07, 3, 8), '#6cc52a', [s * .062, -.01, .07]); l.rotation.set(1.25, 0, s * .5); const f = ad(sp, '#6cc52a', [s * .088, -.016, .115], [.028, .007, .034]); f.rotation.y = -s * .4; const b = ad(new THREE.CapsuleGeometry(.009, .03, 3, 6), '#6cc52a', [s * .062, -.02, -.035]); b.rotation.z = s * 1; } ad(new THREE.TorusGeometry(.011, .003, 6, 12), '#e9f0fa', [0, .012, -.088], null, 1.2);
     W.scene.add(lure); }
   const hub = v => { v.set(crank.position.x + KX * .6, 0, crank.position.z); return reel.localToWorld(v); };
-  return { S, LEN, hub, eyes, reel, rotor, spool, crank, step, draw, thread, lure, line, LH, RH, mapTip, tipW, grip, g };
+  // la tenue : couleurs de la canne et du moulinet, et ce qui pend au bout du fil
+  const cc = [C('#ff4f3d'), C('#ff7a3c')], habit = {};
+  function habille(rod, mou) { const A = bg.attributes.color, k = rod.map(q => C(q)); for (let i = 0; i <= NS; i++) { const t = i / NS; if (t < .12 || Math.abs(t - .2) < .03 || Math.abs(t - .49) < .02 || Math.abs(t - .97) < .02) continue; const c = k[(t * 22 | 0) % 2 ? 0 : 1]; for (let j = 0; j <= NR; j++) A.setXYZ(i * (NR + 1) + j, c.r, c.g, c.b); } A.needsUpdate = true; teal.color.set(mou[0]); deep.color.set(mou[1]); }
+  { const f = new THREE.Group(); while (lure.children.length) f.add(lure.children[0]); lure.add(f); habit.grenouille = f; const mk = (k, a) => { const o = a.fin(1.8); o.visible = false; lure.add(o); habit[k] = o; }, A = Perso.Atelier;
+    mk('bouchon', A().s(.05, '#ff4f3d', [0, .02, 0], [1, 1.1, 1], 14).s(.051, '#ffffff', [0, 0, 0], [1, .8, 1], 14).c(.007, .007, .17, '#16213f', [0, .06, 0], 0, 6).s(.014, '#ffd62e', [0, .145, 0], 0, 8).c(.006, .006, .06, '#16213f', [0, -.07, 0], 0, 6));
+    mk('cuillere', A().s(.05, '#ffd23f', [0, 0, 0], [.55, .22, 1.25], 14).s(.02, '#ff4f3d', [0, .012, .02], [1, .5, 1], 8).c(.004, .004, .05, '#dfe6f0', [0, 0, .07], [1.57, 0, 0], 6).s(.012, '#49c3f2', [0, 0, -.07], 0, 8));
+    mk('dodu', A().s(.055, '#ffd62e', [0, .01, 0], [.9, .75, 1.2], 14).s(.035, '#ffd62e', [0, .065, .04], 0, 12).g(new THREE.ConeGeometry(.016, .035, 7), '#ff8a2a', [0, .06, .085], [1.57, 0, 0]).s(.007, '#16213f', [.02, .075, .065], 0, 6).s(.007, '#16213f', [-.02, .075, .065], 0, 6));
+    mk('soucoupette', A().s(.07, '#b9c9dc', [0, 0, 0], [1, .3, 1], 16).s(.036, '#5cf0ff', [0, .015, 0], 0, 12).s(.012, '#ff5fc8', [.05, .01, 0], 0, 7).s(.012, '#ffe94a', [-.05, .01, 0], 0, 7).s(.012, '#7dffb0', [0, .01, .05], 0, 7).s(.012, '#ff5fc8', [0, .01, -.05], 0, 7)); }
+  const tenue = k => { for (const h in habit) habit[h].visible = h === k; };
+  return { habille, tenue, S, LEN, hub, eyes, reel, rotor, spool, crank, step, draw, thread, lure, line, LH, RH, mapTip, tipW, grip, g };
 })();

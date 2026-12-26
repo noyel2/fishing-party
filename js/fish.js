@@ -32,12 +32,12 @@ const Fish = (() => {
   const ext = (pts, d) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new V2(...p))), { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g; }, star = ext(Array.from({ length: 10 }, (_, i) => { const a = i * .6283 + .314, r = i % 2 ? 1 : .5; return [Math.cos(a) * r, Math.sin(a) * r]; }), 1);
   // la bouche est à l'origine, le corps part vers -X, longueur 1
   function make(k) {
-    const s = SP[k], g = new THREE.Group(), U = { uA: { value: .03 }, uP: { value: 0 }, uC: { value: 0 } }, h = s.h;
+    const s = SP[k], g = new THREE.Group(), U = { uA: { value: .03 }, uP: { value: 0 }, uC: { value: 0 }, uH: { value: 0 } }, h = s.h;
     const V = '{ float q=-position.x; float a=uA*q*q*1.5; transformed.z+=sin(uP-q*4.6)*a+uC*max(0.,q-.3)*(q-.3); }', bend = { u: U, vh: 'uniform float uA,uP,uC;', v: V };
     const mat = o => W.lam(o, bend), inkB = (o, w = 2.2) => W.ink(o, w, V, bend);
     const prof = q => { let y = s.ser ? (q < .1 ? .72 + .28 * Math.sin(q / .1 * 1.571) : q < .5 ? 1 : .12 + .88 * Math.cos((q - .5) / .5 * 1.571)) : s.cat ? (q < .22 ? .62 + .38 * Math.sin(q / .22 * 1.571) : .14 + .86 * Math.pow(Math.cos((q - .22) / .78 * 1.571), 1.1)) : s.snout ? (q < .3 ? .5 + .5 * smooth(0, .3, q) : .2 + .8 * Math.pow(Math.cos((q - .3) / .7 * 1.571), .85)) : q < .32 ? .56 + .44 * Math.sin(q / .32 * 1.571) : .2 + .8 * Math.pow(Math.cos((q - .32) / .68 * 1.571), .95); return y * h * .5; };
     const eyes = [], mouths = [], jaw = new THREE.Group(), done = () => { g.traverse(o => { o.frustumCulled = false; }); Object.assign(g.userData, { u: U, k, jaw, eyes, mouths, anim: K.anim, lid: s.lid || 0, open: 0, blink: 1 + Math.random() * 3, look: new V3(.4, 0, .9), wide: 0 }); return g; };
-    const K = kit(s, g, jaw, eyes, mouths, prof, mat, inkB); if (s.mk) { if (s.up) { const N = new THREE.Group(); N.rotation.z = -Math.PI / 2; g.add(N); K.g = N; } g.add(jaw); s.mk(K); return done(); }
+    const K = kit(s, g, jaw, eyes, mouths, prof, mat, inkB, U.uH); if (s.mk) { if (s.up) { const N = new THREE.Group(); N.rotation.z = -Math.PI / 2; g.add(N); K.g = N; } g.add(jaw); s.mk(K); return done(); }
     const NX = 28, NA = 22, P = [], Uv = [], I = []; for (let i = 0; i <= NX + 2; i++) { const cap = i < 3 ? Math.sin(i / 3 * 1.571) : 1, q = i < 3 ? .035 * (1 - Math.cos(i / 3 * 1.571)) : .035 + (i - 2) / NX * .84, H = prof(q) * cap; for (let j = 0; j <= NA; j++) { const a = j / NA * 6.28318, sy = Math.cos(a), sz = Math.sin(a), T = H * s.t * (q > .55 ? lerp(1, .45, (q - .55) / .33) : 1); P.push(-q, sy * H * (sy < 0 ? 1.12 : 1), sz * T); Uv.push(q / .88, 1 - (a > Math.PI ? 6.28318 - a : a) / Math.PI); if (i < NX + 2 && j < NA) { const n = i * (NA + 1) + j; I.push(n, n + NA + 1, n + 1, n + 1, n + NA + 1, n + NA + 2); } } }
     const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(Uv, 2)); G.setIndex(I); G.computeVertexNormals(); const body = new THREE.Mesh(G, mat({ map: skin(k) })); inkB(body, 2.5); g.add(body);
     // nageoires dodues
@@ -46,7 +46,7 @@ const Fish = (() => {
     else { fin([[-.8, .02], [-.9, T * .9], [-1.12, T * 1.2], [-1.04, .02], [-.93, 0], [-.93, 0]]); fin([[-.93, 0], [-.93, 0], [-1.04, -.02], [-1.12, -T * 1.2], [-.9, -T * .9], [-.8, -.02]]); const a = s.snout ? .6 : .3; fin([[-a, pr(a) * .5], [-a - .06, h * (s.snout ? 1.15 : .95) * df], [-a - .24, h * (s.req ? .7 : .95) * df], [-a - .3, pr(a + .28) * .4]]); fin([[-.58, -pr(.58) * .5], [-.63, -h * .8], [-.78, -h * .62], [-.78, -pr(.78) * .4]]); }
     for (const z of [1, -1]) fin([[-.32, 0], [-.4, -h * .55], [-.58, -h * .5], [-.45, .02]], pr(.32) * s.t * .8 * z, -z * .75, -h * .12);
     // tête : bouche, yeux, sourcils
-    const still = o => W.lam(o, { u: { uP: { value: 0 } } }), part = (q, c, p, sc, w = 2, par = g) => { const o = new THREE.Mesh(q, still({ color: c })); o.position.set(...p); o.scale.set(...sc); if (w) W.ink(o, w); par.add(o); return o; };
+    const still = o => W.lam(o, { u: { uP: { value: 0 }, uH: U.uH } }), part = (q, c, p, sc, w = 2, par = g) => { const o = new THREE.Mesh(q, still({ color: c })); o.position.set(...p); o.scale.set(...sc); if (w) W.ink(o, w); par.add(o); return o; };
     const H0 = pr(.03), mw = H0 * s.t; part(ball, '#8e1f3f', [-.03, -H0 * .3, 0], [.045, H0 * .62, mw * .8], 0); part(ball, '#ff7d9c', [-.035, -H0 * .55, 0], [.046, H0 * .26, mw * .5], 0);
     jaw.position.set(-.13, -H0 * .5, 0); g.add(jaw); part(ball, s.lip ? '#ffb3a0' : s.c[2], [.066, -H0 * .24, 0], [.085, H0 * .3, mw * .95], 2.2, jaw); const up = part(ball, s.lip ? '#ffb3a0' : s.c[1], [-.03, H0 * .08, 0], [.05, H0 * .17, mw * .98], s.lip ? 2 : 0); if (s.teeth) for (let i = 0; i < 7; i++) { const c = new THREE.ConeGeometry(.0085, .03, 5), a = (i - 3) * .42, x = -.035 + Math.cos(a) * .05, z = Math.sin(a) * mw * .92; const t = part(c, '#fff', [x, -H0 * .06, z], [1, -1, 1], 1.4); if (i % 2) part(c, '#fff', [x + .125, -H0 * .02, z], [1, 1, 1], 1.4, jaw); }
     const er = clamp(h * .2, .05, .076) * (s.cat ? .8 : 1) * (s.er || 1), ex = s.snout ? .2 : s.cat || s.ser ? .13 : .165;
@@ -55,8 +55,8 @@ const Fish = (() => {
     if (s.x) s.x(K); return done();
   }
   // la boîte à outils des modèles : pièces, tubes, verre, yeux, bouche
-  function kit(s, g, jaw, eyes, mouths, prof, mat, inkB) {
-    const flat = o => W.lam(o, { u: { uP: { value: 0 } } }), tint = (c, map) => map ? { map } : { color: c };
+  function kit(s, g, jaw, eyes, mouths, prof, mat, inkB, uH) {
+    const flat = o => W.lam(o, { u: { uP: { value: 0 }, uH } }), tint = (c, map) => map ? { map } : { color: c };
     const K = {
       g, jaw, prof, ball, half, cyl, cone, box, rbox, tor, tor2, plane, star,
       P(q, c, p, sc, w = 2, rot, par, map) { const o = new THREE.Mesh(q, flat(tint(c, map))); o.position.set(...p); o.scale.set(...sc); if (rot) o.rotation.set(...rot); if (w) W.ink(o, w); (par || K.g).add(o); return o; },
@@ -74,12 +74,15 @@ const Fish = (() => {
   }
   // expression : m.userData.open (bouche), wide (yeux ronds), look (regard, dans le repère du poisson)
   function face(m, dt, o) { const d = m.userData; d.open += ((o.open || 0) - d.open) * Math.min(1, dt * 18); d.wide += ((o.wide || 0) - d.wide) * Math.min(1, dt * 12); d.jaw.rotation.z = -d.open * .75; for (const q of d.mouths) { const r = q.userData.r; q.scale.set(r * (1 - Math.min(.3, d.open * .2)), r * (.3 + Math.min(1, d.open) * .8), r * .5); } if (d.anim) d.anim(d, d.u.uP.value); d.blink -= dt; if (d.blink < 0) d.blink = 1.4 + Math.random() * 2.6; const bl = d.blink < .13 && d.wide < .5 ? 1 : 0; if (o.look) d.look.lerp(o.look, Math.min(1, dt * 9)); for (const e of d.eyes) { const x = clamp(d.look.x, -.7, .8), y = clamp(d.look.y, -.6, .7), z = e.z * Math.max(.55, Math.sqrt(Math.max(.1, 1 - x * x - y * y))); const c = lerp(.55, .34, d.wide) * e.r * (SP[d.k].derp && e.z < 0 ? .75 : 1), L = Math.hypot(x, y, z), r = (e.r * 1.14 - c) / L; e.p.position.set(x * r, y * r, z * r); e.p.scale.setScalar(c); e.lid.rotation.x = e.z * (o.dizzy ? 0 : lerp(-1.3 + d.lid * 1.2 + (o.shut || 0), -1.75, d.wide) + bl * 1.5); if (o.dizzy) e.p.position.set(Math.cos(d.u.uP.value * .4) * r, Math.sin(d.u.uP.value * .4) * r, z * r); } }
-  // tirage : rareté, ambiance du moment, distance du lancer, et un coup de pouce aux inconnus
-  const RW = [20, 9.5, 4.6, 2, .7];
-  function chance(k, { amb = '', far = 99, rec = {}, rare = 1 } = {}) { const s = SP[k]; if (s.loin && far < s.loin) return 0; if (s.only && !s.am.includes(amb)) return 0; return RW[s.r] * (s.am ? s.am.includes(amb) ? 3.2 : .3 : 1) * (rec[k] ? 1 : 2) * (s.r > 1 ? rare : 1); }
-  function roll(luck = 0, only = '', size = -1, ctx) {
-    const L = Object.keys(SP), w = L.map(k => chance(k, ctx)); let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 'perche'; for (let i = 0; i < L.length; i++) if ((r -= w[i]) <= 0) { k = L[i]; break; }
-    if (SP[only]) k = only; const s = SP[k], q = size < 0 ? Math.pow(Math.random(), 2.3 - luck) : [.06, .45, .82, 1.12][size] + Math.random() * .1, kg = s.w[0] * Math.pow(s.w[1] / s.w[0], q); return { k, kg, len: s.l * Math.pow(kg / (s.w[0] * Math.pow(s.w[1] / s.w[0], .42)), 1 / 3), q };
+  // tirage : l'eau où l'on pêche, l'étage, l'appât, la rareté, le temps qu'il fait, et un coup de pouce aux inconnus
+  const RW = [20, 9.5, 4.2, 1.5, .4];
+  function chance(k, { amb = '', far = 99, rec = {}, rare = 1, eau = '', etage = 0, app = '', surf = 1 } = {}) {
+    const s = SP[k]; if (eau && !s.zo.includes(eau)) return 0; if (s.loin && far < s.loin) return 0; let w = RW[s.r] * (rec[k] ? 1 : 1.8) * (s.r > 1 ? rare : 1); if (s.am && !FIXE[eau]) w *= s.am.includes(amb) ? 2.4 : .4;
+    const d = Math.min(...s.et.map(e => Math.abs(e - etage))); w *= [1, .22, .02][d]; if (!surf) w *= app && s.ap.includes(app) ? 3 : .45; return w;
   }
-  return { make, roll, face };
+  function tire(ctx = {}) { const L = Object.keys(SP), w = L.map(k => chance(k, ctx)), t = w.reduce((a, b) => a + b, 0); let r = Math.random() * t; if (t) for (let i = 0; i < L.length; i++) if ((r -= w[i]) <= 0) return L[i]; return 'botte'; }
+  function roll(luck = 0, only = '', size = -1, ctx = {}) {
+    const k = SP[only] ? only : tire(ctx), s = SP[k], q = size < 0 ? Math.pow(Math.random(), Math.max(.8, 2.3 - luck)) : [.06, .45, .82, 1.12][size] + Math.random() * .1, kg = s.w[0] * Math.pow(s.w[1] / s.w[0], q); return { k, kg, len: clamp(s.l * Math.pow(kg / (s.w[0] * Math.pow(s.w[1] / s.w[0], .42)), 1 / 3), s.l * .5, s.l * 1.9), q, ho: Math.random() < .035 * (ctx.holo || 1) };
+  }
+  return { make, roll, face, chance };
 })();

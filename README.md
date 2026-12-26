@@ -1,9 +1,15 @@
 # Fishing Party
 
-Jeu de pêche en 3D à la première personne, pensé pour le téléphone. Un ponton, un lac de montagne, une canne, le tout en dessin animé : contours à l'encre, ombres franches, poissons à gros yeux.
+Jeu de pêche en monde ouvert, pensé pour le téléphone. Une île entière à parcourir à pied, en float tube, en bateau ou en voiture, et de l'eau partout où lancer sa ligne. Le tout en dessin animé : contours à l'encre, ombres franches, poissons à gros yeux.
 Ouvre `index.html` : aucune installation, aucune compilation.
 
-## Jouer
+## Se promener
+- **Marcher** : pouce gauche. **Regarder** : pouce droit. Ordinateur : ZQSD ou flèches, souris, E pour agir, F pour pêcher, M carte, I sac.
+- **Pêcher** : le bouton rouge apparaît dès qu'il y a de l'eau devant toi. La caméra glisse jusqu'à la canne. « Marcher » pour repartir.
+- **Monter sa canne** : leurre pour la surface, bouchon et appât pour choisir la profondeur (surface, entre deux eaux, fond).
+- Le monde, les boutiques et les règles sont décrits dans [MONDE.md](MONDE.md).
+
+## Pêcher
 - **Lancer** : tire le doigt vers le bas pour armer la canne, puis fouette vers le haut. Glisse de côté pour viser. Une jauge dorée annonce la charge maximale.
 - **Viser** : les ronds d'eau où sautent des petits poissons mordent plus vite et mieux, surtout les dorés. Touche le haut de l'écran pendant le vol pour freiner le leurre ; son ombre montre où il va tomber.
 - **Animer** : petits coups vers le bas pour faire claquer le leurre à la surface.
@@ -18,14 +24,22 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - **Lire le fil** : il jaunit puis rougit quand il va casser.
 - **Série** : chaque prise d'affilée rend les raretés plus fréquentes. Une prise perdue peut revenir mordre, un peu plus grosse.
 - **Mode triche** : le petit poisson en haut à gauche permet de choisir la prise et la taille. Ces prises ne comptent pas dans les records.
-- **Bestiaire** : le livre en haut à gauche montre les 56 prises, leurs caractéristiques, leur capacité et des indices sur celles qui manquent. L'ambiance et la distance du lancer changent ce qui mord.
+- **Bestiaire** : le livre en haut à gauche montre les 91 prises, leurs caractéristiques, leur capacité et des indices sur celles qui manquent. L'ambiance et la distance du lancer changent ce qui mord.
 - **Ambiances** : le soleil en haut à gauche permet d'en choisir une parmi neuf, ou de les laisser changer toutes les deux prises.
 - Ordinateur : souris ou flèches pour la canne, Espace pour le moulinet.
 
 ## Fichiers
 | Fichier | Rôle |
 | --- | --- |
-| `js/world.js` | lac, forêt, ponton, camping-car, eau et ondes |
+| `js/carte.js` | forme de l'île : zones, rives, rivières, chemins, relief |
+| `js/world.js` | rendu, lumière, eau et ondes, lac du départ |
+| `js/ile.js` | sol découpé en parts, forêts, rochers, herbes |
+| `js/lieux.js` | maisons, pontons, ponts, portails, coffres, véhicules |
+| `js/perso.js` | personnages et leurs gestes |
+| `js/monde.js` | balade, caméra, habitants, quêtes, véhicules, météo |
+| `js/menus.js` | dialogues, boutiques, sac, préparation de la canne, carte |
+| `js/materiel.js` | cannes, moulinets, hameçons, appâts, prix |
+| `js/especes.js` | poissons réels et où vit chaque prise |
 | `js/gear.js` | canne qui plie, moulinet, mains, fil, leurre |
 | `js/fish.js` | modèles de poissons, boîte à outils des autres modèles, tirage |
 | `js/betes.js` | les 50 autres prises, raretés et capacités |

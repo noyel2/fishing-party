@@ -28,16 +28,21 @@ const Look = (() => {
   const wp = new T.Points(wg, wm); wp.frustumCulled = false; wp.renderOrder = 8; wp.visible = false; W.scene.add(wp);
   const d0 = W.draw; W.draw = () => { if (wp.visible) { wm.uniforms.c.value.copy(W.cam.position); wm.uniforms.k.value = W.h * W.dpr; } d0(); };
   const hx = (u, v) => Array.isArray(v) ? u.value.setRGB(...v) : u.value.set(v), raw = (u, h) => { const n = parseInt(h.slice(1), 16); u.value.setRGB((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
-  let cur = '';
-  function set(id, hide, bake = true, force) {
-    if (!A[id]) id = 'jour'; if (id === cur && !force) return; cur = id; const o = { ...JOUR, ...A[id] };
-    for (const [u, k] of Object.entries({ lkA: 'fa', lkB: 'fb', lkW: 'deep', lkG0: 'g0', lkG1: 'g1', lkRt: 'rt', kTop: 'top', kHor: 'hor', kWarm: 'warm', kLit: 'lit', kSh: 'sh', kSc: 'sc' })) hx(LK[u], o[k]);
-    raw(LK.lkFo, o.foam); raw(LK.lkLi, o.li);
-    for (const [u, k] of Object.entries({ lkF: 'fog', lkG: 'g', lkSn: 'snow', lkDot: 'dot', lkSat: 'sat', kWa: 'wa', kCl: 'cl', kSz: 'sz', kSt: 'st' })) LK[u].value = o[k]; LK.lkI.value = 1.65; LK.kSd.value.set(...o.sd).normalize();
-    W.sun.position.set(...o.sl).normalize().multiplyScalar(90).add(new V3(-6, 0, -18));
-    for (const s of [W.scene, W.hands]) { const H = s === W.hands; s.traverse(m => { if (m.isDirectionalLight) { const l = H && o.hs || o.sun; m.color.set(l[0]); m.intensity = H && !o.hs ? l[1] * .88 : l[1]; } if (m.isHemisphereLight) { const l = H && o.hh || o.hemi; m.color.set(l[0]); m.groundColor.set(l[1]); m.intensity = l[2]; } }); }
-    W.inkC.set(o.ink);
-    wm.uniforms.m.value = { neige: 1, pluie: 2, lucioles: 3 }[o.w] || 0; wp.visible = false; if (bake) W.bake(hide); wp.visible = !!o.w && !(CALM && o.w === 'pluie'); Snd.ambiance(id);
+  let cur = '', de = null, vers_ = null, av = 0, dur = 1, pend = 0;
+  // une ambiance = une liste de nombres : on peut donc glisser de l'une à l'autre
+  const COUL = { lkA: 'fa', lkB: 'fb', lkW: 'deep', lkG0: 'g0', lkG1: 'g1', lkRt: 'rt', kTop: 'top', kHor: 'hor', kWarm: 'warm', kLit: 'lit', kSh: 'sh', kSc: 'sc' }, NB = { lkF: 'fog', lkG: 'g', lkSn: 'snow', lkDot: 'dot', lkSat: 'sat', kWa: 'wa', kCl: 'cl', kSz: 'sz', kSt: 'st' }, tc = new T.Color(), tm = { value: new T.Color() };
+  const lin = h => { Array.isArray(h) ? tc.setRGB(...h) : tc.set(h); return [tc.r, tc.g, tc.b]; }, brut = h => { raw(tm, h); return [tm.value.r, tm.value.g, tm.value.b]; };
+  const etat = id => { const o = { ...JOUR, ...A[id] }, e = {}; for (const u in COUL) e[u] = lin(o[COUL[u]]); for (const u in NB) e[u] = [o[NB[u]]]; e.lkFo = brut(o.foam); e.lkLi = brut(o.li); e.sd = new V3(...o.sd).normalize().toArray(); e.sl = new V3(...o.sl).normalize().toArray(); e.ink = lin(o.ink);
+    for (const H of [0, 1]) { const l = H && o.hs || o.sun, m = H && o.hh || o.hemi; e['s' + H] = [...lin(l[0]), H && !o.hs ? l[1] * .88 : l[1]]; e['h' + H] = [...lin(m[0]), ...lin(m[1]), m[2]]; } return e; };
+  const lum = [[], []]; const lumieres = () => { [W.scene, W.hands].forEach((s, H) => { lum[H] = [[], []]; s.traverse(m => { if (m.isDirectionalLight) lum[H][0].push(m); if (m.isHemisphereLight) lum[H][1].push(m); }); }); };
+  function applique(e) {
+    if (!lum[0].length) lumieres(); for (const u in COUL) LK[u].value.setRGB(...e[u]); LK.lkFo.value.setRGB(...e.lkFo); LK.lkLi.value.setRGB(...e.lkLi); for (const u in NB) LK[u].value = e[u][0]; LK.lkI.value = 1.65; LK.kSd.value.set(...e.sd).normalize(); W.sunD.set(...e.sl).normalize(); W.sun.position.copy(W.sunD).multiplyScalar(90).add(W.sun.target.position); W.inkC.setRGB(...e.ink);
+    for (const H of [0, 1]) { for (const l of lum[H][0]) { l.color.setRGB(e['s' + H][0], e['s' + H][1], e['s' + H][2]); l.intensity = e['s' + H][3]; } for (const l of lum[H][1]) { const h = e['h' + H]; l.color.setRGB(h[0], h[1], h[2]); l.groundColor.setRGB(h[3], h[4], h[5]); l.intensity = h[6]; } }
   }
-  return { A, set, list: Object.keys(A), name: id => ({ ...JOUR, ...A[id] }).n, get id() { return cur; } };
+  const meteo = id => { const o = A[id]; wm.uniforms.m.value = { neige: 1, pluie: 2, lucioles: 3 }[o.w] || 0; wp.visible = !!o.w && !(CALM && o.w === 'pluie'); };
+  function set(id, hide, bake = true, force) { if (!A[id]) id = 'jour'; if (id === cur && !force) return; cur = id; vers_ = null; applique(etat(id)); wp.visible = false; if (bake) W.bake(hide); meteo(id); Snd.ambiance(id); }
+  const melange = (a, b, k) => { const o = {}; for (const u in b) o[u] = b[u].map((v, i) => a[u][i] + (v - a[u][i]) * k); return o; };
+  function vers(id, d = 3) { if (!A[id]) id = 'jour'; if (id === cur) return; de = vers_ ? melange(de, vers_, smooth(0, 1, av)) : etat(cur || 'jour'); vers_ = etat(id); cur = id; av = 0; dur = d; pend = 1; Snd.ambiance(id); }
+  function pas(dt) { if (!vers_) return 0; av = Math.min(1, av + dt / dur); if (pend && av > .5) { pend = 0; meteo(cur); } applique(melange(de, vers_, smooth(0, 1, av))); if (av === 1) { vers_ = null; return 1; } return 0; }
+  return { A, set, vers, pas, list: Object.keys(A), name: id => ({ ...JOUR, ...A[id] }).n, get id() { return cur; }, get enCours() { return !!vers_; } };
 })();

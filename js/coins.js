@@ -11,8 +11,11 @@ const Coins = (() => {
     s.sauts = [0, 1].map(i => { const p = new THREE.Group(), ink = new THREE.Mesh(fish, mat('#16213f', 1)), c = new THREE.Mesh(fish, mat('#ffae2e', 1)), oe = new THREE.Mesh(disc, mat('#16213f', 1)); ink.scale.set(1.24, 1.5, 1); ink.position.x = .01; c.position.z = .01; oe.position.set(.26, .035, .02); oe.scale.setScalar(.035); p.add(ink, c, oe); [ink, c, oe].forEach((m, j) => m.renderOrder = 7 + j); p.visible = false; g.add(p); return { p, c, t: -rnd(.5, 2) - i, a: 0, d: 1 }; }); L.push(s); place(s, 0, i0++ === 0 ? .2 : .75); return s; }
   let i0 = 0;
   // toujours dans l'eau, et toujours sur une ligne qu'on peut lancer
+  let H0 = 0, RM = 50, LM = 5; const spot = (h, r, l) => { H0 = h; RM = r; LM = Math.min(5, l * .6); g.visible = true; L.forEach((s, i) => { for (const j of s.sauts) { j.t = -rnd(.5, 2); j.p.visible = false; } place(s, h, i ? .75 : .2); }); };
   function place(s, yaw, w = .8) {
-    for (let i = 0; i < 60; i++) { const an = clamp(yaw + rnd(-w, w), -.85, .85), R = rnd(13, 50), dx = -Math.sin(an), dz = -Math.cos(an); let ok = 1; for (let q = 8; q < R + 3; q += 2) if (lake(dx * q, dz * q) < 5) { ok = 0; break; } if (!ok || L.some(o => o !== s && o.k >= 0 && Math.hypot(o.x - dx * R, o.z - dz * R) < 12)) continue; Object.assign(s, { x: dx * R, z: dz * R, r: 1.3 + R * .075, an, R }); break; }
+    let ok_ = 0;
+    for (let i = 0; i < 60; i++) { const an = H0 + clamp(yaw - H0 + rnd(-w, w), -.85, .85), R = rnd(Math.min(9, RM * .5), Math.min(50, RM)), dx = -Math.sin(an), dz = -Math.cos(an); let ok = 1; for (let q = 8; q < R + 2; q += 2) if (lake(EYE.x + dx * q, EYE.z + dz * q) < LM) { ok = 0; break; } if (!ok || L.some(o => o !== s && o.k >= 0 && Math.hypot(o.x - EYE.x - dx * R, o.z - EYE.z - dz * R) < Math.min(12, RM * .4))) continue; Object.assign(s, { x: EYE.x + dx * R, z: EYE.z + dz * R, r: 1.3 + R * .075, an, R }); ok_ = 1; break; }
+    if (!ok_) { s.k = 0; s.off = 1; s.o.visible = false; for (const j of s.sauts) j.p.visible = false; return; }
     s.or = Math.random() < .22 ? 1 : 0; s.t = 0; s.off = 0; s.life = rnd(45, 80); s.o.position.set(s.x, 0, s.z); s.o.scale.setScalar(.001); s.k = 0; for (const m of s.rings) m.material.color.set(s.or ? '#ffd62e' : '#ffffff'); for (const j of s.sauts) j.c.material.color.set(s.or ? '#ffd62e' : ['#ff8a4a', '#7fd6ff', '#ff9ac0', '#a8e05f'][Math.random() * 4 | 0]);
   }
   mk(); mk();
@@ -32,8 +35,8 @@ const Coins = (() => {
   const dans = p => L.find(s => !s.off && s.k > .3 && Math.hypot(p.x - s.x, p.z - s.z) < s.r * 1.12);
   // petit coup de pouce : un lancer presque dans l'axe d'un coin s'aligne dessus
   const vise = an => { for (const s of L) if (!s.off && Math.abs(an - s.an) < Math.min(.09, s.r / s.R * .9)) return lerp(an, s.an, .7); return an; };
-  const vol = p => { ombre.visible = !!p; if (p) { ombre.position.x = p.x; ombre.position.z = p.z; const z = 1 + Math.hypot(p.x, p.z) * .07; ombre.scale.setScalar(.14 * z * (1 + p.y * .03)); } };
+  const vol = p => { ombre.visible = !!p; if (p) { ombre.position.x = p.x; ombre.position.z = p.z; const z = 1 + Math.hypot(p.x - EYE.x, p.z - EYE.z) * .07; ombre.scale.setScalar(.14 * z * (1 + p.y * .03)); } };
   // une bagarre qui traverse un coin fait fuir tout le monde
   const peur = a => { if (a) for (const s of L) if (!s.off && s.k > .5 && Math.hypot(a.x - s.x, a.z - s.z) < s.r * .8 + a.r) { s.off = 1; for (const j of s.sauts) if (j.t < 0) j.t = .0001; W.spray(s.x, .05, s.z, 14, 2.6, 1.8, .06 * (1 + s.R * .04)); } };
-  return { g, L, peur, step, dans, vise, vol, vide: s => { if (s) s.off = 1; } };
+  return { g, L, spot, peur, step, dans, vise, vol, vide: s => { if (s) s.off = 1; } };
 })();
