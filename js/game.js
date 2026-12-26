@@ -3,19 +3,22 @@
   const $ = i => document.getElementById(i), KEY = 'fp-peche-1', CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
   const D0 = { rec: {}, cast: 0, pop: 0, hook: 0, reel: 0, kept: 0, far: 0, ctr: 0, yank: 0 }; let S; try { S = { ...D0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { S = { ...D0 }; } const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
-  const { cam, scene, hands, drop, spray, smoke, stars, crown } = W, G = Gear.S, rad = Math.PI / 180, ease = (dt, r) => 1 - Math.exp(-dt * r);
+  const { cam, scene, hands, drop, spray, stars, crown } = W, G = Gear.S, rad = Math.PI / 180, ease = (dt, r) => 1 - Math.exp(-dt * r);
   const V = () => new V3(), a = V(), b = V(), c = V(), u = V(), X = V(), Y = V(), Z = V(), M = new THREE.Matrix4();
   const flat = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
 
   // ---------- état ----------
   let st = 'ready', t = 0, slow = 1; const go = s => { st = s; t = 0; document.body.dataset.st = s; };
-  let yaw = .12, pit = -.17, yawT = .12, kick = 0, shake = 0, fov = 66, castYaw = 0;                   // caméra
+  let yaw = .06, pit = -.17, yawT = .06, kick = 0, shake = 0, fov = 66, castYaw = 0;                   // caméra
   let rp = 29, ry = -4, rpT = 29, ryT = -4, rv = 0, rw = 0, lean = 0, load = 0;                         // canne, en degrés
   let power = 0, armed = 0, peak = 0, notch = 0, perfect = false;                                      // lancer
   let L = .55, T = 0, slip = 0, strain = 0, slack = 0, reel = 0, turn_ = 0, reelT = 1, cw = 0, tk = 0;  // fil et manivelle
   let f = null, popT = 0, still = 0, wk = 0, ko = 0, ctr = 0, yank = 0, rpAir = 0, hs = 2, hn = 0, bz = 0;
   const lp = V(), lv = V(), tip = V(), base = V(), dir = V(), pull = V();
-  const heft = k => clamp(Math.sqrt(k) / 3.2, 0, 1), metres = p => Math.max(1, Math.round((flat(p, EYE) - 3) * 4.3)), near = () => f ? flat(f.p, EYE) : 99;
+  const heft = k => clamp(Math.sqrt(k) / 3.2, 0, 1), metres = p => Math.max(1, Math.round((flat(p, EYE) - 3) * 2)), near = () => f ? flat(f.p, EYE) : 99;
+
+  // plus c'est loin, plus tout est ample et rapide : l'action garde la même taille à l'écran
+  let gz = 1; const far = p => 1 + Math.max(0, flat(p, EYE) - 8) * .05;
 
   // ---------- doigts ----------
   const fing = { id: null, down: 0, x: 0, y: 0, vx: 0, vy: 0, t: 0 }, cv = $('c'), rb = $('reel'), at = e => e.isTrusted ? e.timeStamp : performance.now(), unit = () => Math.min(W.h, 900);
@@ -46,35 +49,35 @@
   const fly = { a: V(), b: V(), d: 1, h: 3, m: 0 };
   function cast(p, side) { if (st !== 'ready') return; power = clamp(p, .06, 1); perfect = power > .9; notch = armed = peak = 0; go('whip'); rpT = 24; castYaw = yaw + clamp(side * .06, -.16, .16); Snd.whoosh(power); Snd.bail(1); buzz(12); kick = -.04 - power * .05; }
   function launch() {
-    let R = perfect ? 15.4 : 6 + 8.4 * power; const dx = -Math.sin(castYaw), dz = -Math.cos(castYaw); while (R > 5 && lake(dx * R, dz * R) < 1.1) R -= .3;
-    fly.a.copy(lp); fly.b.set(dx * R, 0, dz * R); fly.d = .85 + power * .95; fly.h = 1.8 + power * 3.6; fly.m = 0; go('cast'); Snd.spool(1 + power); buzz(18); S.cast++;
+    let R = perfect ? 64 : 11 + 44 * Math.pow(power, 1.15), q = 6; const dx = -Math.sin(castYaw), dz = -Math.cos(castYaw); while (q < R && lake(dx * (q + 2), dz * (q + 2)) > (q > 14 ? 4 : 2.4)) q += .5; R = Math.min(R, Math.max(8, q));
+    fly.a.copy(lp); fly.b.set(dx * R, 0, dz * R); fly.d = .8 + R * .031; fly.h = 1.4 + R * .16; fly.k = Math.min(1, 15 / R); fly.m = 0; go('cast'); Snd.spool(1 + power); buzz(18); S.cast++;
     if (perfect) { word('PARFAIT !', fly.b, 'big'); Snd.note(784); Snd.note(1175, .08); lines(.5); buzz([15, 25, 35]); } if (!CALM) slow = .6;
   }
   function flight(dt) {
-    const q = Math.min(1, t / fly.d), e = 1 - Math.pow(1 - q, 1.35); c.copy(lp); lp.lerpVectors(fly.a, fly.b, e); lp.y = fly.a.y * (1 - q) + fly.h * 4 * q * (1 - q); lv.copy(lp).sub(c).divideScalar(Math.max(dt, .001)); fly.m += lv.length() * dt; if (fly.m > .34 + t * .2) { fly.m = 0; Snd.peel(lv.length() * 1.6); } G.spool = (G.spool || 0) - dt * lv.length() * 2; L = tip.distanceTo(lp) + .15;
-    if (q >= 1) { const fr = zoom(lp); lp.y = 0; lv.set(0, 0, 0); spray(lp.x, .02, lp.z, 14, 2.4, 1.1, .05 * fr); crown(lp.x, lp.z, .2 * fr, .26 * fr, .36); drop(lp.x, lp.z, .32, 1); Snd.plop(1); Snd.bail(0); buzz(15); L = G.tip0.distanceTo(lp) + .1; go('water'); rpT = 30; ryT = 0; still = 0; const m = metres(lp), rec = m > (S.far || 0) && S.cast > 2; S.far = Math.max(S.far || 0, m); save(); $('dist').textContent = m + ' m'; $('dist').className = 'pop' + (rec ? ' rec' : ''); if (rec) Snd.win(0); hunter(); }
+    const q = Math.min(1, t / fly.d), e = 1 - Math.pow(1 - q, 1.35); c.copy(lp); lp.lerpVectors(fly.a, fly.b, e); lp.y = fly.a.y * (1 - q) + fly.h * 4 * q * (1 - q); lv.copy(lp).sub(c).divideScalar(Math.max(dt, .001)); fly.m += lv.length() * fly.k * dt; if (fly.m > .34 + t * .2) { fly.m = 0; Snd.peel(lv.length() * fly.k * 1.6); } G.spool = (G.spool || 0) - dt * lv.length() * fly.k * 2; L = tip.distanceTo(lp) + .15;
+    if (q >= 1) { const fr = zoom(lp); lp.y = 0; lv.set(0, 0, 0); spray(lp.x, .02, lp.z, 14, 2.4, 1.1, .05 * fr); crown(lp.x, lp.z, .2 * fr, .26 * fr, .36); drop(lp.x, lp.z, .32 * Math.sqrt(fr), 1); Snd.plop(1); Snd.bail(0); buzz(15); L = G.tip0.distanceTo(lp) + .1; go('water'); rpT = 30; ryT = 0; still = 0; const m = metres(lp), rec = m > (S.far || 0) && S.cast > 2; S.far = Math.max(S.far || 0, m); save(); $('dist').textContent = m + ' m'; $('dist').className = 'pop' + (rec ? ' rec' : ''); if (rec) Snd.win(0); hunter(); }
   }
 
   // ---------- poisson ----------
-  const zoom = p => 1 + Math.max(0, flat(p, EYE) - 3) * .075, vis = () => 1 + (zoom(f.p) - 1) / (.6 + f.len * 1.1), tall = () => SP[f.k].h * f.len * vis(), EY = V(), gone = [];
+  const zoom = p => 1 + Math.max(0, flat(p, EYE) - 3) * .075 + Math.max(0, flat(p, EYE) - 15) * .035, vis = () => 1 + (zoom(f.p) - 1) / (.6 + f.len * 1.1), tall = () => SP[f.k].h * f.len * vis(), EY = V(), gone = [];
   function clearFish() { if (f) { f.m.removeFromParent(); f = null; } }
   function hunter(wait = 0) {
-    clearFish(); const r = Fish.roll(S.hook > 2 ? 0 : -.4), m = Fish.make(r.k); m.visible = false; scene.add(m); let x, z, i = 0; do { const w = Math.random() * 6.28, d = 3.6 + Math.random() * 1.8; x = lp.x + Math.sin(w) * d; z = lp.z + Math.cos(w) * d; } while (lake(x, z) < 1.4 && i++ < 20);
+    clearFish(); const r = Fish.roll(S.hook > 2 ? 0 : -.4), m = Fish.make(r.k); m.visible = false; scene.add(m); let x, z, i = 0; do { const w = Math.random() * 6.28, d = (3.6 + Math.random() * 1.8) * Math.sqrt(gz); x = lp.x + Math.sin(w) * d; z = lp.z + Math.cos(w) * d; } while (lake(x, z) < 1.4 && i++ < 20);
     f = { ...r, m, p: new V3(x, -.5, z), v: V(), h: new V3(1, 0, 0), s: 'wait', t: 0, wait: wait || rnd(.9, 2.4), mood: 0, ph: 0, roll: 0, miss: 0 };
   }
   function turn(w, k) { a.copy(w); if (a.lengthSq() < 1e-6) return; f.h.lerp(a.normalize(), Math.min(1, k)); if (f.h.lengthSq() < 1e-4) f.h.copy(a); f.h.normalize(); }
   // nage à plat, à une hauteur voulue : le poisson reste toujours lisible
-  function swim(dt, want, acc, y) { f.v.x += (want.x - f.v.x) * Math.min(1, acc * dt); f.v.z += (want.z - f.v.z) * Math.min(1, acc * dt); f.v.y = 0; f.p.addScaledVector(f.v, dt); f.p.y += (y - f.p.y) * ease(dt, 6); if (f.v.lengthSq() > .02) turn(f.v, dt * 7); }
+  function swim(dt, want, acc, y) { f.v.x += (want.x - f.v.x) * Math.min(1, acc * dt); f.v.z += (want.z - f.v.z) * Math.min(1, acc * dt); f.v.y = 0; f.p.addScaledVector(f.v, dt * gz); f.p.y += (y - f.p.y) * ease(dt, 6); if (f.v.lengthSq() > .02) turn(f.v, dt * 7); }
   function poseFish(dt, amp, sc = 1) { const U = f.m.userData.u, sp = f.v.length() / Math.max(.3, f.len); f.ph += dt * (3.5 + sp * 3 + amp * 24); U.uP.value = f.ph; U.uA.value = lerp(U.uA.value, .05 + Math.min(.1, sp * .012) + amp * .2, ease(dt, 16)); X.copy(f.h); Y.set(0, 1, 0); if (Math.abs(X.y) > .96) Y.set(0, 0, 1); Z.crossVectors(X, Y).normalize(); Y.crossVectors(Z, X); M.makeBasis(X, Y, Z); f.m.quaternion.setFromRotationMatrix(M); if (f.roll) f.m.rotateX(f.roll); f.m.position.copy(f.p); f.m.visible = true; f.m.scale.setScalar(f.len * vis() * sc); }
-  function trail(dt, k = 1) { const s = f.v.length(); if (s > .35) drop(f.p.x, f.p.z, .12 + f.len * .14, .014 * Math.min(4, s) * k * (.7 + f.len)); return s; }
-  const burst = (p, k) => { const z = zoom(p); spray(p.x, .03, p.z, 10 + k * 16 | 0, 3 + k * 1.6, 1.3 + k, (.055 + k * .035) * z); crown(p.x, p.z, (.26 + k * .36) * z, (.2 + k * .34) * z, .4 + k * .12); drop(p.x, p.z, .36 + k * .3, 1.4); };
+  function trail(dt, k = 1) { const s = f.v.length(); k *= lerp(Math.min(1, Math.pow(1 / Math.max(1, s * gz), 1.6)), 1, smooth(18, 32, near())); if (s > .35) drop(f.p.x, f.p.z, (.12 + f.len * .14) * Math.sqrt(zoom(f.p)), .014 * Math.min(4, s) * k * (.7 + f.len)); return s; }
+  const burst = (p, k) => { const z = zoom(p), v = Math.sqrt(z); spray(p.x, .03, p.z, 10 + k * 16 | 0, (3 + k * 1.6) * v, (1.3 + k) * v, (.055 + k * .035) * z); crown(p.x, p.z, (.26 + k * .36) * z, (.2 + k * .34) * z, .4 + k * .12); drop(p.x, p.z, (.36 + k * .3) * v, 1.4); };
   function stalk(dt) {
     f.t += dt; const d = flat(f.p, lp), hh = tall(); let sc = 1;
     if (f.s === 'wait') { if (f.t > f.wait) { f.s = 'come'; f.t = 0; } return; }
     if (f.s === 'come') { b.copy(lp).sub(f.p).setY(0).setLength(clamp(d, .7, 2.6)); swim(dt, b, 3, -.62 * hh); wk = trail(dt, 1.6); if (d < .7 + f.len * vis() * .55) { f.s = 'look'; f.t = 0; f.side = Math.random() < .5 ? 1 : -1; f.need = rnd(.8, 1.35); } }
     else if (f.s === 'look') { // il sort les yeux de l'eau et tourne autour du leurre
       const an = Math.atan2(f.p.x - lp.x, f.p.z - lp.z) + f.side * .5, r = .5 + f.len * vis() * .5; b.set(lp.x + Math.sin(an) * r, 0, lp.z + Math.cos(an) * r).sub(f.p).setY(0); b.setLength(Math.min(1.3, b.length() * 2.2)); swim(dt, b, 4, -.16 * hh); turn(c.copy(lp).sub(f.p).setY(0), dt * 5); wk = trail(dt); const m = lv.length(); f.mood += dt * (m > .2 && m < 1.7 ? .45 : .2); if (f.mood > f.need) { f.s = 'rush'; f.t = 0; } }
-    else if (f.s === 'rush') { b.copy(lp).sub(f.p).setY(0); if (f.t < .3) { b.setLength(-1.2); swim(dt, b, 8, -.5 * hh); turn(c.copy(lp).sub(f.p).setY(0), dt * 14); } else { b.setLength(6.5); swim(dt, b, 14, -.1 * hh); wk = trail(dt, 3); sc = 1.1; if (d < .3 || f.t > 1.6) return strike(); } }
+    else if (f.s === 'rush') { b.copy(lp).sub(f.p).setY(0); if (f.t < .3) { b.setLength(-1.2); swim(dt, b, 8, -.5 * hh); turn(c.copy(lp).sub(f.p).setY(0), dt * 14); } else { b.setLength(6.5); swim(dt, b, 14, -.1 * hh); wk = trail(dt, 3); sc = 1.1; if (d < .3 * gz || f.t > 1.6) return strike(); } }
     poseFish(dt, f.s === 'rush' ? .5 : 0, sc); Fish.face(f.m, dt, { open: f.s === 'rush' && f.t > .3 ? 1.5 : f.s === 'look' ? .3 : .1, wide: f.s === 'come' ? 0 : 1, look: EY.set(.75, .1, .55) });
     a.copy(f.p).setY(.15 + hh * .75); bubble(a, f.s === 'come' ? (f.t < 1.1 ? '!' : '') : f.s === 'look' ? (f.mood > f.need * .75 ? '' : '?') : '!!');
   }
@@ -85,34 +88,34 @@
     burst(lp, k); Snd.boom(k); buzz([30, 20, 60]); slow = CALM ? 1 : .32; shake = .8; lines(.45); f.s = 'bite'; f.t = 0; f.p.copy(lp); f.v.set(f.v.x * .2, 3.3, f.v.z * .2); f.dash = new V3(rnd(-.7, .7), 0, -1).normalize(); f.h.set(f.h.x, 1.1, f.h.z).normalize(); rpB = rpT; go('bite');
   }
   function biting(dt) {
-    f.t += dt; const wet = f.p.y < -.1 * tall() && f.v.y < 0; if (wet) { if (!f.in) { f.in = 1; burst(f.p, f.len * .5); Snd.splash(.5); } f.v.set(f.dash.x * 1.5, 0, f.dash.z * 1.5); f.p.y = -.12 * tall(); } else f.v.y -= 9.8 * dt; f.p.addScaledVector(f.v, dt); turn(b.copy(f.v), dt * 7); poseFish(dt, .8); Fish.face(f.m, dt, { open: Math.abs(Math.sin(f.t * 12)), wide: 1, look: EY.set(.1, .1, .95) }); trail(dt, 2); lp.copy(f.p); T = .35 + Math.abs(Math.sin(f.t * 9)) * .35; rpB = Math.min(rpB, rpT);
+    f.t += dt; const wet = f.p.y < -.1 * tall() && f.v.y < 0; if (wet) { if (!f.in) { f.in = 1; burst(f.p, f.len * .5); Snd.splash(.5); } f.v.set(f.dash.x * 1.5, 0, f.dash.z * 1.5); f.p.y = -.12 * tall(); } else f.v.y -= 9.8 * dt; f.p.addScaledVector(f.v, dt * gz); turn(b.copy(f.v), dt * 7); poseFish(dt, .8); Fish.face(f.m, dt, { open: Math.abs(Math.sin(f.t * 12)), wide: 1, look: EY.set(.1, .1, .95) }); trail(dt, 2); lp.copy(f.p); T = .35 + Math.abs(Math.sin(f.t * 9)) * .35; rpB = Math.min(rpB, rpT);
     if (reel || fing.down && rpT - rpB > 9) hook(); else if (f.t > 2.3) lose('Il a recraché !');
   }
   function hook() {
-    S.hook++; Object.assign(f, { s: 'run', t: 0, dur: rnd(1, 1.7), out: 1, lat: Math.random() < .5 ? 1 : -1, air: 0, spin: 0 }); f.st = f.max = 10 + Math.sqrt(f.kg) * 5.2; f.F = clamp(.36 + Math.sqrt(f.kg) * .36 * SP[f.k].f, .62, 1.62); L = G.tip0.distanceTo(f.p) - .35; T = strain = slack = ko = ctr = 0; hs = .8; hn = 3; kick = .08; Snd.hook(); buzz([12, 18, 45]); shake = .5; stars(f.p, 8, .16 * zoom(f.p)); lines(.35); go('fight'); if (!fing.down) rpT = 52; word(f.kg > 4.5 ? 'OH, DU GROS !' : 'TCHAK !', f.p, f.kg > 4.5 ? 'big red' : 'big'); if (f.kg > 4.5) Snd.creak(1);
+    S.hook++; Object.assign(f, { s: 'run', t: 0, dur: rnd(1, 1.7), out: 1, lat: Math.random() < .5 ? 1 : -1, air: 0, spin: 0, far: near() }); f.st = f.max = 10 + Math.sqrt(f.kg) * 5.2; f.F = clamp(.36 + Math.sqrt(f.kg) * .36 * SP[f.k].f, .62, 1.62); L = G.tip0.distanceTo(f.p) - .35; T = strain = slack = ko = ctr = 0; hs = .8; hn = 3; kick = .08; Snd.hook(); buzz([12, 18, 45]); shake = .5; stars(f.p, 8, .16 * zoom(f.p)); lines(.35); go('fight'); if (!fing.down) rpT = 52; word(f.kg > 4.5 ? 'OH, DU GROS !' : 'TCHAK !', f.p, f.kg > 4.5 ? 'big red' : 'big'); if (f.kg > 4.5) Snd.creak(1);
   }
   function lose(msg, broke) { const g = f; f = null; if (g) { g.t = 0; g.v.set(rnd(-.6, .6), -.35, -1).setLength(2.8); g.h.copy(g.v).normalize(); gone.push(g); } T = strain = slip = 0; buzz(broke ? 60 : 30); say(msg, 1700); lp.y = 0; lv.set(0, 0, 0); go(broke ? 'broke' : 'water'); if (broke) Snd.snap(); else { L = G.tip0.distanceTo(lp) + .1; Snd.splash(.4); hunter(rnd(2.5, 4)); } }
 
   // ---------- combat ----------
   function fight(dt) {
-    f.t += dt; const kg = f.kg, hv = heft(kg), hh = tall(), D = u.copy(G.tip0).sub(f.p).length(); u.divideScalar(D); const s = D - L, DRAG = .98; T = clamp(s, 0, 2.2); slip = 0; wk = 0;
-    if (T > DRAG) { slip = (T - DRAG) * 7.5; L += slip * dt; G.spool = (G.spool || 0) - slip * dt * 16; if ((bzD -= dt) < 0) { bzD = .11; buzz(9); } }
+    f.t += dt; const kg = f.kg, hv = heft(kg), hh = tall(), D = u.copy(G.tip0).sub(f.p).length(); u.divideScalar(D); const s = (D - L) / gz, DRAG = .98; T = clamp(s, 0, 2.2); slip = 0; wk = 0;
+    if (T > DRAG) { slip = (T - DRAG) * 7.5; L += slip * dt * gz; G.spool = (G.spool || 0) - slip * dt * 16; if ((bzD -= dt) < 0) { bzD = .11; buzz(9); } }
     const tired = f.st <= 0, vig = tired ? .16 : .55 + .45 * f.st / f.max, R = near(); f.st -= dt * (T * 1.15 + .12 + Math.max(0, t - 40) * .1);
-    L = Math.max(.9, L - wind(dt, clamp(1.14 - T * .84, .08, 1)) * (tired ? 1.2 : .56) * dt); if (reel) S.reel += dt;
-    if (reel && slip > .05) strain += dt * (.5 + (T - .9) * 1.5) * (reelT > 1.45 ? 1.2 : 1); else strain = Math.max(0, strain - dt * .85); if (strain > 1.6) { word('CRAC !', f.p, 'red big'); return lose('Cassé !', 1); }
+    L = Math.max(.9, L - wind(dt, clamp(1.14 - T * .84, .08, 1)) * (tired ? 1.2 : .56) * dt * gz); if (reel) S.reel += dt;
+    if (reel && slip > .05) strain += dt * (.5 + (T - .9) * 1.5) * (reelT > 1.45 ? 1.2 : 1); else strain = Math.max(0, strain - dt * .85); if (strain > 1.05) { word('CRAC !', f.p, 'red big'); return lose('Cassé !', 1); }
     if (rv > 45 && T > .3) f.st -= dt * 1.1; // pomper : lever la canne le fatigue
-    if (s < -.4) { slack += dt; if (slack > 4 && !tired) return lose('Décroché !'); } else slack = Math.max(0, slack - dt * 2);
+    if (s < -.4 && !reel) { slack += dt; if (slack > 4 && !tired) return lose('Décroché !'); } else slack = Math.max(0, slack - dt * 2);
     if (f.air) return leapFish(dt, D);
     // coups de tête, sentis dans la canne
     if (!tired && ko <= 0 && (hs -= dt) < 0) { if (hn > 0) { hn--; hs = rnd(.11, .16); G.qv.addScaledVector(u, -(1.6 + hv * 5)); G.qv.y -= 1 + hv * 3; Snd.knock(hv); buzz(10 + hv * 26 | 0); shake = Math.max(shake, .08 + hv * .18); rv -= 14 * hv; } else { hn = 2 + Math.random() * (2 + hv * 3) | 0; hs = rnd(.7, 2.4); } }
     if (f.t > f.dur) { f.t = 0; if (!tired && ko <= 0 && R > 5 && Math.random() < SP[f.k].jump * .55) { f.air = 1; yank = 0; rpAir = rpT; f.spin = rnd(-6, 6); f.v.set(-u.z * f.lat * 1.2, rnd(3.6, 4.7) / (1 + kg * .012), u.x * f.lat * 1.2); f.p.y = 0; burst(f.p, f.len * .5); Snd.splash(.7); buzz(15); if (!CALM) slow = .5; return; } if (f.s === 'run' || tired) { f.s = 'rest'; f.dur = rnd(1, 2) * (tired ? 1.3 : 1); } else { f.s = 'run'; f.dur = rnd(1.1, 2.5); f.lat = Math.random() < .8 ? -f.lat : f.lat; f.out = Math.random() < .78 ? 1 : -.4; if (R < 8) f.out = 1.3; Snd.splash(.35); } }
-    const running = f.s === 'run' && ko <= 0; X.set(-u.x, 0, -u.z).normalize(); c.copy(X).multiplyScalar(f.out * .8); c.x += -X.z * f.lat * .85; c.z += X.x * f.lat * .85; if (lake(f.p.x, f.p.z) < 1.8 || R > 19 || Math.abs(f.p.x) > 9.5 || Math.abs(Math.atan2(f.p.x, -f.p.z)) > .97) c.set(-f.p.x * .3, 0, -10 - f.p.z); c.normalize();
+    const running = f.s === 'run' && ko <= 0; X.set(-u.x, 0, -u.z).normalize(); c.copy(X).multiplyScalar(f.out * .8); c.x += -X.z * f.lat * .85; c.z += X.x * f.lat * .85; if (lake(f.p.x, f.p.z) < 1.8 || R > Math.max(19, f.far + 7) || Math.abs(Math.atan2(f.p.x, -f.p.z)) > .97) c.set(-f.p.x * .3, 0, -10 - f.p.z); else if (R > 20 && [.5, .65, .8, .92].some(q => lake(f.p.x * q, f.p.z * q) < 5)) c.set(-f.p.x, 0, -f.p.z * .15); c.normalize();
     // contre : la canne penchée à l'opposé de sa course
     if (ko > 0) { ko -= dt; if (Math.random() < dt * 5) stars(a.copy(f.p).setY(.3), 1, .12 * zoom(f.p)); } if (running && f.out > 0 && ry * (f.lat > 0 ? -1 : 1) > 15 && T > .2) { ctr += dt; f.st -= dt * 1.2; if (ctr > .75) { ctr = 0; ko = 1.5; f.st -= f.max * .16; S.ctr++; word('RETOURNÉ !', f.p, 'big'); stars(f.p, 7, .16 * zoom(f.p)); Snd.boing(); Snd.note(784); buzz([15, 20, 30]); shake = .3; } } else ctr = Math.max(0, ctr - dt * 1.5);
-    const A = 6.4 / (1 + kg * .03), F = f.F * vig * (ko > 0 ? .02 : running ? (R < 7 ? 1.5 : 1.12) : .22), k = T * A * (tired ? 1.25 : 1); f.v.x += (c.x * F * A + u.x * k - f.v.x * 2.15) * dt; f.v.z += (c.z * F * A + u.z * k - f.v.z * 2.15) * dt; f.v.y = 0; f.p.x += f.v.x * dt; f.p.z += f.v.z * dt;
-    const y = ko > 0 || tired ? -.05 * hh : running ? -.13 * hh : -.06 * hh; f.p.y += (y + Math.sin(f.ph * .5) * .05 * hh - f.p.y) * ease(dt, 7);
+    const A = 6.4 / (1 + kg * .03), F = f.F * vig * (ko > 0 ? .02 : running ? (R < 7 ? 1.5 : 1.3) : .24), k = T * A * (tired ? 1.25 : 1); f.v.x += (c.x * F * A + u.x * k - f.v.x * 2.15) * dt; f.v.z += (c.z * F * A + u.z * k - f.v.z * 2.15) * dt; f.v.y = 0; f.p.x += f.v.x * dt * gz; f.p.z += f.v.z * dt * gz;
+    const y = ko > 0 || tired ? -.05 * hh : (running ? -.13 : -.06) * hh; const haut = .24 * hh * smooth(12, 35, R); f.p.y += (y + haut + Math.sin(f.ph * .5) * .05 * hh - f.p.y) * ease(dt, 7);
     b.copy(c).multiplyScalar(F * 1.2).addScaledVector(u, T * .7 + .05).setY(0); turn(b, dt * (4 + F * 3)); f.roll = lerp(f.roll, ko > 0 ? 2.7 : tired ? 1.05 : 0, ease(dt, ko > 0 ? 9 : 3)); poseFish(dt, clamp(F * .55 + T * .12, 0, .75) * (tired ? .5 : 1)); Fish.face(f.m, dt, { open: ko > 0 ? .9 : .35 + Math.abs(Math.sin(t * 7)) * .6, wide: running ? 1 : .3, dizzy: ko > 0, look: EY.set(.2, .5, .7) });
-    G.heat = clamp((G.heat || 0) + dt * (slip > .5 ? .9 : -.8), 0, 1); if (slip > .5 && Math.random() < dt * (5 + slip * 4)) { Gear.reel.getWorldPosition(a); smoke(a.addScaledVector(G.dir, .3), 1, .05); } if (slip > .5 && running && kg > 3) lines(.12);
+    G.heat = clamp((G.heat || 0) + dt * (slip > .5 ? .9 : -.8), 0, 1); if (slip > .5 && running && kg > 3) lines(.12);
     wk = trail(dt, 2.2); if (running && Math.random() < dt * 8) { a.copy(f.p).addScaledVector(f.h, -f.len * vis() * .85); spray(a.x, .03, a.z, 4, 1.8, .8, .035 * zoom(f.p)); drop(a.x, a.z, .18, .5); }
     if (R < 5.7 && (tired || f.st < f.max * .35) || R < 4.7 || tired && L < 2.7) lift();
   }
@@ -120,7 +123,7 @@
   function leapFish(dt, D) { // en l'air : un coup sec le fait voler vers toi
     f.v.y -= 9.8 * dt; L = Math.min(L, D + .15); rpAir = Math.min(rpAir, rpT); Fish.face(f.m, dt, { open: 1.2, wide: 1, look: EY.set(Math.sin(t * 9) * .5, .3, .7) });
     if (!yank && fing.down && rpT - rpAir > 13) { yank = 1; S.yank++; const ay = Math.max(f.v.y, 3.6), q = Math.min(near() * .35, 3.6) / (2 * ay / 9.8); a.set(-f.p.x, 0, -f.p.z).setLength(q); f.v.set(a.x, ay, a.z); f.spin = f.spin > 0 ? 14 : -14; f.st -= f.max * .24; word('HOP LÀ !', f.p, 'big'); stars(f.p, 6, .16 * zoom(f.p)); Snd.whoosh(.8); Snd.boing(); buzz([20, 20, 40]); kick = .1; lines(.4); if (!CALM) slow = .4; }
-    f.p.addScaledVector(f.v, dt); f.roll += dt * f.spin; turn(b.copy(f.v), dt * 5); poseFish(dt, 1); if (Math.random() < dt * 30) spray(f.p.x, f.p.y, f.p.z, 1, .6, .5, .03 * zoom(f.p));
+    f.p.addScaledVector(f.v, dt * gz); f.roll += dt * f.spin; turn(b.copy(f.v), dt * 5); poseFish(dt, 1); if (Math.random() < dt * 30) spray(f.p.x, f.p.y, f.p.z, 1, .6, .5, .03 * zoom(f.p));
     if (f.p.y < 0 && f.v.y < 0) { f.air = 0; f.roll %= 6.28318; f.v.multiplyScalar(.4); f.v.y = 0; burst(f.p, f.len * .7); Snd.splash(clamp(.4 + f.len * .6, .5, 1)); buzz(20); shake = .25; if (yank) ko = 1.3; L = Math.min(L, G.tip0.distanceTo(f.p)); f.s = 'rest'; f.t = 0; f.dur = rnd(.7, 1.3); }
   }
 
@@ -150,11 +153,11 @@
 
   // ---------- leurre dans l'eau ----------
   function water(dt) {
-    const D = u.copy(G.tip0).sub(lp).length(); u.divideScalar(D); if (!reel && cw < .1 && D < L) L = Math.max(D, L - dt * .7);
-    L -= wind(dt, 1) * (f && (f.s === 'look' || f.s === 'rush') ? .6 : f && f.s === 'wait' && t > 5 ? 1.7 : 1) * dt; if (reel) S.reel += dt * .3; const s = D - L; T = clamp(s * .8, 0, .45);
-    if (s > 0) { a.copy(u).setY(0).normalize().multiplyScalar(Math.min(5, s * 11)); lv.x += (a.x - lv.x) * Math.min(1, dt * 16); lv.z += (a.z - lv.z) * Math.min(1, dt * 16); L = Math.max(L, D - .35); } else { const k = Math.exp(-dt * 2.6); lv.x *= k; lv.z *= k; }
-    const hv = Math.hypot(lv.x, lv.z); lv.y += (lp.y < .03 ? -lp.y * 70 - lv.y * 5 : -9.8) * dt; lp.addScaledVector(lv, dt); popT -= dt; still = hv < .3 && !reel ? still + dt : 0;
-    if ((rv > 70 || hv > 2.4 && !reel) && hv > .9 && popT < 0) { popT = .32; const k = clamp(hv / 3, .45, 1), z = zoom(lp); spray(lp.x, .03, lp.z, 8 + k * 10 | 0, 1.6 + k, .8, .035 * z); crown(lp.x, lp.z, .14 * z, .14 * z, .26); drop(lp.x, lp.z, .22, .95 * k); Snd.pop(k); buzz(8); S.pop++; if (f) { if (f.s === 'wait') f.t += 1.1; if (f.s === 'look') f.mood += .42; } }
+    const D = u.copy(G.tip0).sub(lp).length(); u.divideScalar(D); if (!reel && cw < .1 && D < L) L = Math.max(D, L - dt * .7 * gz);
+    L -= wind(dt, 1) * (f && (f.s === 'look' || f.s === 'rush') ? .6 : f && f.s === 'wait' && t > 5 ? 1.7 : 1) * dt * gz; if (reel) S.reel += dt * .3; const s = (D - L) / gz; T = clamp(s * .8, 0, .45);
+    if (s > 0) { a.copy(u).setY(0).normalize().multiplyScalar(Math.min(5, s * 11)); lv.x += (a.x - lv.x) * Math.min(1, dt * 16); lv.z += (a.z - lv.z) * Math.min(1, dt * 16); L = Math.max(L, D - .35 * gz); } else { const k = Math.exp(-dt * 2.6); lv.x *= k; lv.z *= k; }
+    const hv = Math.hypot(lv.x, lv.z); lv.y += (lp.y < .03 ? -lp.y * 70 - lv.y * 5 : -9.8) * dt; lp.x += lv.x * dt * gz; lp.z += lv.z * dt * gz; lp.y += lv.y * dt; popT -= dt; still = hv < .3 && !reel ? still + dt : 0;
+    if ((rv > 70 || hv > 2.4 && !reel) && hv > .9 && popT < 0) { popT = .32; const k = clamp(hv / 3, .45, 1), z = zoom(lp); spray(lp.x, .03, lp.z, 8 + k * 10 | 0, 1.6 + k, .8, .035 * z); crown(lp.x, lp.z, .14 * z, .14 * z, .26); drop(lp.x, lp.z, .22 * Math.sqrt(z), .95 * k); Snd.pop(k); buzz(8); S.pop++; if (f) { if (f.s === 'wait') f.t += 1.1; if (f.s === 'look') f.mood += .42; } }
     if (hv > .12) drop(lp.x, lp.z, .09, Math.min(.12, hv * .06)); wk = hv * .5; if (f) stalk(dt); if (st !== 'water') return;
     if (flat(lp, EYE) < 3.5 || L < 1.7) { bubble(lp, ''); Snd.zip(); drop(lp.x, lp.z, .2, .5); lv.set(0, 1, 0); ready(Math.max(.6, tip.distanceTo(lp))); }
   }
@@ -196,7 +199,7 @@
   }
   function dangle(dt) { lv.y -= 9.8 * dt; lv.multiplyScalar(Math.exp(-dt * 1.1)); lp.addScaledVector(lv, dt); a.copy(lp).sub(tip); const d = a.length(); if (d > L) { a.divideScalar(d); lp.copy(tip).addScaledVector(a, L); const v = lv.dot(a); if (v > 0) lv.addScaledVector(a, -v); } if (lv.length() > 9) lv.setLength(9); }
   function step(dt) {
-    t += dt; rodFrame(dt); wk = 0; if (st !== 'fight') slip = 0;
+    t += dt; gz = st === 'fight' || st === 'bite' ? far(f.p) : st === 'water' || st === 'cast' ? far(lp) : 1; rodFrame(dt); wk = 0; if (st !== 'fight') slip = 0;
     if (st === 'ready' || st === 'whip') { T = 0; const l = L; L += (.55 - L) * ease(dt, L > .7 ? 4.5 : 5); if (l > .75) { cw = 11; crankBy(cw * dt); } else cw *= Math.exp(-dt * 10); dangle(dt); if (st === 'whip' && (rp < 48 || t > .3)) launch(); }
     else if (st === 'cast') flight(dt); else if (st === 'water') water(dt); else if (st === 'bite') biting(dt); else if (st === 'fight') { fight(dt); if (f && st === 'fight') lp.copy(f.p); }
     else if (st === 'lift') { lifting(dt); lp.copy(f.m.position); } else if (st === 'splat') { splatting(dt); if (st === 'splat') lp.copy(tip).y -= .5; } else if (st === 'hold') holding(dt); else if (st === 'keep' || st === 'free') leaving(dt);
@@ -205,14 +208,14 @@
   }
 
   // ---------- caméra ----------
-  const camOff = V(), camV = V();
+  const camOff = V(), camV = V(); let rise = 0;
   function look(dt) {
-    const wide = W.fov, tall_ = W.w < W.h; let ax = yawT, ay = -.17, wf = wide, r = 5; const q = st === 'fight' || st === 'bite' ? f.p : st === 'water' || st === 'cast' ? lp : null;
-    if (q) { const d = Math.max(3, flat(q, EYE)), span = st === 'fight' ? 3.5 + f.len * 1.7 : st === 'bite' ? 4 : f && (f.s === 'look' || f.s === 'rush') ? 4 : 5; ax = Math.atan2(-q.x, -q.z); wf = st === 'cast' ? wide - 4 : clamp(2 * Math.atan(span / (tall_ ? 1.5 : 2.1) / d) / rad, tall_ ? 28 : 17, wide); ay = Math.atan2(Math.max(0, q.y) * .6 - EYE.y, d) - wf * rad * (tall_ ? .05 : .1); if (st === 'cast') ay = Math.min(.12, ay); yawT = clamp(ax, -.95, .95); ax -= Math.atan(Math.tan(wf * rad / 2) * W.w / W.h) * (tall_ ? .27 : .12); r = 4; } // l'action se joue à gauche de la canne
+    const wide = W.fov, tall_ = W.w < W.h; let ax = yawT, ay = -.17, wf = wide, r = 5, up_ = 0; const q = st === 'fight' || st === 'bite' ? f.p : st === 'water' || st === 'cast' ? lp : null;
+    if (q) { const d = Math.max(3, flat(q, EYE)), span = st === 'fight' ? 3.5 + f.len * 1.7 : st === 'bite' ? 4 : f && (f.s === 'look' || f.s === 'rush') ? 4 : 5; ax = Math.atan2(-q.x, -q.z); const z = smooth(15, 55, d); wf = clamp(2 * Math.atan(span / (tall_ ? 1.5 : 2.1) / d) / rad, tall_ ? lerp(28, 26, z) : lerp(17, 15, z), wide); if (st === 'cast') wf = lerp(wide - 4, wf, smooth(.35, 1, t / fly.d)); up_ = z * 3.4; ay = Math.atan2(Math.max(0, q.y) * .6 - EYE.y - rise, d) - wf * rad * (tall_ ? .05 : .1); if (st === 'cast') ay = Math.min(.12, ay); yawT = clamp(ax, -.95, .95); ax -= Math.atan(Math.tan(wf * rad / 2) * W.w / W.h) * (tall_ ? .27 : .12); r = 4; } // l'action se joue à gauche de la canne
     else if (st === 'lift' || st === 'hold' || st === 'splat') { ax = yawH; ay = -.1; r = 7; } else if (st === 'keep') { ay = -.4; ax = Math.atan2(EYE.x - W.bucket.position.x, EYE.z - W.bucket.position.z) - .13; r = 8; }
     yaw += (ax - yaw) * ease(dt, st === 'ready' ? 13 : r); pit += (ay - pit) * ease(dt, r); fov += (wf - fov) * ease(dt, st === 'lift' ? 8 : 2.6); kick *= Math.exp(-dt * 7); shake = Math.max(0, shake - dt * 1.9);
     const e = CALM ? 0 : shake * shake * .03, n = W.time.value, br = CALM ? 0 : 1; cam.rotation.set(pit + kick * .5 + Math.sin(n * 47) * e + Math.sin(n * .9) * .003 * br, yaw + Math.sin(n * 41 + 2) * e + Math.sin(n * .6) * .0025 * br, Math.sin(n * 37) * e * .6 + (st === 'fight' ? -ry * .0006 : 0), 'YXZ');
-    a.set(0, 0, 0); if (st === 'fight' && !CALM) { const k = clamp(load - .3, 0, 1); a.copy(f.p).sub(EYE).setY(0).normalize().multiplyScalar(k * .4); a.y = -k * .14; } camV.addScaledVector(b.copy(a).sub(camOff), dt * 60).multiplyScalar(Math.exp(-dt * 11)); camOff.addScaledVector(camV, dt); cam.position.copy(EYE).add(camOff); cam.fov = fov - clamp(linT, 0, .4) * 5; W.sync();
+    a.set(0, 0, 0); if (st === 'fight' && !CALM) { const k = clamp(load - .3, 0, 1); a.copy(f.p).sub(EYE).setY(0).normalize().multiplyScalar(k * .4); a.y = -k * .14; } camV.addScaledVector(b.copy(a).sub(camOff), dt * 60).multiplyScalar(Math.exp(-dt * 11)); camOff.addScaledVector(camV, dt); rise += (up_ - rise) * ease(dt, 1.8); cam.position.copy(EYE).add(camOff); cam.position.y += rise; cam.fov = fov - clamp(linT, 0, .4) * 5; W.sync();
   }
   function paintLure() {
     const l = Gear.lure; l.visible = st === 'ready' || st === 'whip' || st === 'cast' || st === 'water'; if (!l.visible) return; l.scale.setScalar(1.35 * (st === 'water' || st === 'cast' ? zoom(lp) : 1)); l.position.copy(lp);
@@ -224,10 +227,10 @@
     const n = Math.max(1, Math.ceil(sd / .0125)); for (let i = 0; i < n; i++) step(sd / n); look(dt);
     G.two = st === 'ready' && (armed || rp > 60) || st === 'whip'; G.open = st === 'cast' || st === 'whip'; G.finger = clamp((G.finger || 0) + dt * (st === 'ready' || st === 'whip' ? 5 : -7), 0, 1); G.out = st === 'ready' ? 0 : L * 3;
     Gear.draw(cam, dt); paintLure(); W.deco(sd, st === 'ready' && rp < 40 && t > 3.5 || st === 'water' && !reel && still > 3 ? G : null);
-    const l = Gear.line; l.visible = !(st === 'splat' || st === 'keep' || st === 'free' || st === 'broke'); if (l.visible) { const fishy = f && (st === 'fight' || st === 'bite' || st === 'lift' || st === 'hold'); a.copy(fishy ? f.m.position : Gear.lure.position); if (st === 'fight' || st === 'bite') a.y = Math.max(a.y, .05 * zoom(f.p)); const D = tip.distanceTo(a), ex = st === 'fight' ? Math.max(0, L - G.tip0.distanceTo(f.p)) : st === 'water' ? .015 + clamp(L - G.tip0.distanceTo(lp), 0, .12) : st === 'cast' ? .12 : 0; Gear.thread(a.clone(), D + ex, dt, st === 'fight' ? Math.max(0, T - .5) + strain : 0, strain > .3 ? '#ff5140' : 0); }
+    const l = Gear.line; l.visible = !(st === 'splat' || st === 'keep' || st === 'free' || st === 'broke'); if (l.visible) { const fishy = f && (st === 'fight' || st === 'bite' || st === 'lift' || st === 'hold'); a.copy(fishy ? f.m.position : Gear.lure.position); if (st === 'fight' || st === 'bite') a.y = Math.max(a.y, .05 * zoom(f.p)); const D = tip.distanceTo(a), ex = st === 'fight' ? Math.max(0, L - G.tip0.distanceTo(f.p)) / gz : st === 'water' ? .015 + clamp(L - G.tip0.distanceTo(lp), 0, .12) : st === 'cast' ? .12 : 0; Gear.thread(a.clone(), D + ex, dt, st === 'fight' ? Math.max(0, T - .5) + strain : 0, strain > .3 ? '#ff5140' : 0); }
     // la zone d'ondes ne bouge que canne au repos : jamais de cassure dans l'eau
-    if (st === 'ready' || st === 'whip') { simC.x = -Math.sin(yaw) * 8.5; simC.z = -Math.cos(yaw) * 8.5; } simA = Math.min(.05, simA + dt); while (simA > 1 / 60) { simA -= 1 / 60; W.stepSim(simC.x, simC.z); }
-    Snd.run(dt, st === 'cast' ? lv.length() * 1.5 : 0, slip, T, wk, strain);
+    if (st === 'ready' || st === 'whip') { simC.x = -Math.sin(yaw) * 8.5; simC.z = -Math.cos(yaw) * 8.5; } else if (st === 'cast' || st === 'water' || st === 'bite' || st === 'fight') { const p = st === 'cast' ? fly.b : st === 'water' ? lp : f.p, d = Math.max(.1, flat(p, EYE)), k = Math.max(8.5, d) / d, e = st === 'cast' ? 1 : ease(dt, 5); simC.x += (p.x * k - simC.x) * e; simC.z += (p.z * k - simC.z) * e; } simA = Math.min(.05, simA + dt); while (simA > 1 / 60) { simA -= 1 / 60; W.stepSim(simC.x, simC.z); }
+    Snd.run(dt, st === 'cast' ? lv.length() * fly.k * 1.5 : 0, slip, T, wk, strain);
     const grab = st === 'water' || st === 'fight' || st === 'bite'; put('reel', grab, v => { rb.hidden = !v; if (!v) rOff(); }); if (grab) { Gear.hub(proj).project(W.vcam); rb.style.transform = `translate(${(proj.x * .5 + .5) * W.w}px,${(-proj.y * .5 + .5) * W.h}px)`; } put('new', S.reel < 4 && !reel && st === 'fight', v => rb.classList.toggle('new', v));
     put('vig', Math.round(clamp(strain * .7, 0, .9) * 20) / 20, v => { $('vig').style.opacity = v; }); if (sayT > 0 && (sayT -= dt) <= 0) $('say').classList.remove('on'); linT = Math.max(0, linT - dt); put('lines', linT > 0, v => { $('lines').hidden = !v; });
     put('dist', st === 'cast' || st === 'fight' || st === 'water' && t < 2.2, v => { $('dist').style.opacity = v ? 1 : 0; }); if (st === 'cast' || st === 'fight') { put('pop', '', v => { }); if ($('dist').className) $('dist').className = ''; put('m', metres(st === 'cast' ? lp : f.p), v => { $('dist').textContent = v + ' m'; }); } else hud.m = null;
