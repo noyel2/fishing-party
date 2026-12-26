@@ -70,3 +70,12 @@ Ce qui coûte, c'est le nombre de pixels calculés, pas le nombre d'objets.
 - Forêt et herbe découpées en parts, ignorées hors du champ.
 - Prises préparées une à une au calme (`chauffe` dans `game.js`), pour éviter les à-coups.
 - `W.pace` baisse un peu la définition sous 52 images par seconde, et la rend si ça ne sert à rien.
+
+## Rendu
+
+Deux styles, au choix dans le panneau Ambiance (en vue pêche) :
+
+- **Doux et lumineux** (par défaut) : lumière enveloppante, rebond de couleur du sol, liseré de ciel, ombres douces, quatre lampes proches qui éclairent vraiment le décor (feu de camp, lampadaires, phares, cristaux), et une lueur autour des zones claires. Esprit road-trip et camping-car.
+- **Bande dessinée** : deux tons, traits d'encre, trame de points.
+
+Tout passe par `lkC` (0 = BD, 1 = doux), `lkE` (force des lampes) et `W.rendu()`. La lueur se coupe d'elle-même si le téléphone peine.

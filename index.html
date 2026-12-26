@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Fishing Party</title>
-<meta name="claude:search" content="Jeu de pêche en monde ouvert, 3D style dessin animé, pour téléphone et ordinateur. On se promène sur une île (lac, rivière, marais, montagne, canyon, lagon, grotte, mer), on parle aux pêcheurs, on achète cannes, moulinets, hameçons et appâts, float tube, bateau et voiture, puis on pêche à la première personne au leurre ou au bouchon : 91 prises, versions holographiques, bestiaire. Autres noms : fishing game, simulateur de pêche.">
+<meta name="claude:search" content="Jeu de pêche en monde ouvert, 3D douce et colorée, pour téléphone et ordinateur. On se promène sur une île (lac, rivière, marais, montagne, canyon, lagon, grotte, mer), on parle aux pêcheurs, on achète cannes, moulinets, hameçons et appâts, float tube, bateau et voiture, puis on pêche à la première personne au leurre ou au bouchon : 91 prises, versions holographiques, bestiaire. Autres noms : fishing game, simulateur de pêche.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-rendu="doux">
 <canvas id="c" aria-label="Une île en 3D à explorer et à pêcher"></canvas>
 <div id="lines" hidden></div><div id="vig"></div><div id="lens"></div><div id="mark" hidden></div><div id="words" aria-hidden="true"></div>
 <button id="snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -26,7 +26,7 @@
 <div id="dist"></div><div id="pow" hidden aria-hidden="true"><i id="pw"></i></div><div id="tip" role="status"></div><span id="gf" hidden></span><div id="say" role="status"></div>
 <div id="reel" hidden aria-hidden="true"></div>
 <section id="cheat" class="pan" hidden aria-label="Mode triche"><h2>Mode triche</h2><p>Quelle taille ?</p><div><button data-s="-1">Au hasard</button><button data-s="0">Petit</button><button data-s="1">Moyen</button><button data-s="2">Gros</button><button data-s="3">Monstre</button></div><p>Pour visiter plus vite</p><div><button id="tor">+ 1 000 pièces</button><button id="tpo">Ouvrir les portails</button></div><p>Quelle prise ?</p><div id="ck"><button data-k="">Au hasard</button></div><button class="ok" id="cok">C’est parti</button></section>
-<section id="ambs" class="pan" hidden aria-label="Ambiance"><h2>Ambiance</h2><p>Au fil des prises, elle change toute seule.</p><div id="al"></div><button class="ok" id="aok">C’est parti</button></section>
+<section id="ambs" class="pan" hidden aria-label="Ambiance"><h2>Ambiance</h2><p>Au fil des prises, elle change toute seule.</p><div id="al"></div><p>Style du dessin</p><div id="rd"><button data-r="doux">Doux et lumineux</button><button data-r="bd">Bande dessinée</button></div><button class="ok" id="aok">C’est parti</button></section>
 <section id="bes" hidden aria-label="Bestiaire"><header><h2>Bestiaire</h2><b id="bn"></b><button id="bx" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header><div id="bl"></div><div id="bf" hidden></div></section>
 <div id="fade" hidden></div>
 <section id="card" hidden><header><h1 id="nm"></h1><p id="kg"></p></header><footer><b id="tam"></b><p id="sub"></p><div><button id="free">Relâcher</button><button id="keep">Au seau</button></div></footer></section>
