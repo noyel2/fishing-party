@@ -19,7 +19,7 @@ const fbm = (x, y, n = 4) => { let a = .5, s = 0; while (n--) { s += a * noise(x
 // ---------- zones : couleur du sol, relief, lumière, profondeur ----------
 // x, z, r : où et jusqu'où · c : herbe · s : rive · rel : relief · prof : fond en mètres (pour la pêche au bouchon)
 const ZONES = {
-  lac: { n: 'Lac du Réveil', x: 0, z: -45, r: 95, amb: 'jour', c: [.42, .74, .13], s: [.93, .72, .38], rel: .75, prof: 12, d: 'Calme, profond, parfait pour débuter' },
+  lac: { n: 'Lac du Réveil', x: 0, z: -45, r: 95, amb: 'jour', c: [.42, .74, .13], s: [.93, .72, .38], rel: .4, prof: 12, d: 'Calme, profond, parfait pour débuter' },
   village: { n: 'Trifouilly-les-Flots', x: 8, z: 62, r: 46, amb: 'jour', c: [.46, .76, .16], s: [.93, .72, .38], rel: 0, prof: 6, eau: 'riviere', d: 'Boutiques, garage et ragots' },
   riviere: { n: 'La Zigzague', x: 104, z: 45, r: 62, amb: 'jour', c: [.36, .7, .14], s: [.8, .66, .42], rel: .45, prof: 4, d: 'Du courant et des poissons nerveux' },
   marais: { n: 'Marais Glouglou', x: -205, z: 60, r: 82, amb: 'brume', c: [.2, .36, .06], s: [.3, .24, .11], rel: .12, prof: 5, d: 'Ça fait des bulles, et pas que l’eau' },
@@ -35,7 +35,7 @@ const ZONES = {
 const ZL = Object.keys(ZONES); for (const k of ZL) ZONES[k].id = k;
 // zone où l'on se trouve : la plus serrée autour du point, sinon la mer ou le lac
 function zone(x, z) { let b = null, m = 1; for (const k of ZL) { const q = ZONES[k], d = Math.hypot(x - q.x, z - q.z) / q.r; if (d < m) { m = d; b = k; } } return b || (cote(x, z) < 12 ? 'mer' : 'campagne'); }
-const CAMP = { n: 'La campagne', amb: 'jour', c: [.4, .72, .13], s: [.93, .75, .42], rel: .95, prof: 6, id: 'campagne' };
+const CAMP = { n: 'La campagne', amb: 'jour', c: [.4, .72, .13], s: [.93, .75, .42], rel: .24, prof: 6, id: 'campagne' };
 const zinfo = k => ZONES[k] || CAMP;
 
 // ---------- lignes : rivières et chemins, en courbes découpées ----------
@@ -81,7 +81,7 @@ function lake(x, z) {
 // anneaux de falaises : une seule entrée, là où passe le chemin
 const MURS = [[190, -60, 78, 15], [95, -235, 33, 15]];
 const plat = (x, z) => Math.max(smooth(50, 34, Math.hypot(x - 8, z - 62)), smooth(38, 28, Math.hypot(x - 95, z + 235)), smooth(40, 24, Math.hypot(x - 14, z - 215)));
-function relief(x, z) { let s = .001, r = .95 * .001; let reste = 1; for (const k of ZL) { const q = ZONES[k], d = Math.hypot(x - q.x, z - q.z) / q.r; if (d < 1.35) { const w = smooth(1.35, .7, d); s += w; r += w * q.rel; reste = Math.min(reste, 1 - w); } } return lerp(r / s, .95, reste); }
+function relief(x, z) { let s = .001, r = .95 * .001; let reste = 1; for (const k of ZL) { const q = ZONES[k], d = Math.hypot(x - q.x, z - q.z) / q.r; if (d < 1.35) { const w = smooth(1.35, .7, d); s += w; r += w * q.rel; reste = Math.min(reste, 1 - w); } } return lerp(r / s, .24, reste); }
 function ground(x, z, d = lake(x, z)) {
   if (d > 0) return -Math.min(3.6, .1 + d * .3) + (noise(x * .5, z * .5) - .5) * .12 * Math.min(1, d);
   const e = -d, ch = smooth(7.5, 2.2, chemin(x, z)), p = plat(x, z), m = (1 - ch * .75) * (1 - p);

@@ -80,6 +80,12 @@ Deux styles, au choix dans le panneau Ambiance (en vue pêche) :
 
 Tout passe par `lkC` (0 = BD, 1 = doux), `lkE` (force des lampes) et `W.rendu()`. La lueur se coupe d'elle-même si le téléphone peine.
 
-### La maquette
+## La maquette
 
-Vu de dessus, le monde se présente comme une maquette de jouet : `js/maquette.js` fabrique les murets de pierre, les arbres et haies en écailles, l'herbe haute, les clôtures, les dalles et les parterres, et décide où ils vont (toujours hors des chemins, avec des passages). Le haut et le bas de l'image sont flous, comme sur une photo de miniature. Tous les décors et personnages sont originaux.
+La vue de dessus ressemble à une petite maquette posée sur une table : jouets aux formes rondes, herbe peinte, ombres douces.
+
+- `js/plan.js` : la carte, dessinée lieu par lieu. Chaque `lieu(x, z, orientation, rayon, modèle)` est un vrai endroit (potager, verger, bivouac, ruines, igloos…). Entre les lieux, la forêt est pleine et le bord des chemins est habillé. Pour ajouter un endroit : écrire un modèle dans `M`, puis le poser le long d'un chemin.
+- `js/maquette.js` : la boîte à jouets, toutes les formes (arbres, plantes, mobilier, bêtes).
+- `js/cuisson.js` : le sol « cuit ». La peinture du terrain, ses ombres et le sombre sous les objets sont calculés une fois, case par case, dans une grande image qui suit le joueur.
+- Vu de dessus, les ombres ne sont refaites que si l'on avance, et de jour aucun effet n'est ajouté sur l'image : c'est plus net et plus léger.
+
