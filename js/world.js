@@ -30,8 +30,8 @@ function ground(x, z) {
 const rocks = [];
 const W = (() => {
   const canvas = document.getElementById('c');
-  const R = new T3.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  R.toneMapping = T3.NoToneMapping; R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; R.localClippingEnabled = true;
+  const R = new T3.WebGLRenderer({ canvas, antialias: !LEGER, powerPreference: 'high-performance' }); R.debug.checkShaderErrors = !!window.TEST;
+  R.toneMapping = T3.NoToneMapping; R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = T3.PCFSoftShadowMap; 
   const scene = new T3.Scene(), hands = new T3.Scene(), cam = new T3.PerspectiveCamera(66, 1, .08, 1600), vcam = new T3.PerspectiveCamera(66, 1, .05, 30);
   cam.position.copy(EYE); vcam.position.copy(EYE);
   const time = { value: 0 }, px = { value: new T3.Vector2(400, 800) }, loads = [], PADS = {};
@@ -39,8 +39,8 @@ const W = (() => {
   // vagues : normales répétables
   const waves = (() => {
     const n = 256, d = new Uint8Array(n * n * 4), w = []; for (let i = 0; i < 46; i++) { const a = sr() * 6.283, f = 2 + sr() * sr() * 26, x = Math.round(Math.cos(a) * f), y = Math.round(Math.sin(a) * f); if (x || y) w.push([x, y, sr() * 6.283, 1 / Math.pow(Math.hypot(x, y), 1.05)]); }
-    let m = 0; const X = [], Y = [], H = [];
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let a = 0, b = 0, h = 0; for (const q of w) { const s = (q[0] * i + q[1] * j) / n * 6.283 + q[2], c = Math.cos(s) * q[3]; a += c * q[0]; b += c * q[1]; h += Math.sin(s) * q[3]; } X.push(a); Y.push(b); H.push(h); m = Math.max(m, Math.abs(a), Math.abs(b)); }
+    let m = 0; const X = new Float32Array(n * n), Y = new Float32Array(n * n), H = new Float32Array(n * n);
+    for (const q of w) { const dc = Math.cos(q[0] / n * 6.283185), ds = Math.sin(q[0] / n * 6.283185); for (let j = 0, k = 0; j < n; j++) { const s0 = q[1] * j / n * 6.283185 + q[2]; let c = Math.cos(s0) * q[3], s = Math.sin(s0) * q[3]; for (let i = 0; i < n; i++, k++) { X[k] += c * q[0]; Y[k] += c * q[1]; H[k] += s; const t = c * dc - s * ds; s = s * dc + c * ds; c = t; } } } for (let i = 0; i < n * n; i++) m = Math.max(m, Math.abs(X[i]), Math.abs(Y[i]));
     for (let i = 0; i < n * n; i++) { d[i * 4] = 127 + X[i] / m * 127; d[i * 4 + 1] = 127 + Y[i] / m * 127; d[i * 4 + 2] = clamp(127 + H[i] * 60, 0, 255); d[i * 4 + 3] = 255; }
     const t = new T3.DataTexture(d, n, n); t.wrapS = t.wrapT = T3.RepeatWrapping; t.magFilter = T3.LinearFilter; t.minFilter = T3.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
   })();
@@ -50,8 +50,8 @@ const W = (() => {
   const ramp = new T3.DataTexture(new Uint8Array([0, 0, 0, 0, 120, 255, 255, 255]), 8, 1, T3.RedFormat); ramp.minFilter = ramp.magFilter = T3.NearestFilter; ramp.needsUpdate = true;
   function air(m, o = {}) {
     m.onBeforeCompile = s => {
-      s.uniforms.uT = time; s.uniforms.uW = { value: waves }; s.uniforms.uPx = px; Object.assign(s.uniforms, o.u || {}, LK, o.u && o.u.uP ? { lkG: { value: 0 }, lkSn: { value: 0 } } : {});
-      s.vertexShader = 'varying vec3 vWP;varying float vUp;uniform float uT,lkI;uniform vec2 uPx;' + (o.vh || '') + '\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp=normal.y;\n' + (o.v || ''))
+      s.uniforms.uT = time; s.uniforms.uInk = { value: o.ink || 0 }; s.uniforms.uFog = { value: o.fog ?? .0019 }; s.uniforms.uW = { value: waves }; s.uniforms.uPx = px; Object.assign(s.uniforms, o.u || {}, LK, o.u && o.u.uP ? { lkG: { value: 0 }, lkSn: { value: 0 } } : {});
+      s.vertexShader = 'varying vec3 vWP;varying float vUp;uniform float uT,lkI,uInk;uniform vec2 uPx;' + (o.vh || '') + '\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp=normal.y;\n' + (o.v || ''))
         .replace('#include <project_vertex>', `vec4 wP=vec4(transformed,1.);
         #ifdef USE_INSTANCING
         wP=instanceMatrix*wP;
@@ -65,8 +65,8 @@ const W = (() => {
         #ifdef USE_INSTANCING
         iN=mat3(instanceMatrix)*iN;
         #endif
-        iN=normalize(normalMatrix*iN); gl_Position.xy+=iN.xy*uPx*gl_Position.w*lkI*${o.ink.toFixed(2)}*clamp(9./gl_Position.w,.16,1.);` : ''}`);
-      s.fragmentShader = 'varying vec3 vWP;varying float vUp;uniform float uT,lkF,lkG,lkSn,lkDot,lkSat,lkPx;uniform vec3 lkA,lkB,lkW,lkG0,lkG1;uniform sampler2D uW;' + (o.fh || '') + '\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + (o.f || ''))
+        iN=normalize(normalMatrix*iN); gl_Position.xy+=iN.xy*uPx*gl_Position.w*lkI*uInk*clamp(9./gl_Position.w,.16,1.);` : ''}`);
+      s.fragmentShader = 'varying vec3 vWP;varying float vUp;uniform float uT,uFog,lkF,lkG,lkSn,lkDot,lkSat,lkPx;uniform vec3 lkA,lkB,lkW,lkG0,lkG1;uniform sampler2D uW;' + (o.fh || '') + '\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + (o.f || ''))
         .replace('#include <color_fragment>', `#include <color_fragment>
 {vec3 q=diffuseColor.rgb;float gr=smoothstep(.02,.07,q.g-max(q.r,q.b)*.98)*step(.12,vWP.y)*step(5.,distance(vWP,cameraPosition));diffuseColor.rgb=mix(q,mix(lkG0,lkG1,smoothstep(.03,.42,dot(q,vec3(.3,.6,.1)))),gr*lkG);float sn=step(.34+.3*(texture2D(uW,vWP.xz*.09).z-.5),vUp)*step(.1,vWP.y)*max(step(6.,distance(vWP,cameraPosition)),step(vWP.y,1.4));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.96,1.),sn*lkSn);}`)
         .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
@@ -75,10 +75,10 @@ const W = (() => {
         { float lu=dot(gl_FragColor.rgb,vec3(.3,.6,.1)); gl_FragColor.rgb=max(vec3(0.),mix(vec3(lu),gl_FragColor.rgb,1.13))*1.04; vec3 vd=vWP-cameraPosition; float D=length(vd); vd/=D;
         if(vWP.y<0.&&cameraPosition.y>0.){ float a=texture2D(uW,vWP.xz*.1+uT*.012).z,b=texture2D(uW,vWP.xz*.083-uT*.014+.4).z; float ca=smoothstep(.045,.025,abs(a+b-1.)); float pth=-vWP.y/max(-vd.y,.16)-vWP.y;
           gl_FragColor.rgb+=ca*.13*exp(vWP.y*.8); vec3 ab=exp(-pth*vec3(.52,.2,.16)); gl_FragColor.rgb=gl_FragColor.rgb*ab+lkW*(1.-ab); }
-        float fg=1.-exp(-max(0.,D-14.)*lkF*${(o.fog ?? .0019).toFixed(5)}); gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(lkA,lkB,smoothstep(-.02,.2,-vd.y+.12)),fg); }
+        float fg=1.-exp(-max(0.,D-14.)*lkF*uFog); gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(lkA,lkB,smoothstep(-.02,.2,-vd.y+.12)),fg); }
         #include <tonemapping_fragment>`);
     };
-    m.customProgramCacheKey = () => (o.v || '') + (o.f || '') + (o.e || '') + (o.fog || '') + (o.ink || ''); return m;
+    m.customProgramCacheKey = () => (o.v || '') + (o.f || '') + (o.e || '') + (o.ink ? 'encre' : ''); return m;
   }
   const lam = (o, a) => air(new T3.MeshToonMaterial({ gradientMap: ramp, ...o }), a);
   // contour à l'encre : la même forme, retournée et gonflée
@@ -90,7 +90,7 @@ const W = (() => {
 
   // ---------- lumière ----------
   const sun = new T3.DirectionalLight('#fff0c9', 2.15); sun.position.copy(SUN).multiplyScalar(90).add(new V3(-6, 0, -18)); sun.target.position.set(-6, 0, -18);
-  sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 38, bottom: -38, near: 10, far: 190 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0015; sun.shadow.normalBias = .07;
+  sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 38, bottom: -38, near: 10, far: 190 }); sun.shadow.mapSize.setScalar(LEGER ? 1024 : 2048); sun.shadow.bias = -.0015; sun.shadow.normalBias = .07;
   scene.add(sun, sun.target, new T3.HemisphereLight('#cfe6ff', '#8f93d2', 1.8));
   const s2 = new T3.DirectionalLight('#fff0c9', 1.9); hands.add(s2, s2.target, new T3.HemisphereLight('#d9ecff', '#9a8fd0', 1.8));
 
@@ -157,7 +157,7 @@ const W = (() => {
   {
     const l = [[], [], []]; for (let i = 0; i < 24; i++) l[i % 3].push(box(2.3 + (sr() - .5) * .34, .085, .28, (sr() - .5) * .1, DY - .045 + (sr() - .5) * .03, DZ + .15 + i * .32, (sr() - .5) * .07, 0, (sr() - .5) * .03));
     ['#e9a45c', '#d98d45', '#f2b56e'].forEach((c, i) => add(merge(l[i]), lam({ map: wood, color: c }), 3, 2.4));
-    const p = []; for (const z of [DZ + .2, -.3, 2.4]) for (const x of [-1.16, 1.16]) p.push(cyl(.11, .125, 4.4, x, DY - 1.95 + (z < -1 ? .1 : .1), z)); add(merge(p), lam({ map: wood, color: '#b8703a' }), 3, 2.4);
+    const p = []; for (const z of [DZ + .2, -.3, 2.4]) for (const x of [-1.16, 1.16]) p.push(cyl(.11, .125, 4.4, x, DY - 1.95 + (z < -1 ? .1 : .1), z)); PADS.poteaux = add(merge(p), lam({ map: wood, color: '#b8703a' }), 3, 2.4);
     const rp = []; for (const x of [-1.16, 1.16]) for (let i = 0; i < 3; i++) { const t = new T3.TorusGeometry(.125, .026, 7, 16); t.rotateX(Math.PI / 2); t.translate(x, DY + .1 + i * .05, DZ + .2); rp.push(t); } add(merge(rp), lam({ color: '#fff1cf' }), 3, 2);
     add(merge([box(.46, .18, .26, .74, DY + .09, DZ + .52, -.35)]), lam({ color: '#ff4f3d' }), 3, 2.4); add(merge([box(.49, .06, .29, .74, DY + .21, DZ + .52, -.35), box(.17, .04, .04, .74, DY + .265, DZ + .52, -.35)]), lam({ color: '#fff3d6' }), 3, 2.4);
   }
@@ -178,7 +178,7 @@ const W = (() => {
   }
 
   // ---------- eau ----------
-  const refl = new T3.WebGLCubeRenderTarget(768, { type: T3.HalfFloatType, generateMipmaps: true, minFilter: T3.LinearMipmapLinearFilter });
+  const refl = new T3.WebGLCubeRenderTarget(256, { type: T3.HalfFloatType, generateMipmaps: true, minFilter: T3.LinearMipmapLinearFilter, colorSpace: T3.SRGBColorSpace }); refl.isXRRenderTarget = true;
   const SN = 320, SZ = 20, sim = [0, 1].map(() => new T3.WebGLRenderTarget(SN, SN, { type: T3.HalfFloatType, minFilter: T3.LinearFilter, magFilter: T3.LinearFilter, depthBuffer: false })); let si = 0;
   const simC = { value: new T3.Vector2(0, -8) }, drops = Array.from({ length: 10 }, () => new T3.Vector4()), dq = [];
   const quadCam = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1), simM = new T3.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { p: { value: null }, sh: { value: new T3.Vector2() }, dr: { value: drops }, dt: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D p;uniform vec2 sh;uniform vec4 dr[10];const float e=1./${SN}.;
@@ -204,7 +204,7 @@ const W = (() => {
     float fl=(1.-.88*smoothstep(9.,34.,D))/(1.+D*.045);vec2 a=texture2D(N,q*.011+t*vec2(.004,.003)).rg+texture2D(N,q*.027-t*vec2(.005,-.006)).rg*.6-.8;a*=fl;vec2 n=a*.1;
     vec2 u=(q-sc)/${SZ}.+.5;float foam=0.,crest=0.,dk=0.;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float e=1./${SN}.;vec4 s=texture2D(S,u);vec2 g=vec2(texture2D(S,u+vec2(e,0.)).r-texture2D(S,u-vec2(e,0.)).r,texture2D(S,u+vec2(0.,e)).r-texture2D(S,u-vec2(0.,e)).r);n-=clamp(g*1.2,-1.,1.);foam=s.b;float av=.25*(texture2D(S,u+vec2(e*5.,0.)).r+texture2D(S,u-vec2(e*5.,0.)).r+texture2D(S,u+vec2(0.,e*5.)).r+texture2D(S,u-vec2(0.,e*5.)).r);vec2 bd=smoothstep(vec2(0.),vec2(.26),u)*smoothstep(vec2(0.),vec2(.26),1.-u);float bk=bd.x*bd.y;n=mix(a*.09,n,bk);foam*=bk;float hp=(s.r-av)*bk;crest=smoothstep(.018,.03,hp);dk=smoothstep(-.018,-.035,hp);}
     vec3 M=normalize(vec3(n.x,1.,n.y));float c=max(dot(V,M),0.02);float F=.05+.95*pow(1.-c,3.4);F=min(F,.86);
-    vec3 r=reflect(-V,M);r.y=abs(r.y)+.004;vec3 col=textureCube(E,r,4.6).rgb*lkRt;
+    vec3 r=reflect(-V,M);r.y=abs(r.y)+.004;vec3 col=textureCube(E,r,4.6).rgb;col=mix(col/12.92,pow((col+.055)/1.055,vec3(2.4)),step(.04045,col))*lkRt;
     float d=texture2D(B,vec2((q.x+70.)/140.,(q.y+110.)/140.)).r*5.,k=texture2D(N,q*.12+t*.012).z,k2=texture2D(N,q*.21-t*.016).z;
     float sh=step(d+(k-.5)*.7*smoothstep(1.,12.,D),(.34+.1*sin(t*1.3))*smoothstep(-4.,14.,D));float l2=d-.85-(k-.5)*.9-.18*sin(t*1.1+q.x*.3);float ec=step(abs(l2),.075*smoothstep(.34,.62,k2))*.5;
     float fo=step(1.,foam*1.5+k2*.62+k*.22);vec2 g1=vec2(q.x*.045+.02*sin(q.y*.9+t*.5),q.y*.16+t*.012);float ln=texture2D(N,g1).z,ms=texture2D(N,q*.021+t*.004).z;float wd=.03*smoothstep(.52,.72,ms);float gl=step(abs(ln-.5),wd)*step(.004,wd)*step(4.5,D)*(1.-smoothstep(15.,27.,D));
@@ -214,9 +214,18 @@ const W = (() => {
   const water = new T3.Mesh(new T3.CircleGeometry(130, 64), wm); water.rotation.x = -Math.PI / 2; water.position.set(0, 0, -40); water.renderOrder = 5; scene.add(water);
 
   function bake(hide = []) {
-    const was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; }); water.visible = false; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; R.clippingPlanes = [new T3.Plane(new V3(0, 1, 0), -.005)]; px.value.set(0, 0);
-    const cc = new T3.CubeCamera(.1, 1500, refl); cc.position.set(0, -EYE.y, 0); scene.add(cc); cc.update(R, scene); scene.remove(cc); R.clippingPlanes = []; water.visible = true; hide.forEach((o, i) => { o.visible = was[i]; }); R.shadowMap.needsUpdate = true; size();
+    hide = hide.concat(PADS.poteaux, PADS.m, PADS.ink);
+    const was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; }); water.visible = false; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; px.value.set(0, 0);
+    const cc = new T3.CubeCamera(.1, 1500, refl); cc.position.set(0, -EYE.y, 0); scene.add(cc); cc.update(R, scene); scene.remove(cc); water.visible = true; hide.forEach((o, i) => { o.visible = was[i]; }); R.shadowMap.needsUpdate = true; size();
   }
+  // programmes graphiques : lancés tous ensemble, attendus sans figer la page
+  async function prepare(dit) {
+    R.compile(scene, cam); R.compile(hands, vcam);
+    const ps = R.info.programs.slice(), n = ps.length, t0 = performance.now(); let k = 0; dit(0);
+    while (k < n && performance.now() - t0 < 15000) { k = ps.filter(p => !p.isReady || p.isReady()).length; dit(k / n); if (k < n) await new Promise(r => setTimeout(r, 16)); }
+  }
+  // après une coupure : la carte est vide, on redessine ce qui n'est fait qu'une fois
+  function reprise() { R.autoClear = false; si = 0; R.shadowMap.needsUpdate = true; }
   // ---------- gouttes, fumée, étoiles ----------
   const DN = 420, dp = new Float32Array(DN * 3), ds = new Float32Array(DN), dk = new Float32Array(DN), da = new Float32Array(DN), dv = [], dl = new Float32Array(DN); let di = 0; for (let i = 0; i < DN; i++) { dv.push(new V3()); dp[i * 3 + 1] = -99; }
   const dg = new T3.BufferGeometry(); for (const [n, b, k] of [['position', dp, 3], ['s', ds, 1], ['kd', dk, 1], ['al', da, 1]]) dg.setAttribute(n, new T3.BufferAttribute(b, k));
@@ -250,7 +259,7 @@ const crowns = [], cg = (() => { const n = 80, m = 5, P = [], I = []; for (let i
   }
   const cg0 = new V3();
 
-  let Hg = 1, Wd = 1, dpr = Math.min(devicePixelRatio || 1, 2.5);
+  let Hg = 1, Wd = 1, dpr = Math.min(devicePixelRatio || 1, LEGER ? 1.8 : 2.5);
   function size() { Wd = innerWidth; Hg = innerHeight; R.setPixelRatio(dpr); R.setSize(Wd, Hg, false); px.value.set(2 / Wd, 2 / Hg); cam.aspect = vcam.aspect = Wd / Hg; const f = Wd < Hg ? 66 : 54; W.fov = f; vcam.fov = f; vcam.updateProjectionMatrix(); }
   // netteté : on ne baisse la définition que si ça rame vraiment, jamais sous 1,6, et on la remonte si ça n'a rien changé
   const best = dpr, low = Math.min(best, 1.6), ts = []; let was = 0, stuck = 0, wait = 60;
@@ -262,5 +271,5 @@ const crowns = [], cg = (() => { const n = 80, m = 5, P = [], I = []; for (let i
   }
   function sync() { cam.updateProjectionMatrix(); cam.updateMatrixWorld(); vcam.position.copy(cam.position); vcam.quaternion.copy(cam.quaternion); vcam.updateMatrixWorld(); }
   function draw() { LK.lkPx.value = dpr; dm.uniforms.k.value = Hg * dpr / (2 * Math.tan(cam.fov * Math.PI / 360)); sync(); s2.position.set(-.7, .8, .75).applyQuaternion(cam.quaternion).add(cam.position); s2.target.position.copy(cam.position); R.clear(); R.render(scene, cam); R.clearDepth(); R.render(hands, vcam); }
-  return { R, scene, hands, deco, cam, vcam, time, pads: PADS, ducks, paint, air, lam, ink, inkMat, ramp, merge, box, cyl, bucket, drop, spray, smoke, stars, crown, drip, stepSim, bake, size, lens, pace, sync, draw, loads, waves, DY, DZ, INK, fov: 66, sun, inkC, get dpr() { return dpr; }, get h() { return Hg; }, get w() { return Wd; } };
+  return { R, scene, hands, deco, cam, vcam, time, pads: PADS, ducks, paint, air, lam, ink, inkMat, ramp, merge, box, cyl, bucket, drop, spray, smoke, stars, crown, drip, stepSim, bake, prepare, reprise, size, lens, pace, sync, draw, loads, waves, DY, DZ, INK, fov: 66, sun, inkC, get dpr() { return dpr; }, get h() { return Hg; }, get w() { return Wd; } };
 })();

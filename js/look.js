@@ -29,8 +29,8 @@ const Look = (() => {
   const d0 = W.draw; W.draw = () => { if (wp.visible) { wm.uniforms.c.value.copy(W.cam.position); wm.uniforms.k.value = W.h * W.dpr; } d0(); };
   const hx = (u, v) => Array.isArray(v) ? u.value.setRGB(...v) : u.value.set(v), raw = (u, h) => { const n = parseInt(h.slice(1), 16); u.value.setRGB((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
   let cur = '';
-  function set(id, hide, bake = true) {
-    if (!A[id]) id = 'jour'; if (id === cur) return; cur = id; const o = { ...JOUR, ...A[id] };
+  function set(id, hide, bake = true, force) {
+    if (!A[id]) id = 'jour'; if (id === cur && !force) return; cur = id; const o = { ...JOUR, ...A[id] };
     for (const [u, k] of Object.entries({ lkA: 'fa', lkB: 'fb', lkW: 'deep', lkG0: 'g0', lkG1: 'g1', lkRt: 'rt', kTop: 'top', kHor: 'hor', kWarm: 'warm', kLit: 'lit', kSh: 'sh', kSc: 'sc' })) hx(LK[u], o[k]);
     raw(LK.lkFo, o.foam); raw(LK.lkLi, o.li);
     for (const [u, k] of Object.entries({ lkF: 'fog', lkG: 'g', lkSn: 'snow', lkDot: 'dot', lkSat: 'sat', kWa: 'wa', kCl: 'cl', kSz: 'sz', kSt: 'st' })) LK[u].value = o[k]; LK.lkI.value = 1.65; LK.kSd.value.set(...o.sd).normalize();

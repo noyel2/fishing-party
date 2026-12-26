@@ -22,17 +22,23 @@
 <div id="fade" hidden></div>
 <section id="card" hidden><header><h1 id="nm"></h1><p id="kg"></p></header><footer><b id="tam"></b><p id="sub"></p><div><button id="free">Relâcher</button><button id="keep">Au seau</button></div></footer></section>
 <div id="load"><h1>Fishing Party</h1><p id="lt">Le lac se réveille…</p></div>
-<script src="js/three.min.js"></script>
-<script src="js/world.js"></script>
-<script src="js/fish.js"></script>
-<script src="js/betes.js"></script>
-<script src="js/mains.js"></script>
-<script src="js/gear.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/look.js"></script>
-<script src="js/vivant.js"></script>
-<script src="js/coins.js"></script>
-<script src="js/bestiaire.js"></script>
-<script src="js/game.js"></script>
+<script>
+// si le dernier lancement n'est pas allé au bout, on repart en version légère (pour de bon à la deuxième fois) ; et une panne se dit toujours à l'écran
+var LEGER=false;try{var LS=localStorage,n=+(LS.getItem('fp-boot')||0),r=+(LS.getItem('fp-rate')||0);if(n>0)LS.setItem('fp-rate',++r);LEGER=n>0||r>1;LS.setItem('fp-boot',1);addEventListener('pagehide',function(){LS.setItem('fp-boot',0)})}catch(e){}
+function Panne(t,d){var p=document.getElementById('panne');if(p)return;p=document.createElement('div');p.id='panne';p.innerHTML='<h2></h2><button class="ok">Relancer</button><small></small>';p.children[0].textContent=t;p.children[2].textContent=d||'';p.children[1].onclick=function(){location.reload()};document.body.appendChild(p)}
+addEventListener('error',function(e){if(!document.body.dataset.ok)Panne('Le jeu n’a pas pu démarrer.',e.message?e.message+' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')':'fichier manquant : '+String(e.target&&(e.target.src||e.target.href)||'').split('/').pop())},true);
+</script>
+<script defer src="js/three.min.js"></script>
+<script defer src="js/world.js"></script>
+<script defer src="js/fish.js"></script>
+<script defer src="js/betes.js"></script>
+<script defer src="js/mains.js"></script>
+<script defer src="js/gear.js"></script>
+<script defer src="js/sound.js"></script>
+<script defer src="js/look.js"></script>
+<script defer src="js/vivant.js"></script>
+<script defer src="js/coins.js"></script>
+<script defer src="js/bestiaire.js"></script>
+<script defer src="js/game.js"></script>
 </body>
 </html>

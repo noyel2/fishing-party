@@ -281,7 +281,7 @@
     if (st === 'water') l.rotation.set(-Math.min(.4, lv.length() * .13) + Math.sin(W.time.value * 3) * .05, Math.atan2(lp.x - G.tip0.x, lp.z - G.tip0.z) + (S.pop % 2 ? .3 : -.3) * clamp(lv.length() * .5, 0, 1), Math.sin(W.time.value * 2.3) * .07); else if (st === 'cast') l.rotation.set(t * 15, castYaw, t * 4); else { l.position.copy(Gear.mapTip()).add(a.copy(lp).sub(tip)); l.rotation.set(1.45, yaw, 0); }
   }
   let prev = 0, simA = 0; const simC = { x: 0, z: -8.5 };
-  function frame(now) { requestAnimationFrame(frame); const dt = clamp((now - prev) / 1000, .001, .05); prev = now; if (document.hidden) return; W.pace(dt); W.time.value += dt; slow = Math.min(1, slow + dt * 1.15); tick(dt * slow, dt); W.draw(); }
+  function frame(now) { requestAnimationFrame(frame); const dt = clamp((now - prev) / 1000, .001, .05); prev = now; if (document.hidden || perdu) return; W.pace(dt); W.time.value += dt; slow = Math.min(1, slow + dt * 1.15); tick(dt * slow, dt); W.draw(); }
   function tick(sd, dt) {
     if (stop > 0) { stop -= dt; sd *= .06; }
     const n = Math.max(1, Math.ceil(sd / .0125)); for (let i = 0; i < n; i++) step(sd / n); look(dt);
@@ -297,7 +297,10 @@
     const arm = st === 'ready' && armed; put('pow', st === 'fight' || !!arm, v => { $('pow').hidden = !v; }); if (arm) put('ar', Math.round(clamp((peak - 70) / 55, .04, 1) * 50) / 50, v => { $('pw').style.transform = `scaleX(${v})`; $('pow').dataset.l = v > .88 ? 3 : 1; }); if (st !== 'fight') hud.st = null; if (!arm) hud.ar = null; if (st === 'fight') put('st', Math.round(clamp(f.st / f.max, 0, 1) * 50) / 50, v => { $('pw').style.transform = `scaleX(${v})`; $('pow').dataset.l = v > .6 ? 2 : v > .25 ? 1 : 0; }); put('fury', !!(f && f.fury), v => $('pow').classList.toggle('fury', v));
     if (st !== 'water') bubble(lp, ''); hint();
   }
-  addEventListener('resize', () => W.size()); $('snd').setAttribute('aria-pressed', 'true'); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
-  Promise.all(W.loads).then(() => new Promise(r => setTimeout(r, 60))).then(() => { W.size(); lp.set(0, 2, -2); Look.set(S.amb === 'auto' ? S.ai : S.amb, [], false); W.bake([Coins.g]); go('ready'); step(.01); lp.copy(tip).y -= .5; look(.01); if (!window.TEST) requestAnimationFrame(frame); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 900); document.body.dataset.ok = 1; }).catch(e => { $('lt').textContent = 'Ton téléphone n’arrive pas à afficher la 3D.'; console.error(e); });
+  addEventListener('resize', () => W.size()); $('snd').setAttribute('aria-pressed', 'true'); 
+  // le téléphone peut reprendre la carte graphique à tout moment : on attend qu'il la rende, sans recharger la page
+  let perdu = 0; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); perdu = setTimeout(() => { if (!document.hidden) Panne('Ton téléphone a coupé la 3D.', 'contexte perdu'); }, 6000); });
+  cv.addEventListener('webglcontextrestored', () => { clearTimeout(perdu); perdu = 0; const id = Look.id; W.reprise(); Look.set(id, [Coins.g], true, true); $('panne') && $('panne').remove(); });
+  Promise.all(W.loads).then(() => new Promise(r => setTimeout(r, 60))).then(() => { W.size(); lp.set(0, 2, -2); Look.set(S.amb === 'auto' ? S.ai : S.amb, [], false); return W.prepare(p => { $('lt').textContent = `Le lac se réveille… ${Math.round(p * 100)} %`; }); }).then(() => { W.bake([Coins.g]); go('ready'); step(.01); lp.copy(tip).y -= .5; look(.01); if (!window.TEST) requestAnimationFrame(frame); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 900); document.body.dataset.ok = 1; if (window.TEST) { Gear.LH.fait('talon'); Gear.RH.fait('lache'); } else { setTimeout(() => Gear.LH.fait('talon'), 350); setTimeout(() => Gear.RH.fait('lache'), 700); } setTimeout(() => { try { localStorage.setItem('fp-boot', 0); } catch (e) { } }, 5000); }).catch(e => { Panne('La 3D ne démarre pas.', e && e.message); console.error(e); });
   window.FP = { S, tick, Fish, hunter, get st() { return st; }, get f() { return f; }, get T() { return T; }, get L() { return L; }, get strain() { return strain; }, get slip() { return slip; }, get rp() { return rp; }, get lp() { return lp; }, get D() { return near(); }, get load() { return load; }, get cw() { return cw; }, set splat(v) { splat = v; } };
 })();

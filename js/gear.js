@@ -32,15 +32,15 @@ const Gear = (() => {
   const plaid = W.paint(256, 256, (c, w) => { c.fillStyle = '#ff5140'; c.fillRect(0, 0, w, w); c.fillStyle = 'rgba(150,20,50,.42)'; for (const o of [0, 128]) { c.fillRect(o, 0, 62, w); c.fillRect(0, o, w, 62); } c.fillStyle = 'rgba(255,226,130,.95)'; for (const o of [92, 220]) { c.fillRect(o, 0, 6, w); c.fillRect(0, o, w, 6); } }, 1); plaid.repeat.set(1, 2);
   const mR = new THREE.Matrix4();
   function hand(formes) {
-    const holder = new THREE.Group(); holder.matrixAutoUpdate = false; g.add(holder); const F = {}; for (const k in formes) { F[k] = Mains.build(formes[k]); F[k].visible = false; holder.add(F[k]); }
+    const holder = new THREE.Group(); holder.matrixAutoUpdate = false; g.add(holder); const F = {}, fait = k => { if (!F[k]) { F[k] = Mains.build(formes[k]); F[k].visible = false; holder.add(F[k]); } return F[k]; };
     // avant-bras : revers retourné au ras du poignet, chemise à carreaux
     const arm = new THREE.Group(); g.add(arm); const lt = (p, m, w) => { const q = new THREE.LatheGeometry(p.map(a => new THREE.Vector2(...a)), 28), o = new THREE.Mesh(q, m); o.frustumCulled = false; if (w) W.ink(o, w); arm.add(o); return o; };
     lt([[.034, .02], [.041, .014], [.0455, .02], [.047, .05], [.0445, .058], [.038, .059]], std({ color: '#ffeecb', side: THREE.DoubleSide }), 2.2); lt([[.03, .03], [.034, .021]], std({ color: '#b98f86', side: THREE.DoubleSide }), 0); lt([[.04, .054], [.0455, .07], [.049, .13], [.0525, .17], [.0535, .24], [.058, .28], [.063, .5], [.069, .9]], std({ map: plaid }), 2.4);
     const w = new V3(), nf = new V3(), UP = new V3(0, 1, 0); let cur = null;
-    const pose = k => { if (cur) cur.visible = false; cur = F[k]; cur.visible = true; };
+    const pose = k => { if (cur) cur.visible = false; cur = fait(k); cur.visible = true; };
     // le poignet ne se casse jamais : l'avant-bras reste proche de l'axe de la main
     const at = (M, elbow, bend = .6) => { holder.matrix.copy(M); holder.matrixWorldNeedsUpdate = true; nf.copy(cur.userData.mid).transformDirection(M); arm.position.copy(cur.userData.W).applyMatrix4(M); w.copy(elbow).sub(arm.position).normalize(); const an = Math.acos(clamp(w.dot(nf), -1, 1)); if (an > bend) w.addScaledVector(nf, -w.dot(nf)).normalize().multiplyScalar(Math.sin(bend)).addScaledVector(nf, Math.cos(bend)); arm.quaternion.setFromUnitVectors(UP, w); };
-    return { holder, pose, at, F };
+    return { holder, pose, at, F, fait };
   }
   // canne : l'index et le majeur devant le pied du moulinet, les deux autres derrière, le pouce couché dessus vers la pointe
   const PR = { R: GR, q0: 2.6, sl: -.003, zs: [.0085, -.0145, -.0535, -.0745], dq: [0, 0, 0, -.05], dos: [.02, .45, -.86], pouce: [[-.016, .042, -.062], [.004, .036, -.034], [.0125, .0265, -.003], [.0135, .0245, .022]] };

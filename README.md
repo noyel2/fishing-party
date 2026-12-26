@@ -41,3 +41,7 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - Polices Lilita One et Nunito, licence OFL.
 
 L'ancienne version (carte, boutiques, tournois) reste dans l'historique git, commit `d53d80c`, et la version au décor réaliste dans `e0a74f3`.
+
+## Démarrage
+
+Un seul programme graphique par matière (l'épaisseur du trait et la brume sont des réglages), compilés ensemble sans figer la page. Les prises de main secondaires se sculptent juste après l'affichage. Si un lancement ne va pas au bout, le suivant part en version légère (`LEGER` dans `index.html`) ; une panne s'affiche à l'écran avec sa raison.
