@@ -1,30 +1,29 @@
 # Fishing Party
 
-Jeu de pêche 3D en français, pensé d'abord pour le téléphone. On ouvre `index.html`, rien à installer.
+Jeu de pêche en 3D à la première personne, pensé pour le téléphone. Un ponton, un lac de montagne, une canne.
+Ouvre `index.html` : aucune installation, aucune compilation.
 
 ## Jouer
-
-- **Se déplacer** : glisser le doigt, ou toucher un endroit.
-- **Pêcher n'importe où** : toucher l'eau, puis « Pêcher ici ». La caméra descend derrière le pêcheur jusqu'à ses yeux, sans coupure.
-- **Lancer** : tirer vers le bas pour lever la canne, viser, puis fouetter vers le haut (lâcher marche aussi).
-- **Tenter** : le hublot montre le poisson sous l'eau. Secouer la canne ou mouliner l'excite, s'arrêter le fait mordre.
-- **Ferrer** : attendre que le bouchon plonge vraiment, puis tirer vers le bas.
-- **Ramener** : faire tourner le moulinet au doigt.
-- **Contrer** : quand il file d'un côté, arrêter de mouliner et tirer la canne de l'autre côté pour le fatiguer.
-- **Le gros mange le petit** : quand un plus gros suit ta prise, arrête de mouliner pour qu'il la gobe.
-- **Ski nautique** : les costauds t'emportent ; glisse à gauche et à droite pour ramasser les pièces et éviter les canards.
-- **Jonglage** : au bord, lever la canne envoie le poisson en l'air. Taper quand il retombe pour augmenter sa valeur.
-- Les bons coins (bulles, mouettes) changent chaque jour, la nuit change les prises, les bateaux donnent accès au large.
-- Ordinateur : flèche bas pour lever la canne, espace ou molette pour mouliner.
+- **Lancer** : tire le doigt vers le bas pour armer la canne, puis fouette vers le haut. Touche l'écran en vol pour freiner le leurre. Glisse de côté pour viser.
+- **Animer** : petits coups vers le bas pour faire claquer le leurre à la surface.
+- **Ferrer** : quand l'eau explose, tire vers le bas ou mouline.
+- **Combattre** : maintiens le moulinet (glisse vers le haut pour aller plus vite), lâche-le quand le poisson démarre.
+- Ordinateur : souris pour la canne, Espace pour le moulinet.
 
 ## Fichiers
+| Fichier | Rôle |
+| --- | --- |
+| `js/world.js` | lac, forêt, ponton, camping-car, eau et ondes |
+| `js/gear.js` | canne qui plie, moulinet, mains, fil, leurre |
+| `js/fish.js` | espèces et modèles de poissons |
+| `js/sound.js` | sons synthétisés |
+| `js/game.js` | gestes, comportement des poissons, combat, caméra |
+| `js/assets.js` | arbres, rochers, herbe et mains, préparés à l'avance |
 
-- `js/data.js` : poissons, matériel, textes
-- `js/gfx.js` : ciel, eau, reflets, lumière, textures
-- `js/models.js` : poissons, objets, maisons, végétation
-- `js/world.js` : l'île, la mer, les coins de pêche
-- `js/rig.js` : canne souple, moulinet, fil
-- `js/game.js` : déplacement, caméra, pêche, boutiques, tournois
-- `js/audio.js` : sons et musique
+## Sources
+- three.js r159, licence MIT.
+- Arbres, rochers, herbe et fleurs : EZ-Tree de Daniel Greenheck, licence MIT ; écorces de TextureCan et Poly Haven.
+- Mains : `@webxr-input-profiles/assets`, licence MIT, Amazon.
+- Polices Lilita One et Nunito, licence OFL.
 
-La partie est enregistrée dans le navigateur.
+L'ancienne version (carte, boutiques, tournois) reste dans l'historique git, commit `d53d80c`.

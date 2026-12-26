@@ -3,54 +3,25 @@
 <head>
 <meta charset="utf-8">
 <title>Fishing Party</title>
-<meta name="claude:search" content="Jeu de pêche en 3D, en français, pensé pour le téléphone. Une île ouverte vue de dessus : on touche l’eau n’importe où et la caméra descend derrière le pêcheur pour lancer à la première personne. On lève la canne, on fouette, on tente le poisson dans un hublot sous-marin, on ferre, on tourne le moulinet, un plus gros peut gober ta prise, les costauds te tirent en ski nautique, et on jongle avec le poisson. cycle jour et nuit, bateaux, marché, enchères, tournois. Open world 3D fishing game, realistic rod physics, cartoon style.">
+<meta name="claude:search" content="Jeu de pêche en 3D à la première personne, pour téléphone et ordinateur. Sur un ponton face à un lac de montagne, on arme sa canne, on la fouette vers le haut pour lancer, on fait claquer un leurre à la surface, puis on ferre et on combat perches, truites, brochets et silures. Décor de camping chaleureux, forêt de sapins et camping-car. Autres noms : simulateur de pêche, fishing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#58c4ee">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="game" aria-label="Île en 3D : glisse pour marcher ; en mode pêche, tire vers le bas pour armer, fouette vers le haut pour lancer, tourne le moulinet pour ramener"></canvas>
-<div id="load"><div>Fishing Party<small>On remplit la mer…</small></div></div>
-<div id="joy" hidden><i id="knob"></i></div>
-<div id="talk" hidden></div>
-<div id="bang" hidden><i></i><b>!</b></div>
-<div id="top">
-  <div><span class="pill"><i class="coin"></i><span id="coins">0</span></span>
-    <div class="mini"><button class="pill" id="bagbox" aria-label="Ouvrir la glacière"><svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 0110 0" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 12h18v9H3z" fill="#38b6ff"/><path d="M2 8h20v4H2z" fill="#fff"/></svg><span id="bagn"></span></button><span class="pill" id="scrapbox"><svg viewBox="0 0 24 24" fill="#b9c6d8"><path d="M10 1h4l.6 3 2.2 1 2.6-1.7 2.8 2.8L20.500 8.700l.9 2.100L23 11v4l-2 .4-1 2.200 1.700 2.600-2.800 2.800-2.600-1.700-2.200.9L13.600 23h-3.500l-.7-2.800-2.200-.9L4.600 21l-2.800-2.800 1.700-2.600L2.600 13.500 0 13V10l2.700-.6 1-2.200L2 4.600 4.800 1.900 7.400 3.600l2-.8zm2 7a4 4 0 100 8 4 4 0 000-8z"/></svg><span id="scrap">0</span></span></div></div>
-  <button id="party"><span id="fill"></span><span id="plabel">Fishing Party</span></button>
-  <button id="sound" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/><path class="x" d="M17 9.500l5 5m0-5l-5 5"/></svg></button>
-</div>
-<div id="tour" hidden></div>
-<div id="coach" role="status" hidden><b id="ctxt2"></b></div>
-<div id="fight" hidden><div id="bar"><i id="needle"></i></div><div id="fpips" aria-hidden="true"></div><b id="fdist"></b></div>
-<div id="prompt"><button id="alt" class="btn alt" hidden></button><button id="act" class="btn" hidden><span id="atxt"></span><small id="asub"></small></button></div>
-<button id="back" class="btn alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l-7 7 7 7M4 12h17"/></svg>Ranger la canne</button>
-<button id="again" class="btn alt">Ramener</button>
-<div id="reel" aria-label="Moulinet : fais tourner la manivelle"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#1c1916" fill-opacity=".62" stroke="#e8dcc2" stroke-width="3"/><circle cx="100" cy="100" r="70" fill="none" stroke="#e8dcc2" stroke-opacity=".28" stroke-width="30"/><g id="crank"><circle cx="100" cy="100" r="34" fill="#8f8a80"/><circle cx="100" cy="100" r="27" fill="#b9b3a6"/><path d="M92 100L94 34h12l2 66z" fill="#d6cfbf"/><circle cx="100" cy="100" r="9" fill="#5b554b"/><circle cx="100" cy="32" r="21" fill="#7c4a2c"/><circle cx="96" cy="28" r="14" fill="#a9683f"/></g><path class="arr" d="M100 14A86 86 0 0 1 183 78M183 78l-17-9M183 78l7-18" fill="none" stroke="#ffd27a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<nav id="nav">
-  <button id="n-map"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M3 7l9-3 8 3 9-3v21l-9 3-8-3-9 3z" fill="#7fd35b"/><path d="M12 4v21M20 7v21" fill="none"/><circle cx="16" cy="14" r="3" fill="#ff4fa0"/></svg>Carte</button>
-  <button id="n-bag"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M9 11a7 7 0 0114 0" fill="none"/><path d="M4 15h24v13H4z" fill="#38b6ff"/><path d="M3 10h26v6H3z" fill="#fff"/></svg>Glacière</button>
-  <button id="n-dex"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M6 3h20v26H6z" fill="#36b8a8"/><path d="M10 3v26" fill="none"/><path d="M13 14c3-4 7-4 9 0-2 4-6 4-9 0z" fill="#fff"/></svg>Carnet</button>
-  <button id="n-quests"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M8 7H3c0 6 3 8 6 8M24 7h5c0 6-3 8-6 8" fill="none"/><path d="M8 4h16c0 10-3 14-6 15v4h4v5H10v-5h4v-4C11 18 8 14 8 4z" fill="#ffc933"/></svg>Défis</button>
-</nav>
-<div id="toasts" role="status"></div>
-<div id="card" role="dialog" aria-labelledby="ctitle" hidden><div id="cardin">
-  <span id="ctag"></span>
-  <div id="ctext"><h2 id="ctitle"></h2><p id="csub"></p><div id="cextra"></div><div id="cbtns"></div></div>
-</div></div>
-<div id="sheet" role="dialog" aria-labelledby="stitle" hidden><div id="panel">
-  <header><h2 id="stitle"></h2><span class="pill"><i class="coin"></i><span id="smoney"></span></span><button id="close" aria-label="Fermer"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M3 3l14 14M17 3L3 17"/></svg></button></header>
-  <div id="sbody"></div>
-</div></div>
-<div id="wipe" hidden></div>
-<script src="js/data.js"></script>
-<script src="js/audio.js"></script>
+<canvas id="c" aria-label="Lac vu depuis un ponton, canne à pêche en main"></canvas>
+<div id="vig"></div><div id="lens"></div>
+<button id="snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+<div id="say" role="status"></div>
+<div id="ghost" hidden><span id="gf"></span><b id="gt"></b></div>
+<button id="reel" hidden aria-label="Mouliner"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" class="o"/><circle cx="60" cy="60" r="44" class="s"/><g id="kn"><rect x="55" y="16" width="10" height="46" rx="5" class="a"/><circle cx="60" cy="20" r="13" class="k"/></g><circle cx="60" cy="60" r="10" class="a"/></svg></button>
+<section id="card" hidden><h1 id="nm"></h1><p id="kg"></p><p id="sub"></p><div><button id="free">Relâcher</button><button id="keep">Au seau</button></div></section>
+<div id="load"><h1>Fishing Party</h1><p id="lt">Le lac se réveille…</p></div>
 <script src="js/three.min.js"></script>
-<script src="js/gfx.js"></script>
-<script src="js/models.js"></script>
+<script src="js/assets.js"></script>
 <script src="js/world.js"></script>
-<script src="js/rig.js"></script>
+<script src="js/fish.js"></script>
+<script src="js/gear.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
