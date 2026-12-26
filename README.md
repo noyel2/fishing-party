@@ -79,3 +79,7 @@ Deux styles, au choix dans le panneau Ambiance (en vue pêche) :
 - **Bande dessinée** : deux tons, traits d'encre, trame de points.
 
 Tout passe par `lkC` (0 = BD, 1 = doux), `lkE` (force des lampes) et `W.rendu()`. La lueur se coupe d'elle-même si le téléphone peine.
+
+### La maquette
+
+Vu de dessus, le monde se présente comme une maquette de jouet : `js/maquette.js` fabrique les murets de pierre, les arbres et haies en écailles, l'herbe haute, les clôtures, les dalles et les parterres, et décide où ils vont (toujours hors des chemins, avec des passages). Le haut et le bas de l'image sont flous, comme sur une photo de miniature. Tous les décors et personnages sont originaux.
