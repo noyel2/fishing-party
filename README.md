@@ -10,7 +10,7 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - **Ferrer** : quand l'eau explose, tire vers le bas.
 - **Pomper et mouliner** : garde le pouce posé, n'importe où. Vers le bas, la canne se lève et tire le poisson. Vers le haut, elle s'abaisse et ça mouline fort. Canne basse et pouce immobile, ça mouline normalement ; canne haute, le moulinet s'arrête.
 - **Quand il démarre** : laisse-le filer, canne haute ou doigt levé. Tirer ou mouliner contre lui finit par casser le fil.
-- **Pencher la canne** : glisse à gauche ou à droite.
+- **Pencher la canne** : glisse à gauche ou à droite, canne haute ou basse. Le poisson est entraîné de ce côté, un grand coup sec le secoue, et le leurre zigzague quand tu moulines.
 - **Fatiguer le poisson** : penche la canne à l'opposé de sa course, et enchaîne les coups de pompe. La barre montre la force qui lui reste.
 - **Enchaîner** : ferrer tout de suite, retourner le poisson, lever la canne quand il souffle. Chaque bon geste monte le compteur (×2, ×3…) et le fatigue un peu plus. Forcer sur le fil remet à zéro.
 - **Coup sec** : quand il saute, tire vers le bas pour le faire voler vers toi.
