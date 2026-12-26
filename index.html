@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="game" aria-label="Île en 3D : glisse pour marcher ; en mode pêche, touche l’eau pour lancer, puis appuie pour ramener"></canvas>
+<canvas id="game" aria-label="Île en 3D : glisse pour marcher ; en mode pêche, tire vers le bas pour armer, lâche pour lancer, tourne le moulinet pour ramener"></canvas>
 <div id="load"><div>Fishing Party<small>On remplit la mer…</small></div></div>
 <div id="joy" hidden><i id="knob"></i></div>
 <div id="bang" hidden><i></i><b>!</b></div>
@@ -25,6 +25,8 @@
 <div id="fight" hidden><div id="bar"><i id="needle"></i></div><b id="fdist"></b></div>
 <div id="prompt"><button id="alt" class="btn alt" hidden></button><button id="act" class="btn" hidden><span id="atxt"></span><small id="asub"></small></button></div>
 <button id="back" class="btn alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l-7 7 7 7M4 12h17"/></svg>Ranger la canne</button>
+<button id="again" class="btn alt">Ramener</button>
+<div id="reel" aria-label="Moulinet : fais tourner la manivelle"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#1c1916" fill-opacity=".62" stroke="#e8dcc2" stroke-width="3"/><circle cx="100" cy="100" r="70" fill="none" stroke="#e8dcc2" stroke-opacity=".28" stroke-width="30"/><g id="crank"><circle cx="100" cy="100" r="34" fill="#8f8a80"/><circle cx="100" cy="100" r="27" fill="#b9b3a6"/><path d="M92 100L94 34h12l2 66z" fill="#d6cfbf"/><circle cx="100" cy="100" r="9" fill="#5b554b"/><circle cx="100" cy="32" r="21" fill="#7c4a2c"/><circle cx="96" cy="28" r="14" fill="#a9683f"/></g><path class="arr" d="M100 14A86 86 0 0 1 183 78M183 78l-17-9M183 78l7-18" fill="none" stroke="#ffd27a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <nav id="nav">
   <button id="n-map"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M3 7l9-3 8 3 9-3v21l-9 3-8-3-9 3z" fill="#7fd35b"/><path d="M12 4v21M20 7v21" fill="none"/><circle cx="16" cy="14" r="3" fill="#ff4fa0"/></svg>Carte</button>
   <button id="n-bag"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M9 11a7 7 0 0114 0" fill="none"/><path d="M4 15h24v13H4z" fill="#38b6ff"/><path d="M3 10h26v6H3z" fill="#fff"/></svg>Glacière</button>
