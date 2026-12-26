@@ -58,6 +58,7 @@ const Snd = (() => {
     junk() { tone(180, .2, 'sawtooth', .18, 140); tone(150, .4, 'sawtooth', .18, 90, .22); },
     coin(i = 0) { tone(1250 + i * 45, .07, 'square', .07, undefined, 0); tone(1870 + i * 45, .12, 'square', .07, undefined, .05); },
     buy() { [0, 7, 12].forEach((n, i) => tone(hz(n + 12), .15, 'square', .12, undefined, i * .07)); }, no() { tone(160, .16, 'square', .14, 110); },
+    step() { noise(.05, .05, 500, 300); },
     ui() { tone(620, .05, 'triangle', .18); }, gull() { tone(1100, .22, 'sawtooth', .08, 700); tone(1200, .25, 'sawtooth', .08, 750, .25); }
   };
 })();

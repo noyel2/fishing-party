@@ -84,7 +84,7 @@ const ARTS = [
   { id: 'moteur', z: 1, n: 'Moteur de mobylette', b: 'Moulinet 20 % plus rapide', sc: 20, q: 'Débridé, évidemment.' },
   { id: 'longuevue', z: 2, n: 'Longue-vue', b: 'Plus de poissons rares', sc: 26, q: 'On y voit surtout son œil.' },
   { id: 'tirelire', z: 2, n: 'Cochon tirelire', b: 'Tout se vend 20 % plus cher', sc: 32, q: 'Il refuse de rendre la monnaie.' },
-  { id: 'scaphandre', z: 3, n: 'Casque de scaphandre', b: 'Ton hameçon coule deux fois plus vite', sc: 38, q: 'Il y a encore l’écho de quelqu’un.' },
+  { id: 'scaphandre', z: 3, n: 'Casque de scaphandre', b: 'Les poissons arrivent deux fois plus vite', sc: 38, q: 'Il y a encore l’écho de quelqu’un.' },
   { id: 'boule', z: 3, n: 'Boule à facettes', b: 'La Fishing Party dure 12 s de plus', sc: 45, q: 'Le dancefloor a coulé en 1979.' },
   { id: 'boussole', z: 4, n: 'Boussole maudite', b: 'Deux fois plus de trucs bizarres', sc: 55, q: 'Elle indique le frigo.' },
   { id: 'trident', z: 4, n: 'Trident de Poséidon', b: 'Ta ligne casse beaucoup moins', sc: 70, q: 'Il le cherche partout, chut.' }
@@ -112,13 +112,14 @@ const MESSAGES = [
 ];
 
 const GEAR = {
-  rod: { n: 'Canne', up: 'Plus forte, lance plus loin', cost: [0, 60, 300, 1500, 8000, 35000, 150000],
+  rod: { n: 'Canne', up: 'Dompte des poissons plus costauds', cost: [0, 60, 300, 1500, 8000, 35000, 150000],
     v: [1, 1.7, 2.8, 4.6, 7.4, 11.5, 18], names: ['Bout de bois', 'Bambou du jardin', 'Canne de Papi', 'Carbone qui frime', 'Canne à muscles', 'Canne laser', 'Sceptre du Plouf'],
     col: ['#8a5a34', '#b9b04a', '#b3452e', '#2d3444', '#ff6a3c', '#38e8ff', '#ffc933'] },
   reel: { n: 'Moulinet', up: 'Ramène plus vite', cost: [0, 45, 220, 1100, 6000, 26000, 110000],
     v: [95, 130, 170, 220, 280, 350, 440], names: ['Bobine de couture', 'Moulin à café', 'Moulinet correct', 'Turbo-moulinet', 'Treuil de camion', 'Réacteur', 'Trou noir de poche'] },
-  line: { n: 'Fil', up: 'Descend plus profond', cost: [0, 35, 250, 1800, 9000, 45000],
+  line: { n: 'Fil', up: 'Lance plus loin, là où sont les gros', cost: [0, 35, 250, 1800, 9000, 45000],
     v: [210, 340, 600, 950, 1350, 2050], names: ['Ficelle à rôti', 'Fil dentaire', 'Nylon honnête', 'Câble électrique', 'Tresse de sirène', 'Fil du destin'] },
+  bag: { n: 'Glacière', up: 'Transporte plus de prises', cost: [0, 50, 350, 2500, 16000], v: [8, 12, 18, 26, 40], names: ['Seau percé', 'Glacière de pique-nique', 'Glacière à roulettes', 'Congélateur portable', 'Camion frigo de poche'] },
   bait: { n: 'Appât', up: 'Plus de poissons, moins de bricoles', cost: [0, 30, 200, 1200, 7000, 30000, 120000],
     v: [0, .25, .55, .9, 1.4, 2, 3], junk: [.58, .4, .28, .2, .14, .09, .04], rad: [95, 115, 135, 155, 175, 200, 230],
     names: ['Mie de pain mouillée', 'Asticot dodu', 'Rondelle de saucisson', 'Camembert coulant', 'Leurre disco', 'Mini-pizza', 'Burger doré'] }
@@ -139,9 +140,12 @@ const QUESTS = [
   { k: 'perfect', n: [2, 4], t: n => `Réussis ${n} ferrages parfaits`, m: 2 },
   { k: 'rare', n: [1, 2], t: n => n > 1 ? `Attrape ${n} poissons rares ou mieux` : 'Attrape un poisson rare ou mieux', m: 5 },
   { k: 'streak', n: [4, 6], t: n => `Enchaîne ${n} prises sans rien perdre`, m: 1.7, max: 1 },
+  { k: 'sell', n: [6, 12], t: n => `Vends ${n} prises au marché`, m: 1.2 },
   { k: 'party', n: [1], t: () => 'Lance une Fishing Party', m: 5 }
 ];
 
+const BIDDERS = ['La Baronne', 'Un monsieur louche', 'Mamie Turbo', 'Le musée du slip', 'Un cousin de Nessie', 'Jean-Plouf', 'Une mouette riche'];
+const PAPI = ['Vise les ombres, petit. Pile dessus, ça mord tout de suite.', 'Quand ça tire à gauche, penche à droite. Et inversement.', 'Plus tu lances loin, plus c’est gros. Il te faut du meilleur fil.', 'Une lueur dans l’eau ? Lance dessus. C’est jamais un poisson.', 'Au marché, le poisson du jour se vend bien plus cher.', 'Aux enchères, le secret, c’est de savoir s’arrêter.', 'Avec un chalutier, tu peux prendre la mer. Il paraît qu’il y a un lagon à l’est.', 'À l’ouest, l’eau est noire. J’y suis allé. J’en suis revenu bizarre.', 'Le silure ? Je le cherche depuis 1974. Lui aussi me cherche.'];
 const FAILS = {
   snap: ['CRAC ! Il est parti avec ton fil.', 'Ta ligne a démissionné.', 'Trop fort, champion.'],
   slack: ['Il s’est décroché en sifflotant.', 'Trop mou ! Il est rentré chez lui.'],

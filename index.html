@@ -3,33 +3,37 @@
 <head>
 <meta charset="utf-8">
 <title>Fishing Party</title>
-<meta name="claude:search" content="Jeu de pêche arcade en français, pensé pour le téléphone. On lance sa ligne depuis un ponton, on ferre, on lutte avec le poisson, puis on achète cannes, appâts et bateaux. Style dessin animé coloré, avec objets bizarres à repêcher, réparations, tournois et mode fête. Fishing game, idle upgrade, casual arcade.">
+<meta name="claude:search" content="Jeu de pêche en 3D coloré, en français, pensé pour le téléphone. On se promène sur une île vue de dessus, on va au marché, à l’atelier ou en mer, puis on pêche à la première personne en visant les ombres. Style low poly cartoon, objets bizarres, enchères, tournois. 3D fishing game, casual adventure, first person fishing.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#58c4ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="game" aria-label="Zone de pêche : maintiens pour lancer et mouliner"></canvas>
+<canvas id="game" aria-label="Île en 3D : glisse pour marcher ; en mode pêche, maintiens pour viser et mouliner"></canvas>
+<div id="load">Fishing Party</div>
+<div id="joy" hidden><i id="knob"></i></div>
+<div id="bang" hidden><i></i><b>!</b></div>
 <div id="top">
   <div><span class="pill"><i class="coin"></i><span id="coins">0</span></span>
-    <span class="pill" id="scrapbox"><svg viewBox="0 0 24 24" fill="#b9c6d8"><path d="M10 1h4l.6 3 2.2 1 2.6-1.7 2.8 2.8L20.500 8.700l.9 2.100L23 11v4l-2 .4-1 2.200 1.700 2.600-2.800 2.800-2.600-1.700-2.200.9L13.600 23h-3.500l-.7-2.800-2.200-.9L4.600 21l-2.800-2.800 1.700-2.600L2.600 13.500 0 13V10l2.700-.6 1-2.200L2 4.600 4.800 1.900 7.400 3.600l2-.8zm2 7a4 4 0 100 8 4 4 0 000-8z"/></svg><span id="scrap">0</span></span></div>
+    <div class="mini"><button class="pill" id="bagbox" aria-label="Ouvrir la glacière"><svg viewBox="0 0 24 24"><path d="M7 8a5 5 0 0110 0" fill="none" stroke="#fff" stroke-width="2"/><path d="M3 12h18v9H3z" fill="#38b6ff"/><path d="M2 8h20v4H2z" fill="#fff"/></svg><span id="bagn"></span></button><span class="pill" id="scrapbox"><svg viewBox="0 0 24 24" fill="#b9c6d8"><path d="M10 1h4l.6 3 2.2 1 2.6-1.7 2.8 2.8L20.500 8.700l.9 2.100L23 11v4l-2 .4-1 2.200 1.700 2.600-2.800 2.800-2.600-1.700-2.200.9L13.600 23h-3.500l-.7-2.800-2.200-.9L4.600 21l-2.800-2.800 1.700-2.600L2.600 13.500 0 13V10l2.700-.6 1-2.200L2 4.600 4.800 1.900 7.400 3.600l2-.8zm2 7a4 4 0 100 8 4 4 0 000-8z"/></svg><span id="scrap">0</span></span></div></div>
   <button id="party"><span id="fill"></span><span id="plabel">Fishing Party</span></button>
   <button id="sound" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/><path class="x" d="M17 9.500l5 5m0-5l-5 5"/></svg></button>
 </div>
 <div id="tour" hidden></div>
-<div id="zone"></div>
 <div id="hint" aria-live="polite"></div>
+<div id="fight" hidden><p id="arrow"></p><div id="bar"><i id="needle"></i></div></div>
+<div id="prompt"><button id="alt" class="btn alt" hidden></button><button id="act" class="btn" hidden><span id="atxt"></span><small id="asub"></small></button></div>
+<button id="back" class="btn alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l-7 7 7 7M4 12h17"/></svg>Retour à l’île</button>
 <nav id="nav">
-  <button id="n-shop"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M5 14h22v14H5z" fill="#fff"/><path d="M4 5h24l2 9H2z" fill="#f0563c"/><path d="M13 19h7v9h-7z" fill="#ffc933"/></svg>Boutique</button>
-  <button id="n-atelier"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M13 13l4-3 11 14-4 4z" fill="#c98f55"/><path d="M3 12L12 3l8 5-3 2 2 3-5 4-3-3-4 3z" fill="#93a1b5"/></svg>Atelier</button>
-  <button id="n-map"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M15 3v17H4z" fill="#fff"/><path d="M18 7l9 13h-9z" fill="#ffc933"/><path d="M3 22h26l-5 7H8z" fill="#2f9bff"/></svg>Bateaux</button>
+  <button id="n-map"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M3 7l9-3 8 3 9-3v21l-9 3-8-3-9 3z" fill="#7fd35b"/><path d="M12 4v21M20 7v21" fill="none"/><circle cx="16" cy="14" r="3" fill="#ff4fa0"/></svg>Carte</button>
+  <button id="n-bag"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M9 11a7 7 0 0114 0" fill="none"/><path d="M4 15h24v13H4z" fill="#38b6ff"/><path d="M3 10h26v6H3z" fill="#fff"/></svg>Glacière</button>
   <button id="n-dex"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M6 3h20v26H6z" fill="#36b8a8"/><path d="M10 3v26" fill="none"/><path d="M13 14c3-4 7-4 9 0-2 4-6 4-9 0z" fill="#fff"/></svg>Carnet</button>
   <button id="n-quests"><svg viewBox="0 0 32 32" stroke="#16233f" stroke-width="2.500" stroke-linejoin="round"><path d="M8 7H3c0 6 3 8 6 8M24 7h5c0 6-3 8-6 8" fill="none"/><path d="M8 4h16c0 10-3 14-6 15v4h4v5H10v-5h4v-4C11 18 8 14 8 4z" fill="#ffc933"/></svg>Défis</button>
 </nav>
 <div id="toasts" role="status"></div>
 <div id="card" role="dialog" aria-labelledby="ctitle" hidden><div id="cardin">
-  <div id="cpicbox"><canvas id="cpic" width="640" height="360"></canvas><span id="ctag"></span></div>
+  <span id="ctag"></span>
   <div id="ctext"><h2 id="ctitle"></h2><p id="csub"></p><div id="cextra"></div><div id="cbtns"></div></div>
 </div></div>
 <div id="sheet" role="dialog" aria-labelledby="stitle" hidden><div id="panel">
@@ -39,7 +43,9 @@
 <div id="wipe" hidden></div>
 <script src="js/data.js"></script>
 <script src="js/audio.js"></script>
-<script src="js/draw.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
