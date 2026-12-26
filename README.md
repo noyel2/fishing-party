@@ -45,3 +45,12 @@ L'ancienne version (carte, boutiques, tournois) reste dans l'historique git, com
 ## Démarrage
 
 Un seul programme graphique par matière (l'épaisseur du trait et la brume sont des réglages), compilés ensemble sans figer la page. Les prises de main secondaires se sculptent juste après l'affichage. Si un lancement ne va pas au bout, le suivant part en version légère (`LEGER` dans `index.html`) ; une panne s'affiche à l'écran avec sa raison.
+
+## Fluidité
+
+Ce qui coûte, c'est le nombre de pixels calculés, pas le nombre d'objets.
+
+- Mains dessinées en premier, ciel en dernier : rien n'est calculé derrière autre chose.
+- Forêt et herbe découpées en parts, ignorées hors du champ.
+- Prises préparées une à une au calme (`chauffe` dans `game.js`), pour éviter les à-coups.
+- `W.pace` baisse un peu la définition sous 52 images par seconde, et la rend si ça ne sert à rien.
