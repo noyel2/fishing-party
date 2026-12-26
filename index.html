@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="game" aria-label="Île en 3D : glisse pour marcher ; en mode pêche, maintiens pour viser et mouliner"></canvas>
+<canvas id="game" aria-label="Île en 3D : glisse pour marcher ; en mode pêche, touche l’eau pour lancer, puis appuie pour ramener"></canvas>
 <div id="load"><div>Fishing Party<small>On remplit la mer…</small></div></div>
 <div id="joy" hidden><i id="knob"></i></div>
 <div id="bang" hidden><i></i><b>!</b></div>
@@ -21,9 +21,8 @@
   <button id="sound" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/><path class="x" d="M17 9.500l5 5m0-5l-5 5"/></svg></button>
 </div>
 <div id="tour" hidden></div>
-<div id="mood" hidden><span></span><b id="mtxt"></b></div>
-<div id="coach" role="status" hidden><i class="finger"></i><b id="ctxt2"></b></div>
-<div id="fight" hidden><div id="fishbar"><b id="fname"></b><b id="fdist"></b><span><i id="sta"></i></span></div><div id="bar"><i id="needle"></i></div><small>Tension du fil</small></div>
+<div id="coach" role="status" hidden><b id="ctxt2"></b></div>
+<div id="fight" hidden><div id="bar"><i id="needle"></i></div><b id="fdist"></b></div>
 <div id="prompt"><button id="alt" class="btn alt" hidden></button><button id="act" class="btn" hidden><span id="atxt"></span><small id="asub"></small></button></div>
 <button id="back" class="btn alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l-7 7 7 7M4 12h17"/></svg>Ranger la canne</button>
 <nav id="nav">

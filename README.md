@@ -6,9 +6,9 @@ Jeu de pêche 3D en français, pensé d'abord pour le téléphone. On ouvre `ind
 
 - **Se déplacer** : glisser le doigt, ou toucher un endroit.
 - **Pêcher n'importe où** : toucher l'eau, puis « Pêcher ici ». La caméra descend derrière le pêcheur jusqu'à ses yeux, sans coupure.
-- **Lancer** : poser le doigt, tirer vers le bas (puissance), viser à gauche ou à droite, lâcher.
-- **Séduire** : chaque poisson veut autre chose : ne plus bouger, des petits coups, ou une ramenée douce. Quand le bouchon plonge, toucher l'écran.
-- **Combattre** : doigt posé, on mouline ; doigt levé, le fil file. Rester dans le vert, et coucher la canne à l'opposé du poisson pour le fatiguer.
+- **Lancer** : toucher l'eau, l'hameçon part là. Glisser le doigt pour regarder autour.
+- **Attendre** : un poisson vient tout seul. Quand l'écran dit « Touche ! », toucher.
+- **Ramener** : vert, on reste appuyé ; rouge, on lâche. Plus le poisson est gros, plus il repart.
 - Les bons coins (bulles, mouettes) changent chaque jour, la nuit change les prises, les bateaux donnent accès au large.
 - Ordinateur : flèches et barre d'espace, ou souris.
 

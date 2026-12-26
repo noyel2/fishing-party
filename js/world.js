@@ -97,5 +97,5 @@ const World = (() => {
     const gold = HOT.filter(h => h.gold); birds.forEach((b, i) => { const h = i < 8 && gold[i >> 1], r = h ? 2.6 + i % 2 : 22 + i * 3, k = t * (h ? .75 : .16) + i * 2, cx = h ? h.x : 0, cz = h ? h.z : 8; b.position.set(cx + Math.cos(k) * r, (h ? 5 : 11) + Math.sin(t + i) * .5, cz + Math.sin(k) * r); b.rotation.set(0, -k, .3); b.userData.wings.forEach((w, j) => w.rotation.z = (j ? 1 : -1) * Math.sin(t * 7 + i) * .55); });
     anim.forEach((g, i) => { if (g.userData.head) { g.scale.y = g.scale.x * (1 + Math.sin(t * 2.4 + i) * .02); g.userData.head.rotation.y = Math.sin(t * .8 + i) * .4; } else if (g.userData.u) Model.swim(g, t, .5); else g.rotation.y = t * .8; }); boats.forEach((b, i) => { if (b && !b.userData.sail) { b.position.y = -.1 + Math.sin(t * 1.4 + i) * .04; b.rotation.z = Math.sin(t * 1.3 + i) * .04; } });
   }
-  return { build, step, height, ground, dock, zoneAt, place, aby, rich, hot, newDay, DMAX, DOCKS, PLACES, blocks, labels, WS, get HOT() { return HOT; }, get boats() { return boats; } };
+  return { build, step, height, ground, dock, zoneAt, place, aby, rich, hot, newDay, DMAX, DOCKS, PLACES, blocks, labels, WS, get HOT() { return HOT; }, get boats() { return boats; }, get bubbles() { return bubbles; } };
 })();

@@ -145,7 +145,7 @@ const QUESTS = [
 ];
 
 const BIDDERS = ['La Baronne', 'Un monsieur louche', 'Mamie Turbo', 'Le musée du slip', 'Un cousin de Nessie', 'Jean-Plouf', 'Une mouette riche'];
-const PAPI = ['Touche l’eau où tu veux, petit. On pêche partout ici.', 'Des bulles, des mouettes qui tournent ? Y a du monde dessous.', 'Les gros dorment dans les trous profonds. Près du bord, c’est la friture.', 'Chaque poisson a son caractère. Regarde ce qu’il veut avant de tirer.', 'Quand il part à droite, couche ta canne à gauche. Ça le fatigue deux fois plus vite.', 'Fil rouge, doigt levé. Toujours.', 'Les roseaux, les rochers, les nénuphars : ils adorent s’y planquer.', 'La nuit, c’est autre chose qui mord.', 'Les bons coins bougent chaque matin. Regarde ta carte, elle se souvient.'];
+const PAPI = ['Touche l’eau où tu veux, petit. On pêche partout ici.', 'Des bulles, des mouettes qui tournent ? Y a du monde dessous.', 'Les gros dorment dans les trous profonds. Près du bord, c’est la friture.', 'Vert, tu appuies. Rouge, tu lâches. Le reste, c’est du blabla.', 'Plus il est gros, plus il repart. Une meilleure canne, et il se calme.', 'Les roseaux, les rochers, les nénuphars : ils adorent s’y planquer.', 'La nuit, c’est autre chose qui mord.', 'Les bons coins bougent chaque matin. Regarde ta carte, elle se souvient.'];
 const FAILS = {
   snap: ['CRAC ! Il est parti avec ton fil.', 'Ta ligne a démissionné.', 'Trop fort, champion.'],
   slack: ['Il s’est décroché en sifflotant.', 'Trop mou ! Il est rentré chez lui.'],
