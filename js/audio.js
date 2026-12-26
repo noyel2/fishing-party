@@ -65,6 +65,9 @@ const Snd = (() => {
     line(k, water) { if (!ac) return; const t = ac.currentTime; hG.gain.setTargetAtTime(k > .3 ? Math.min(.09, (k - .3) * .13) : 0, t, .06); hO.frequency.setTargetAtTime(150 + k * 330, t, .05); wG.gain.setTargetAtTime(water ? .22 : 0, t, .6); },
     whip() { noise(.22, .5, 900, 6500); noise(.9, .12, 5200, 2200, .16); }, run() { noise(.5, .45, 700, 2400); tone(90, .35, 'sine', .5, 45); }, boom() { noise(.7, .7, 1900, 260); tone(150, .4, 'sine', .6, 40); },
     tick(i) { tone(600 + i * 42, .03, 'square', .06); }, stamp() { tone(120, .2, 'sine', .6, 50); noise(.08, .4, 1500, 500); }, bird(n) { if (n) for (let i = 0; i < 4; i++) tone(4100, .03, 'sine', .035, 4000, i * .07); else for (let i = 0; i < 3; i++) tone(2300 + Math.random() * 900, .09, 'sine', .04, 3100, i * .13); },
+    talk(p, n, loud = 1) { for (let i = 0; i < Math.min(9, n); i++) { const f = (150 + 330 * p) * (.8 + Math.random() * .55); tone(f, .065, 'sawtooth', .085 * loud, f * (.8 + Math.random() * .5), i * .072); tone(f * 2.6, .05, 'square', .03 * loud, f * 2.1, i * .072); } },
+    gulp() { tone(420, .16, 'sine', .7, 90); tone(120, .3, 'sine', .7, 45, .12); noise(.5, .6, 1500, 250, .02); }, bat(i, p) { noise(.09, .8, 1400, 500); tone(170, .14, 'sine', .7, 70); const k = [0, 2, 4, 7, 9, 12, 14, 16, 19][Math.min(i, 8)]; tone(hz(12 + k), .22, 'triangle', .34); if (p) tone(hz(24 + k), .3, 'triangle', .22, undefined, .05); },
+    lid() { noise(.1, .8, 700, 300); tone(95, .22, 'sine', .8, 50); tone(1500, .05, 'square', .06, 1500, .06); }, quack() { tone(560, .13, 'sawtooth', .22, 380); tone(520, .16, 'sawtooth', .22, 300, .15); }, wind() { noise(.5, .16, 900, 1500); },
     step() { noise(.05, .05, 500, 300); },
     ui() { tone(620, .05, 'triangle', .18); }, gull() { tone(1100, .22, 'sawtooth', .08, 700); tone(1200, .25, 'sawtooth', .08, 750, .25); }
   };

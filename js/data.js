@@ -152,3 +152,17 @@ const FAILS = {
   miss: ['Raté ! Il a gardé l’appât.', 'Trop tard, il a déjà digéré.'],
   empty: ['Rien. Même pas une chaussette.', 'L’eau est mouillée, c’est déjà ça.']
 };
+
+// Ce que disent les poissons
+const BLA = {
+  look: ['Ça sent le piège…', 'Juste une bouchée', 'C’est bio ?', 'Mmh, du ver premier prix', 'Y a un fil, là, non ?', 'Je suis au régime…', 'Personne regarde ?'],
+  aie: ['AÏE !', 'Ma lèvre !', 'Je le savais !', 'C’était un piège !', 'Pas encore toi !'],
+  run: ['Lâche-moi !', 'J’ai piscine !', 'J’ai une famille !', 'Au secours !', 'Jamais !', 'Je connais le maire !', 'À l’aide, police !'],
+  tired: ['Bon… d’accord', 'Pause ?', 'J’ai un point de côté', 'Je suis trop vieux', 'On peut discuter ?'],
+  hunt: ['Mouline ! MOULINE !', 'Derrière moi !!', 'Plus vite !!', 'Il me regarde bizarre', 'Remonte-moi, pitié !'],
+  chomp: ['Miam.', 'Il était bon', 'Burp.', 'Merci pour l’entrée', 'Oups… un hameçon ?'],
+  fly: ['Je voooole !', 'Ouiiii !', 'Mamaaaan !', 'C’est haut !'],
+  hit: ['Ouille !', 'Encore !', 'Hé !', 'Mon dos !', 'Wouhou !', 'Ça tourne…', 'Arrête !', 'Je vais vomir'],
+  ski: ['Accroche-toi, mon gars !', 'C’est MOI qui te pêche !', 'Yiiiha !', 'T’as ton permis ?'],
+  end: ['Il fait frais, ici', 'Y a quelqu’un ?', 'C’est un hôtel ?', 'Je porterai plainte']
+};
