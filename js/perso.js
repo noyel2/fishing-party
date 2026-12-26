@@ -24,7 +24,8 @@ const Perso = (() => {
     if (o.coiffe === 'marin') h.c(.27, .25, .1, '#fbfbff', [0, .42, 0], 0, 18).c(.31, .28, .07, '#fbfbff', [0, .5, 0], 0, 18).g(new T3.CylinderGeometry(.2, .2, .025, 16), sombre, [0, .375, -.2], [-.12, 0, 0]).s(.04, '#ffc928', [0, .43, -.262], 0, 8);
     if (o.lunettes) for (const s of [1, -1]) h.g(new T3.TorusGeometry(.075, .012, 5, 14), sombre, [s * .088, .27, -.245]);
     piv('tete', 0, .53, 0, h, q.tronc).scale.setScalar(1.62); q.tronc.scale.set(1.08, .9, 1.08);
-    for (const s of [1, -1]) { const a = Atelier().k(.062, .16, o.haut, [0, -.1, 0]).k(.05, .14, o.peau, [0, -.3, 0]).s(.068, o.peau, [0, -.43, 0], 0, 10); piv(s > 0 ? 'bd' : 'bg', s * .27 * B, .46, 0, a, q.tronc).rotation.z = s * .16; const j = Atelier().k(.082, .3, o.bas, [0, -.22, 0]).k(.088, .1, o.bottes, [0, -.58, 0]).s(.1, o.bottes, [0, -.75, -.06], [.95, .62, 1.5], 10); piv(s > 0 ? 'jd' : 'jg', s * .12 * B, H, 0, j).scale.set(1.16, .62, 1.16); }
+    for (const s of [1, -1]) { const a = Atelier().k(.062, .16, o.haut, [0, -.1, 0]).k(.05, .14, o.peau, [0, -.3, 0]).s(.068, o.peau, [0, -.43, 0], 0, 10); if (o.articule) { const n = s > 0 ? 'd' : 'g', e = Atelier().k(.066, .1, o.haut, [0, -.08, 0]); piv('b' + n, s * .27 * B, .46, 0, e, q.tronc).rotation.z = s * .16; piv('c' + n, 0, -.18, 0, Atelier().k(.058, .06, o.haut, [0, -.03, 0]).c(.066, .066, .04, '#fff1cf', [0, -.1, 0], 0, 10).k(.05, .06, o.peau, [0, -.15, 0]).s(.082, o.peau, [0, -.25, 0], 0, 10), q['b' + n]); piv('j' + n, s * .12 * B, H, 0, Atelier().k(.092, .1, o.bas, [0, -.1, 0])).scale.set(1.12, 1, 1.12); piv('g' + n, 0, -.21, 0, Atelier().k(.082, .06, o.bas, [0, -.03, 0]).c(.098, .092, .1, o.bottes, [0, -.12, 0], 0, 12).c(.106, .106, .035, C(o.bottes).multiplyScalar(1.4), [0, -.075, 0], 0, 12).s(.11, o.bottes, [0, -.2, -.055], [.95, .72, 1.5], 12), q['j' + n]); continue; }
+      piv(s > 0 ? 'bd' : 'bg', s * .27 * B, .46, 0, a, q.tronc).rotation.z = s * .16; const j = Atelier().k(.082, .3, o.bas, [0, -.22, 0]).k(.088, .1, o.bottes, [0, -.58, 0]).s(.1, o.bottes, [0, -.75, -.06], [.95, .62, 1.5], 10); piv(s > 0 ? 'jd' : 'jg', s * .12 * B, H, 0, j).scale.set(1.16, .62, 1.16); }
     g.userData = q; q.p = Math.random() * 6; return g;
   }
   // allure : 0 debout, 1 en pleine course ; pose : marche, peche, assis, coucou, barre
@@ -34,5 +35,21 @@ const Perso = (() => {
     if (pose === 'assis' || pose === 'barre') { q.tronc.position.y = HA; r(q.jd, 1.45); r(q.jg, 1.45); r(q.bd, pose === 'barre' ? 1.15 : .5); r(q.bg, pose === 'barre' ? 1.15 : .5); return; }
     r(q.jd, s * .95 * k); r(q.jg, -s * .95 * k); if (pose === 'peche') { r(q.bd, 1.15 + s * .05, .25); r(q.bg, 1.05 + s * .05, -.35); } else if (pose === 'coucou') { r(q.bd, 2.7 + Math.sin(q.p * 4) * .3); r(q.bg, 0); } else { r(q.bd, -s * 1.1 * k); r(q.bg, s * 1.1 * k); }
   }
-  return { faire, anime, Atelier, mat };
+  // le joueur : foulée avec genoux et coudes, corps qui rebondit, se penche dans les virages, s'écrase au départ et à l'arrêt.
+  // v : vitesse de 0 à 1, tour : vitesse de rotation. Rend 1 ou -1 à l'instant où un pied touche le sol
+  function court(g, dt, v, tour, pose) {
+    const q = g.userData, k = Math.min(1, v), e = 1 - Math.exp(-dt * 16); if (q.k === undefined) q.k = q.sq = q.sv = q.pen = q.tan = q.oisif = 0; const avant = q.k; q.k += (k - q.k) * e; const K = q.k;
+    if (k > .3 && !q.va) { q.va = 1; q.sv -= 2.6; } if (k < .12 && q.va) { q.va = 0; q.sv -= 3.4; } q.sv += (-q.sq * 260 - q.sv * 17) * dt; q.sq = Math.max(-.25, Math.min(.25, q.sq + q.sv * dt));
+    q.pen += (Math.max(-1, Math.min(1, tour * .09)) * K - q.pen) * (1 - Math.exp(-dt * 10)); q.tan += (Math.max(-1, Math.min(1, (K - avant) / Math.max(dt, .001) * .22)) - q.tan) * (1 - Math.exp(-dt * 9));
+    const p0 = q.p; q.p += dt * (K > .04 ? 7 + K * 10.5 : 2); const p = q.p, s = Math.sin(p), c = Math.cos(p), air = s * s, T = q.tronc, H = q.tete; q.oisif = K > .04 ? 0 : q.oisif + dt; const R = (o, x, y = 0, z = 0) => { const f = K > .04 ? 1 - Math.exp(-dt * 30) : 1 - Math.exp(-dt * 12); o.rotation.x += (x - o.rotation.x) * f; o.rotation.y += (y - o.rotation.y) * f; o.rotation.z += (z - o.rotation.z) * f; };
+    if (pose !== 'marche') { T.position.y = HA; T.scale.set(1.08, .9, 1.08); R(T, 0); R(H, Math.sin(p * .4) * .04, Math.sin(p * .25) * .3); R(q.jd, 1.45); R(q.jg, 1.45); R(q.gd, -1.1); R(q.gg, -1.1); const b = pose === 'barre' ? 1.1 : .45; R(q.bd, b, 0, .16); R(q.bg, b, 0, -.16); R(q.cd, .35); R(q.cg, .35); return 0; }
+    const b = q.sq + (air - .45) * .13 * K + (1 - K) * Math.sin(p) * .014; T.scale.set(1.08 * (1 - b * .55), .9 * (1 + b), 1.08 * (1 - b * .55)); const haut = air * .15 * K + Math.min(0, q.sq) * .5; T.position.y = HA + haut - .03 * K; q.jd.position.y = q.jg.position.y = HA + haut - .03 * K;
+    const cur = q.oisif > 3 ? Math.sin(q.oisif * .8) : 0; R(T, -.24 * K - q.tan * .3, s * .26 * K, q.pen * .42 + c * .05 * K); R(H, .2 * K + q.tan * .16 + Math.sin(p * 2 + .7) * .06 * K + (1 - K) * Math.sin(p * .5) * .04, -s * .2 * K + q.pen * .5 + (1 - K) * cur * .55, -q.pen * .22 - c * .06 * K);
+    // genou plié quand la jambe revient vers l'avant, tendue quand elle pousse
+    R(q.jd, (.18 + s * 1.05) * K, 0, 0); R(q.jg, (.18 - s * 1.05) * K, 0, 0); R(q.gd, -(.18 + 1.45 * Math.max(0, Math.cos(p + .35))) * K); R(q.gg, -(.18 + 1.45 * Math.max(0, -Math.cos(p + .35))) * K);
+    const tape = q.oisif > 5 && q.oisif % 9 < 2.4 ? Math.max(0, Math.sin(q.oisif * 11)) * .3 : 0; if (tape) q.jd.rotation.x = tape;
+    R(q.bd, -s * 1.15 * K + .12 * K, 0, .16 + .2 * K + (1 - K) * Math.sin(p) * .03); R(q.bg, s * 1.15 * K + .12 * K, 0, -.16 - .2 * K - (1 - K) * Math.sin(p) * .03); R(q.cd, .12 + (1.15 - s * .35) * K); R(q.cg, .12 + (1.15 + s * .35) * K);
+    if (K < .15) return 0; const n = Math.floor((p - 1.9) / Math.PI), n0 = Math.floor((p0 - 1.9) / Math.PI); return n > n0 ? (n % 2 ? -1 : 1) : 0;
+  }
+  return { faire, anime, court, Atelier, mat };
 })();
