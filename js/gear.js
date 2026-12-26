@@ -67,9 +67,8 @@ const Gear = (() => {
   // main gauche : pince la poignée de la manivelle, ou empoigne le talon pour lancer
   const kf = new V3(-.56, -.14, .8).normalize(), ku = new V3(.3, .84, .46), kRel = frameM(kf.clone().multiplyScalar(-.092).addScaledVector(ku.clone().addScaledVector(kf, -ku.dot(kf)).normalize(), .036), kf, ku), KB = { a: new V3(-.012, 0, 0), b: new V3(.012, 0, 0), r: .0128 }, KP = grasp(kRel, 1, KB, { thumb: new V3(-.002, .008, -.022) });
   const btM = frameM(new V3(.064, .052, -.262), new V3(-.3, -.66, .68), new V3(.86, .42, .28)), BP = grasp(btM, 1, BAR(.018, -.32, .1), { thumb: new V3(-.004, .03, -.155) });
-  const LP = grasp(new THREE.Matrix4(), 1, { a: new V3(-.09, -.034, -.098), b: new V3(.09, -.034, -.098), r: .012 }, { thumb: new V3(.012, -.03, -.078) });
-  RH.pose(RP); LH.pose(KP); let held0 = 0; const PINCH = () => { held0 = 0; LH.pose(KP); }, LIP = () => { if (!held0) LH.pose(LP); held0 = 1; };
-  if (window.TEST) window.HANDS = { RP, KP, BP, LP };
+  RH.pose(RP); LH.pose(KP); 
+  if (window.TEST) window.HANDS = { RP, KP, BP };
 
   const a = new V3(), b = new V3(), n1 = new V3(), n2 = new V3(), d = new V3(), up = new V3(0, 1, 0), last = new V3(), lv = new V3(), M = new THREE.Matrix4(), qh = new V3();
   // plie la canne : q = déplacement visé de la pointe
@@ -83,15 +82,14 @@ const Gear = (() => {
     const n = Math.max(1, Math.ceil(dt / .006)), h = dt / n; for (let i = 0; i < n; i++) { a.copy(pull).sub(S.q).multiplyScalar(330).addScaledVector(S.qv, -9.5).addScaledVector(S.ta, -.8); a.y -= 9; S.qv.addScaledVector(a, h); S.q.addScaledVector(S.qv, h); } if (S.q.length() > 1.9) S.q.setLength(1.9); curve();
   }
   const CANT = .62, R3 = new V3(), U3 = new V3(), F3 = new V3(), kp = new V3(), el = new V3(), wp = new V3(), fv = new V3(), uv = new V3();
-  function draw(cam, held) {
+  function draw(cam, dt = 1 / 60) { const E = r => 1 - Math.exp(-dt * r);
     for (let i = 0; i <= NS; i++) { const p = S.pts[i], t = i / NS; d.copy(S.pts[Math.min(NS, i + 1)]).sub(S.pts[Math.max(0, i - 1)]).normalize(); n1.crossVectors(d, Math.abs(d.y) > .97 ? n2.set(1, 0, 0) : up).normalize(); n2.crossVectors(n1, d); const r = lerp(.0125, .0032, Math.pow(t, .8)) + (Math.abs(t - .2) < .03 ? .001 : 0); for (let j = 0; j <= NR; j++) { const q = j / NR * 6.28318, c = Math.cos(q), s = Math.sin(q), k = (i * (NR + 1) + j) * 3; Nn[k] = n1.x * c + n2.x * s; Nn[k + 1] = n1.y * c + n2.y * s; Nn[k + 2] = n1.z * c + n2.z * s; P[k] = p.x + Nn[k] * r; P[k + 1] = p.y + Nn[k + 1] * r; P[k + 2] = p.z + Nn[k + 2] * r; } } bg.attributes.position.needsUpdate = bg.attributes.normal.needsUpdate = true;
     // repère du manche
     F3.copy(S.dir); R3.set(1, 0, 0).applyQuaternion(cam.quaternion); U3.crossVectors(R3, F3); if (U3.lengthSq() < .02) U3.set(0, 1, 0); U3.normalize().applyAxisAngle(F3, CANT); a.crossVectors(U3, F3).normalize(); M.makeBasis(a, U3, F3); grip.quaternion.setFromRotationMatrix(M); grip.position.copy(S.base); const L = a.clone(); // L = gauche
     for (const m of rings) { const x = m.userData.t * NS, i = Math.min(NS - 1, x | 0); m.position.copy(S.pts[i]).lerp(S.pts[i + 1], x - i); d.copy(S.pts[i + 1]).sub(S.pts[i]).normalize(); m.quaternion.setFromUnitVectors(n1.set(0, 0, 1), d); n2.copy(U3).addScaledVector(d, -U3.dot(d)).normalize(); m.position.addScaledVector(n2, -(m.userData.r + .003)); }
-    crank.rotation.x = S.crank; rotor.rotation.z = S.rotor; spool.rotation.z = S.spool || 0; S.bail = lerp(S.bail || 0, S.open ? 1 : 0, .35); bail.rotation.y = -.35 - S.bail * 2.1; const cs = lerp(.0285, .018, clamp((S.out || 0) / 60, 0, 1)); coil.scale.set(cs, cs, 1); hot.emissive.setRGB((S.heat || 0) * .9, (S.heat || 0) * .4, 0); grip.updateMatrixWorld(true);
+    crank.rotation.x = S.crank; rotor.rotation.z = S.rotor; spool.rotation.z = S.spool || 0; S.bail = lerp(S.bail || 0, S.open ? 1 : 0, E(26)); bail.rotation.y = -.35 - S.bail * 2.1; const cs = lerp(.0285, .018, clamp((S.out || 0) / 60, 0, 1)); coil.scale.set(cs, cs, 1); hot.emissive.setRGB((S.heat || 0) * .9, (S.heat || 0) * .4, 0); grip.updateMatrixWorld(true);
     const GM = grip.matrixWorld; el.set(.2, -.62, -.12).applyQuaternion(cam.quaternion).add(cam.position); RH.at(M.multiplyMatrices(GM, rhM), el); const fi = S.finger || 0; if (fi !== fi0) { fi0 = fi; RH.pose(fi ? mixP(RP, RI, fi) : RP); }
-    if (held) { butt = 0; return; }
-    butt += ((S.two ? 1 : 0) - butt) * .22; if (butt < .004) butt = 0; if (butt > .996) butt = 1; if (butt !== bt0) { bt0 = butt; LH.pose(mixP(KP, BP, butt)); }
+    butt += ((S.two ? 1 : 0) - butt) * E(13); if (butt < .004) butt = 0; if (butt > .996) butt = 1; if (butt !== bt0) { bt0 = butt; LH.pose(mixP(KP, BP, butt)); }
     // la main suit la poignée en gardant son angle, avec un léger roulis du poignet
     const cr = S.crank; n1.set(reel.position.x + crank.position.x + KX, RY + Math.cos(cr) * CR, RZ + crank.position.z + Math.sin(cr) * CR); M2.copy(kRel); M2.premultiply(mR.makeRotationX(Math.sin(cr) * .2)); M2.elements[12] += n1.x; M2.elements[13] += n1.y; M2.elements[14] += n1.z;
     if (butt) { M2.decompose(d, qa, sc); btM.decompose(n2, qb, sc); const k = butt * butt * (3 - 2 * butt); d.lerp(n2, k); d.x += Math.sin(k * 3.1416) * .05; qa.slerp(qb, k); M2.compose(d, qa, sc.set(1, 1, 1)); }
@@ -118,5 +116,5 @@ const Gear = (() => {
     for (const s of [1, -1]) { ad(sp, '#fff', [s * .036, .056, -.034], [.028, .03, .028]); eyes.push(ad(sp, '#16213f', [s * .039, .06, -.055], [.013, .016, .011], 0)); const l = ad(new THREE.CapsuleGeometry(.012, .07, 3, 8), '#6cc52a', [s * .062, -.01, .07]); l.rotation.set(1.25, 0, s * .5); const f = ad(sp, '#6cc52a', [s * .088, -.016, .115], [.028, .007, .034]); f.rotation.y = -s * .4; const b = ad(new THREE.CapsuleGeometry(.009, .03, 3, 6), '#6cc52a', [s * .062, -.02, -.035]); b.rotation.z = s * 1; } ad(new THREE.TorusGeometry(.011, .003, 6, 12), '#e9f0fa', [0, .012, -.088], null, 1.2);
     W.scene.add(lure); }
   const hub = v => { v.set(crank.position.x + KX * .6, 0, crank.position.z); return reel.localToWorld(v); };
-  return { S, LEN, hub, eyes, reel, rotor, spool, crank, step, draw, thread, lure, line, LH, RH, PINCH, LIP, mapTip, tipW, grip, g };
+  return { S, LEN, hub, eyes, reel, rotor, spool, crank, step, draw, thread, lure, line, LH, RH, mapTip, tipW, grip, g };
 })();

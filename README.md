@@ -4,7 +4,7 @@ Jeu de pêche en 3D à la première personne, pensé pour le téléphone. Un pon
 Ouvre `index.html` : aucune installation, aucune compilation.
 
 ## Jouer
-- **Lancer** : tire le doigt vers le bas pour armer la canne, puis fouette vers le haut. Touche l'écran en vol pour freiner le leurre. Glisse de côté pour viser.
+- **Lancer** : tire le doigt vers le bas pour armer la canne, puis fouette vers le haut. Glisse de côté pour viser.
 - **Animer** : petits coups vers le bas pour faire claquer le leurre à la surface.
 - **Ferrer** : quand l'eau explose, tire vers le bas ou mouline.
 - **Combattre** : appuie sur la main gauche pour mouliner, fais des ronds avec le doigt pour aller plus vite, lâche quand le poisson démarre. Lever la canne fatigue les gros.

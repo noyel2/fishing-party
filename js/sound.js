@@ -2,7 +2,7 @@
 const Snd = (() => {
   let A, out, nb, on = true, dragT = 0, tt = 0, B = {}, whirG, whirF, hum, humG, wake, wakeG; const strings = {};
   function start() {
-    if (A) { A.resume && A.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { A = new AC(); } catch (e) { return; }
+    if (A) { if (A.state !== 'running') A.resume().catch(() => { }); return; } try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { A = new AC(); } catch (e) { return; }
     out = A.createGain(); out.gain.value = on ? .8 : 0; const cp = A.createDynamicsCompressor(); out.connect(cp); cp.connect(A.destination);
     nb = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     // clapotis et vent
