@@ -2,7 +2,7 @@
 (() => {
   const $ = i => document.getElementById(i), KEY = 'fp-peche-1', CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
-  const D0 = { rec: {}, cast: 0, pop: 0, hook: 0, reel: 0, kept: 0, far: 0, ctr: 0, yank: 0, hold: 0, side: 0, pump: 0, tk: '', ts: -1, amb: 'auto', ai: 'jour', an: 0, neuf: [], serie: 0, frein: 0, coin: 0, fin: 0 }; let S; try { S = { ...D0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { S = { ...D0 }; } const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+  const D0 = { rec: {}, cast: 0, pop: 0, hook: 0, reel: 0, kept: 0, far: 0, ctr: 0, yank: 0, hold: 0, side: 0, pump: 0, tk: '', ts: -1, amb: 'auto', ai: 'jour', an: 0, neuf: [], serie: 0, frein: 0, coin: 0, fin: 0, geste: 0 }; let S; try { S = { ...D0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { S = { ...D0 }; } const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   const { cam, scene, hands, drop, spray, stars, crown } = W, G = Gear.S, rad = Math.PI / 180, ease = (dt, r) => 1 - Math.exp(-dt * r);
   const V = () => new V3(), a = V(), b = V(), c = V(), u = V(), X = V(), Y = V(), Z = V(), M = new THREE.Matrix4();
   const flat = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
@@ -24,13 +24,17 @@
   let gz = 1; const far = p => 1 + Math.max(0, flat(p, EYE) - 8) * .05;
 
   // ---------- doigts ----------
-  // haut de l'écran : bouger la canne. Bas de l'écran : appuyer mouline, et on peut bouger la canne en même temps.
-  const BAS = .58, pts = new Map(), keys = {}, fing = { id: null, down: 0, x: 0, y: 0, vx: 0, vy: 0, t: 0, dy: 9 }, cv = $('c'), rb = $('reel'), at = e => e.isTrusted ? e.timeStamp : performance.now(), unit = () => Math.min(W.h, 900), grab = () => st === 'water' || st === 'fight' || st === 'bite';
-  const touch = () => { reel = keys.Space ? 1 : 0; for (const q of pts.values()) if (q.reel) reel = 1; fing.down = pts.size + (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown ? 1 : 0); };
+  // le pouce reste posé, n'importe où. Vers le bas : la canne se lève et tire. Vers le haut : elle s'abaisse et on mouline fort.
+  const BAS = .58, pts = new Map(), keys = {}, fing = { id: null, down: 0, x: 0, y: 0, vx: 0, vy: 0, t: 0, dy: 9, mo: 0, de: 0, mv: 0 }, cv = $('c'), rb = $('reel'), at = e => e.isTrusted ? e.timeStamp : performance.now(), unit = () => Math.min(W.h, 900), grab = () => st === 'water' || st === 'fight' || st === 'bite';
+  const touch = () => { fing.down = pts.size + (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown ? 1 : 0); };
+  // force du moulinet : pleine canne basse, nulle canne haute, et un coup de plus pendant qu'on l'abaisse
+  function moulinet(dt) {
+    fing.mo -= dt; fing.de -= dt; let k = 0; if (grab()) { for (const q of pts.values()) if (q.on) k = 1; if (k) { k = smooth(68, 48, rpT); if (fing.mo > 0) { k = 1.6; S.geste += dt; } else if (fing.de > 0) k = Math.min(k, .3); } if (keys.Space) k = Math.max(k, 1); } reel = k < .12 ? 0 : k;
+  }
   for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => Snd.start(), { passive: true });
   cv.addEventListener('pointerdown', e => {
     Snd.start(); if (fermer()) return; if (st === 'hold') { fing.x = e.clientX; if (!slam) t = Math.max(t, CT); poke(); return; } if (st === 'cast' && e.clientY < W.h * BAS) frein(); try { cv.setPointerCapture(e.pointerId); } catch (x) { }
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY, reel: st !== 'ready' && st !== 'whip' && e.clientY > W.h * BAS }); if (fing.id === null) Object.assign(fing, { id: e.pointerId, x: e.clientX, y: e.clientY, vx: 0, vy: 0, t: at(e) }); touch();
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY, on: st !== 'ready' && st !== 'whip', neuf: st === 'bite' }); fing.mv = 0; if (fing.id === null) Object.assign(fing, { id: e.pointerId, x: e.clientX, y: e.clientY, vx: 0, vy: 0, t: at(e) }); touch();
   });
   cv.addEventListener('pointermove', e => {
     const q = pts.get(e.pointerId); if (!q) return; const h = unit(), px_ = e.clientX - q.x, dx = px_ / h, dy = (e.clientY - q.y) / h; q.x = e.clientX; q.y = e.clientY;
@@ -38,10 +42,10 @@
       const n = at(e), dt = Math.max(4, n - fing.t) / 1000, k = Math.min(1, dt * 22); fing.vx = lerp(fing.vx, dx / dt, k); fing.vy = lerp(fing.vy, dy / dt, k); fing.t = n;
       yawT = clamp(yawT - dx * 1.4, -.95, .95); rpT = clamp(rpT + dy * 290, 14, 128); const nk = Math.floor((rpT - 58) / 9); if (nk > notch && nk > 0) { Snd.notch(nk); buzz(6 + nk); } notch = Math.max(0, nk);
       if (rpT > 78) { armed = 1; peak = Math.max(peak, rpT); if (peak > 119 && !plein) { plein = 1; Snd.note(1047); Snd.note(1568, .06); buzz([10, 20, 20]); punch = .3; } } if (armed && dy < 0 && (fing.vy < -.85 || rpT < 52)) cast(clamp((peak - 70) / 55, 0, 1) * .45 + clamp((-fing.vy - .7) / 2.3, 0, 1) * .55, -fing.vx);
-    } else if (grab()) { rpT = clamp(rpT + dy * 270, 12, 100); ryT = clamp(ryT + px_ / Math.min(W.w, 520) * 125, -SIDE, SIDE); if (Math.abs(dy) > .0025) fing.dy = 0; }
+    } else if (grab()) { rpT = clamp(rpT + dy * 270, 12, 100); ryT = clamp(ryT + px_ / Math.min(W.w, 520) * 125, -SIDE, SIDE); if (Math.abs(dy) > .0025) { fing.dy = 0; fing.mv = 1; q.on = true; if (dy < 0) { fing.mo = rpT > 13 ? .16 : 0; fing.de = 0; } else { fing.de = .16; fing.mo = 0; } } }
   });
   const up = e => { if (!pts.delete(e.pointerId)) return; if (e.pointerId === fing.id) { fing.id = null; if (st === 'ready' && armed) cast(clamp((peak - 70) / 55, 0, 1) * .62, 0); peak = notch = plein = 0; } touch(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  const rOff = () => { for (const q of pts.values()) q.reel = false; touch(); }, calm = () => { pts.clear(); for (const k in keys) keys[k] = 0; fing.id = null; touch(); }; addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', calm); document.addEventListener('visibilitychange', calm);
+  const rOff = () => { for (const q of pts.values()) q.on = false; touch(); }, calm = () => { pts.clear(); for (const k in keys) keys[k] = 0; fing.id = null; touch(); }; addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', calm); document.addEventListener('visibilitychange', calm);
   const isKey = e => e.code === 'Space' || e.code.startsWith('Arrow'); addEventListener('keydown', e => { if (!isKey(e) || e.target.tagName === 'BUTTON' && (st === 'hold' || document.querySelector('.pan:not([hidden])') || Bestiaire.open())) return; e.preventDefault(); keys[e.code] = 1; touch(); }); addEventListener('keyup', e => { if (isKey(e)) { keys[e.code] = 0; touch(); } });
   function arrows(dt) { const x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0); if (!x && !y) return; if (st === 'ready') yawT = clamp(yawT - x * dt * .8, -.95, .95); else if (grab()) { ryT = clamp(ryT + x * dt * 170, -SIDE, SIDE); rpT = clamp(rpT + y * dt * 130, 12, 100); if (y) fing.dy = 0; } }
 
@@ -61,7 +65,7 @@
   $('snd').onclick = () => { $('snd').setAttribute('aria-pressed', Snd.toggle()); }; $('keep').onclick = () => finish(1); $('free').onclick = () => finish(0);
 
   // chaque cran s'entend, la charge freine la main
-  function wind(dt, e) { cw += ((reel ? 10.4 * e : 0) - cw) * Math.min(1, dt * (reel ? 9 : 14)); if (cw < .05) cw = 0; crankBy(cw * dt); return cw * .2; }
+  function wind(dt, e) { cw += (10.4 * e * reel - cw) * Math.min(1, dt * (reel ? 9 : 14)); if (cw < .05) cw = 0; crankBy(cw * dt); return cw * .2; }
   function crankBy(d) { G.crank += d; G.rotor += d * 4.4; tk += d; while (tk > .57) { tk -= .57; Snd.tic(cw, T); if ((bz = (bz + 1) % 3) === 0) buzz(4); } }
 
   // ---------- lancer : une trajectoire tracée d'avance, donc toujours propre ----------
@@ -114,10 +118,10 @@
   }
   function biting(dt) {
     f.t += dt; const wet = f.p.y < -.1 * tall() && f.v.y < 0; if (wet) { if (!f.in) { f.in = 1; burst(f.p, f.len * .5); Snd.splash(.5); } f.v.set(f.dash.x * 1.5, 0, f.dash.z * 1.5); f.p.y = -.12 * tall(); } else f.v.y -= 9.8 * dt; f.p.addScaledVector(f.v, dt * gz); turn(b.copy(f.v), dt * 7); poseFish(dt, .8); Fish.face(f.m, dt, { open: Math.abs(Math.sin(f.t * 12)), wide: 1, look: EY.set(.1, .1, .95) }); trail(dt, 2); lp.copy(f.p); T = .35 + Math.abs(Math.sin(f.t * 9)) * .35; rpB = Math.min(rpB, rpT);
-    if (reel && f.t > .3 || fing.down && rpT - rpB > 9) hook(); else if (f.t > 2.6) lose(f.inert ? 'Décroché !' : 'Il a recraché !');
+    if (reel && f.t > (keys.Space || [...pts.values()].some(q => q.neuf) ? .3 : .9) || fing.down && rpT - rpB > 9) hook(); else if (f.t > 2.6) lose(f.inert ? 'Décroché !' : 'Il a recraché !');
   }
   function hook() {
-    const net = f.t < .45 && !reel; combo = his = pkS = 0; S.hook++; Object.assign(f, { s: 'run', t: 0, dur: rnd(1.6, 2.4), out: 1, lat: Math.random() < .5 ? 1 : -1, air: 0, spin: 0, fury: 0, fu: [.7, .36], th: 0, far: near() }); f.st = f.max = (14 + Math.sqrt(Math.min(f.kg, 90)) * 9) * (f.inert ? .2 : f.cp === 'tank' ? 1.35 : 1); f.cd = rnd(3, 4.5); f.zw = f.zt = f.inv = f.puff = f.dan = 0; f.dodo = f.cp === 'dort' ? 6 : 0; if (f.inert) { f.s = 'rest'; f.dur = 99; f.fu = []; } f.F = clamp(.74 + Math.sqrt(f.kg) * .24 * SP[f.k].f, .95, 1.62); L = G.tip0.distanceTo(f.p) - .35; T = strain = slack = ko = ctr = 0; hs = .8; hn = 3; kick = .08; Snd.hook(); buzz([12, 18, 45]); shake = .6; hitstop(.11, 1); stars(f.p, 8, .16 * zoom(f.p)); lines(.35); go('fight'); if (reel || !fing.down) rpT = 60; if (net) { f.st -= f.max * .07; ko = .8; bravo('PILE POIL !', f.p, 1); } else word(f.rev ? 'ENCORE LUI !' : f.inert ? 'C’EST LOURD…' : f.dodo ? 'RON… PCHI…' : f.kg > 4.5 ? 'OH, DU GROS !' : 'TCHAK !', f.p, f.kg > 4.5 && !f.dodo ? 'big red' : 'big'); if (f.kg > 4.5) Snd.creak(1); Coins.vide(coin); coin = null;
+    const net = f.t < .45 && (!reel || rpT - rpB > 9); fing.mv = 0; combo = his = pkS = 0; S.hook++; Object.assign(f, { s: 'run', t: 0, dur: rnd(1.6, 2.4), out: 1, lat: Math.random() < .5 ? 1 : -1, air: 0, spin: 0, fury: 0, fu: [.7, .36], th: 0, far: near() }); f.st = f.max = (14 + Math.sqrt(Math.min(f.kg, 90)) * 9) * (f.inert ? .2 : f.cp === 'tank' ? 1.35 : 1); f.cd = rnd(3, 4.5); f.zw = f.zt = f.inv = f.puff = f.dan = 0; f.dodo = f.cp === 'dort' ? 6 : 0; if (f.inert) { f.s = 'rest'; f.dur = 99; f.fu = []; } f.F = clamp(.74 + Math.sqrt(f.kg) * .24 * SP[f.k].f, .95, 1.62); L = G.tip0.distanceTo(f.p) - .35; T = strain = slack = ko = ctr = 0; hs = .8; hn = 3; kick = .08; Snd.hook(); buzz([12, 18, 45]); shake = .6; hitstop(.11, 1); stars(f.p, 8, .16 * zoom(f.p)); lines(.35); go('fight'); if (reel || !fing.down) rpT = 60; if (net) { f.st -= f.max * .07; ko = .8; bravo('PILE POIL !', f.p, 1); } else word(f.rev ? 'ENCORE LUI !' : f.inert ? 'C’EST LOURD…' : f.dodo ? 'RON… PCHI…' : f.kg > 4.5 ? 'OH, DU GROS !' : 'TCHAK !', f.p, f.kg > 4.5 && !f.dodo ? 'big red' : 'big'); if (f.kg > 4.5) Snd.creak(1); Coins.vide(coin); coin = null;
   }
   function lose(msg, broke) { const g = f, nom = g && (S.rec[g.k] ? SP[g.k].n : 'Prise inconnue') + ', ' + fmt(g.kg), vr = st === 'fight'; if (g && vr && !g.tr) { S.serie = 0; save(); rev = { k: g.k, kg: g.kg * 1.08, len: g.len * 1.026, q: Math.min(1.2, g.q + .04) }; } f = null; if (g) { g.t = 0; g.v.set(rnd(-.6, .6), -.35, -1).setLength(2.8); g.h.copy(g.v).normalize(); gone.push(g); } T = strain = slip = 0; buzz(broke ? 60 : 30); say(msg, vr ? 2300 : 1700, vr && nom); lp.y = 0; lv.set(0, 0, 0); go(broke ? 'broke' : 'water'); if (broke) Snd.snap(); else { L = G.tip0.distanceTo(lp) + .1; Snd.splash(.4); hunter(rnd(2.5, 4)); } }
 
@@ -127,9 +131,9 @@
     if (T > DRAG) { slip = (T - DRAG) * 7.5; L += slip * dt * gz; G.spool = (G.spool || 0) - slip * dt * 16; if ((bzD -= dt) < 0) { bzD = .11; buzz(9); } }
     if (comboT > 0 && (comboT -= dt) <= 0) combo = 0; if (f.cuit && !f.sur && !f.inert && near() < 13 && !f.fin) { f.sur = 1; if (f.kg > 1.2 && Math.random() < .45) { f.cuit = 0; f.st = f.max * .2; f.fu = [2]; f.der = 1; } } if (f.st <= 0 && !f.cuit) { f.cuit = 1; f.fury = 0; ko = 0; word(f.inert ? 'ÇA VIENT !' : 'IL EST CUIT !', f.p, 'big vert'); stars(f.p, 12, .18 * zoom(f.p)); [523, 659, 784, 1047].forEach((n, i) => Snd.note(n, i * .06)); buzz([20, 30, 20, 30, 50]); hitstop(.12, 1); burst(f.p, f.len * .4); }
     const tired = f.st <= 0, vig = tired ? .16 : .55 + .45 * f.st / f.max, R = near(); f.st -= dt * (T * 1 + (reel && slip < .05 && T > .55 ? .4 : 0) + .16 + Math.max(0, t - 40) * .1);
-    L = Math.max(.9, L - wind(dt, clamp(1.14 - T * .84, .08, 1)) * (s < -.12 ? 2.4 : tired ? 1.9 : .54) * (1 + .45 * smooth(38, 62, rp)) * dt * gz); if (reel) { S.reel += dt; S.hold += dt; }
-    if (reel && slip > .05) strain += dt * (.5 + (T - .9) * 1.5) * (.5 + .5 * hv) * (f.cp === 'coupe' ? 1.4 : 1); else strain = Math.max(0, strain - dt * .85); pkS = Math.max(pkS, strain); if (strain > .3 && (sbz -= dt) < 0) { sbz = .16; buzz(18); shake = Math.max(shake, .15 + strain * .25); } if (strain < .12) { if (pkS > .7) { word('OUF !', f.p, 'big'); Snd.note(659); Snd.note(988, .08); } if (pkS > .3) combo = 0; pkS = 0; } if (strain > 1.05) { $('words').replaceChildren(); return lose('CRAC !', 1); }
-    if (rv > 25 && T > .12 && fing.down) { L = Math.max(.9, L - rv * dt * .011 * gz); f.st -= dt * .5; S.pump += dt; his += rv * dt; } else if (rv < 5) his = 0; // pomper : lever la canne le ramène et le fatigue
+    L = Math.max(.9, L - wind(dt, clamp(1.14 - T * .84, .08, 1)) * (s < -.12 ? 2.4 : tired ? 1.9 : .54) * 1.15 * dt * gz); if (reel) { S.reel += dt; S.hold += dt; }
+    if (reel > .35 && fing.mo <= 0 && slip > .05) strain += dt * (.5 + (T - .9) * 1.5) * (.5 + .5 * hv) * (f.cp === 'coupe' ? 1.4 : 1); else if (rv > 25 && slip > .05 && f.s === 'run' && !tired) strain += dt * (1.05 + (T - .9) * 1.4) * (.5 + .5 * hv); else strain = Math.max(0, strain - dt * (rv > 25 ? .85 : .6)); pkS = Math.max(pkS, strain); if (strain > .3 && (sbz -= dt) < 0) { sbz = .16; buzz(18); shake = Math.max(shake, .15 + strain * .25); } if (strain < .12) { if (pkS > .7) { word('OUF !', f.p, 'big'); Snd.note(659); Snd.note(988, .08); } if (pkS > .3) combo = 0; pkS = 0; } if (strain > 1.05) { $('words').replaceChildren(); return lose('CRAC !', 1); }
+    if (rv > 25 && T > .12 && fing.down) { L = Math.max(.9, L - rv * dt * (f.s === 'run' && !tired ? .006 : .0095) * gz); f.st -= dt * .5; S.pump += dt; his += rv * dt; } else if (rv < 5) his = 0; // pomper : lever la canne le ramène et le fatigue
     upT -= dt; if (his > 20 && upT < 0 && !f.air) { his = -99; upT = 1.7; const z = zoom(f.p), q = Math.sqrt(z); f.v.x += u.x * 2.6; f.v.z += u.z * 2.6; spray(f.p.x, .05, f.p.z, 12, 2.6 * q, 1.8 * q, .045 * z); drop(f.p.x, f.p.z, .3 * q, 1.1); Snd.whoosh(.25); Snd.splash(.35); buzz(22); punch = Math.max(punch, .5); if (!tired && (f.s === 'rest' || ko > 0)) { f.st -= f.max * .015; bravo('HISSE !', f.p, .6); } }
     if (tired && s < 0) L = Math.max(D, L - dt * 1.6 * gz); else if (s < -1.1) L = D + 1.1 * gz; if (s < -.4 && !reel && !tired) { slack += dt; if (slack > 4 && !tired) return lose('Décroché !'); } else slack = Math.max(0, slack - dt * 2);
     if (f.air) return leapFish(dt, D); pouvoir(dt, tired, R); if (st !== 'fight') return;
@@ -237,7 +241,7 @@
     else if (st === 'cast' && S.frein < 2 && S.cast > 3 && S.cast < 14 && t > .3) s = 'Touche l’écran pour freiner';
     else if (st === 'water' && S.pop < 5 && still > .5 && t > 1.2) { k = 'twitch'; s = 'Petits coups vers le bas'; }
     else if (st === 'bite') { k = S.hook < 3 ? 'down' : ''; s = 'Ferre ! Tire vers le bas'; hot = 1; }
-    else if (st === 'fight') { if (f.fin) { if (S.fin < 3) { k = 'down'; s = 'Sors-le ! Tire vers le bas'; hot = 1; } } else if (f.zw > 0) { s = 'Lâche tout !'; hot = 1; } else if (strain > .3) { s = 'Lâche, il tire trop fort !'; hot = 1; } else if (slack > 1) s = 'Mouline, ça se détend !'; else if (S.hold < 2.5 && !reel && slip < .05) s = 'Appuie en bas pour mouliner'; else if (S.pump < 1.6 && t > 4) { s = 'Lève la canne : tire vers le bas'; S.pump += .002; } }
+    else if (st === 'fight') { if (f.fin) { if (S.fin < 3) { k = 'down'; s = 'Sors-le ! Tire vers le bas'; hot = 1; } } else if (f.zw > 0) { s = 'Lâche tout !'; hot = 1; } else if (strain > .3) { s = 'Trop fort ! Laisse-le filer'; hot = 1; } else if (slack > 1) s = 'Mouline, ça se détend !'; else if (S.hold < 2.5 && !reel && slip < .05) s = 'Garde le pouce sur l’écran'; else if (S.geste < 2 && t > 2) { if (rp > 60) { k = 'up'; s = 'Pouce vers le haut : mouline !'; } else { k = 'down'; s = 'Pouce vers le bas : tire-le !'; } } }
     if (k + s === tipK) return; tipK = k + s; $('tip').textContent = s; $('tip').className = (s ? 'on' : '') + (hot ? ' hot' : ''); $('gf').hidden = !k; $('gf').dataset.k = k;
   }
   let linT = 0, linOn = 0; const lines = d => { if (!CALM) linT = Math.max(linT, d); };
@@ -246,7 +250,7 @@
 
   // ---------- canne ----------
   function rodFrame(dt) {
-    const rest = { ready: 29, water: 30, bite: 42, fight: 44, cast: 30, broke: 42 }[st]; if (!fing.down) { if (rest) rpT = lerp(rpT, rest, ease(dt, 3.2)); if (st !== 'ready') ryT = lerp(ryT, 0, ease(dt, 2.4)); } arrows(dt); fing.dy += dt; if (reel && fing.dy > .22 && grab()) rpT = lerp(rpT, Math.min(rpT, 33), ease(dt, .95)); // on redescend en moulinant
+    const rest = { ready: 29, water: 30, bite: 42, fight: 44, cast: 30, broke: 42 }[st]; if (!fing.down) { if (rest) rpT = lerp(rpT, rest, ease(dt, 3.2)); if (st !== 'ready') ryT = lerp(ryT, 0, ease(dt, 2.4)); } arrows(dt); fing.dy += dt; if ((reel || st === 'fight') && !fing.mv && fing.dy > .22 && fing.down && grab()) rpT = lerp(rpT, Math.min(rpT, 33), ease(dt, .95)); // on redescend en moulinant
     if (st === 'lift' || st === 'splat' || st === 'hold') { rpT = 64; ryT = 9; } else if (st === 'keep' || st === 'free') { rpT = 44; ryT = 4; }
     load = lerp(load, st === 'fight' && !f.air ? Math.min(1.25, T * (.26 + .74 * heft(f.kg)) * 1.15) : st === 'hold' ? heft(f.kg) * .5 : 0, ease(dt, 9)); if (load > .5 && st === 'fight' && Math.random() < dt * (.6 + load * 2.4)) Snd.creak(load);
     const w = st === 'whip' ? 30 : 19, want = Math.max(Math.min(rpT, 10), rpT - load * (st === 'fight' ? 22 : 0)); rv += ((want - rp) * w * w - rv * w * 1.5) * dt; rp += rv * dt; rw += ((ryT - ry) * 260 - rw * 26) * dt; ry += rw * dt; lean = lerp(lean, st === 'fight' ? load * 20 * (ry < -6 ? -1 : 1) * (1 - Math.min(1, Math.abs(ry) / 40)) : 0, ease(dt, 5));
@@ -256,7 +260,7 @@
     pull.set(0, -.045, 0); if (f && (st === 'fight' || st === 'bite')) pull.copy(f.p).sub(G.tip0).normalize().multiplyScalar(T * (1.05 + .9 * heft(f.kg))); else if (st === 'water') pull.copy(lp).sub(G.tip0).normalize().multiplyScalar(T * .6); else if (st === 'lift' || st === 'splat' || st === 'hold') pull.copy(st === 'hold' ? hp : lp).sub(G.tip0).normalize().multiplyScalar(.35 + heft(f.kg) * .8); Gear.step(dt, base, dir, pull); tip.copy(G.tip);
   }
   function dangle(dt) { lv.y -= 9.8 * dt; lv.multiplyScalar(Math.exp(-dt * 1.1)); lp.addScaledVector(lv, dt); a.copy(lp).sub(tip); const d = a.length(); if (d > L) { a.divideScalar(d); lp.copy(tip).addScaledVector(a, L); const v = lv.dot(a); if (v > 0) lv.addScaledVector(a, -v); } if (lv.length() > 9) lv.setLength(9); }
-  function step(dt) {
+  function step(dt) { moulinet(dt);
     t += dt; gz = st === 'fight' || st === 'bite' ? far(f.p) : st === 'water' || st === 'cast' ? far(lp) : 1; rodFrame(dt); wk = 0; if (st !== 'fight') slip = 0;
     if (st === 'ready' || st === 'whip') { T = 0; const l = L; L += (.55 - L) * ease(dt, L > .7 ? 4.5 : 5); if (l > .75) { cw = 11; crankBy(cw * dt); } else cw *= Math.exp(-dt * 10); dangle(dt); if (st === 'whip' && (rp < 48 || t > .3)) launch(); }
     else if (st === 'cast') flight(dt); else if (st === 'water') water(dt); else if (st === 'bite') biting(dt); else if (st === 'fight') { fight(dt); if (f && st === 'fight') lp.copy(f.p); }
