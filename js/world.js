@@ -39,14 +39,14 @@ const W = (() => {
     G.setAttribute('position', new T3.BufferAttribute(P, 3)); G.setAttribute('normal', new T3.BufferAttribute(new Int8Array(b(g.n)), 3, true)); G.setIndex(new T3.BufferAttribute(new Uint16Array(b(g.i)), 1));
     G.setAttribute('skinIndex', new T3.BufferAttribute(new Uint8Array(b(g.si)), 4)); G.setAttribute('skinWeight', new T3.BufferAttribute(new Uint8Array(b(g.sw)), 4, true)); return G;
   }
-  const paint = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 4; if (rep) t.wrapS = t.wrapT = T3.RepeatWrapping; return t; };
+  const paint = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T3.RepeatWrapping; return t; };
   // vagues : normales répétables
   const waves = (() => {
     const n = 256, d = new Uint8Array(n * n * 4), w = []; for (let i = 0; i < 46; i++) { const a = sr() * 6.283, f = 2 + sr() * sr() * 26, x = Math.round(Math.cos(a) * f), y = Math.round(Math.sin(a) * f); if (x || y) w.push([x, y, sr() * 6.283, 1 / Math.pow(Math.hypot(x, y), 1.05)]); }
     let m = 0; const X = [], Y = [], H = [];
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let a = 0, b = 0, h = 0; for (const q of w) { const s = (q[0] * i + q[1] * j) / n * 6.283 + q[2], c = Math.cos(s) * q[3]; a += c * q[0]; b += c * q[1]; h += Math.sin(s) * q[3]; } X.push(a); Y.push(b); H.push(h); m = Math.max(m, Math.abs(a), Math.abs(b)); }
     for (let i = 0; i < n * n; i++) { d[i * 4] = 127 + X[i] / m * 127; d[i * 4 + 1] = 127 + Y[i] / m * 127; d[i * 4 + 2] = clamp(127 + H[i] * 60, 0, 255); d[i * 4 + 3] = 255; }
-    const t = new T3.DataTexture(d, n, n); t.wrapS = t.wrapT = T3.RepeatWrapping; t.magFilter = T3.LinearFilter; t.minFilter = T3.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+    const t = new T3.DataTexture(d, n, n); t.wrapS = t.wrapT = T3.RepeatWrapping; t.magFilter = T3.LinearFilter; t.minFilter = T3.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
   })();
 
 
@@ -175,7 +175,7 @@ const W = (() => {
   }
 
   // ---------- eau ----------
-  const refl = new T3.WebGLCubeRenderTarget(512, { type: T3.HalfFloatType, generateMipmaps: true, minFilter: T3.LinearMipmapLinearFilter });
+  const refl = new T3.WebGLCubeRenderTarget(768, { type: T3.HalfFloatType, generateMipmaps: true, minFilter: T3.LinearMipmapLinearFilter });
   const SN = 320, SZ = 20, sim = [0, 1].map(() => new T3.WebGLRenderTarget(SN, SN, { type: T3.HalfFloatType, minFilter: T3.LinearFilter, magFilter: T3.LinearFilter, depthBuffer: false })); let si = 0;
   const simC = { value: new T3.Vector2(0, -8) }, drops = Array.from({ length: 10 }, () => new T3.Vector4()), dq = [];
   const quadCam = new T3.OrthographicCamera(-1, 1, 1, -1, 0, 1), simM = new T3.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { p: { value: null }, sh: { value: new T3.Vector2() }, dr: { value: drops }, dt: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D p;uniform vec2 sh;uniform vec4 dr[10];const float e=1./${SN}.;
@@ -247,9 +247,15 @@ const crowns = [], cg = (() => { const n = 80, m = 5, P = [], I = []; for (let i
   }
   const cg0 = new V3();
 
-  let Hg = 1, Wd = 1, dpr = Math.min(devicePixelRatio || 1, 2);
+  let Hg = 1, Wd = 1, dpr = Math.min(devicePixelRatio || 1, 2.5);
   function size() { Wd = innerWidth; Hg = innerHeight; R.setPixelRatio(dpr); R.setSize(Wd, Hg, false); px.value.set(2 / Wd, 2 / Hg); cam.aspect = vcam.aspect = Wd / Hg; const f = Wd < Hg ? 66 : 54; W.fov = f; vcam.fov = f; vcam.updateProjectionMatrix(); }
-  let acc = 0, cnt = 0; function pace(dt) { acc += dt; if (++cnt < 70) return; const f = acc / cnt; acc = cnt = 0; if (f > 1 / 38 && dpr > .85) { dpr = Math.max(.85, dpr * .85); size(); } }
+  // netteté : on ne baisse la définition que si ça rame vraiment, jamais sous 1,6, et on la remonte si ça n'a rien changé
+  const best = dpr, low = Math.min(best, 1.6), ts = []; let was = 0, stuck = 0, wait = 60;
+  function pace(dt) {
+    if (wait-- > 0) return; ts.push(dt); if (ts.length < 80) return; const m = ts.sort((a, b) => a - b)[40]; ts.length = 0;
+    if (was && m > was * .9) { dpr = Math.min(best, dpr / .82); was = 0; stuck = 1; wait = 20; return size(); } was = 0;
+    if (!stuck && m > 1 / 27 && dpr > low + .01) { was = m; dpr = Math.max(low, dpr * .82); wait = 20; size(); }
+  }
   function sync() { cam.updateProjectionMatrix(); cam.updateMatrixWorld(); vcam.position.copy(cam.position); vcam.quaternion.copy(cam.quaternion); vcam.updateMatrixWorld(); }
   function draw() { dm.uniforms.k.value = Hg * dpr / (2 * Math.tan(cam.fov * Math.PI / 360)); sync(); s2.position.set(-.7, .8, .75).applyQuaternion(cam.quaternion).add(cam.position); s2.target.position.copy(cam.position); R.clear(); R.render(scene, cam); R.clearDepth(); R.render(hands, vcam); }
   return { R, scene, hands, deco, cam, vcam, time, geo, paint, air, lam, ink, inkMat, ramp, merge, box, cyl, bucket, drop, spray, smoke, stars, crown, drip, stepSim, bake, size, pace, sync, draw, loads, waves, DY, DZ, INK, fov: 66, get h() { return Hg; }, get w() { return Wd; } };

@@ -11,8 +11,10 @@
 <canvas id="c" aria-label="Lac vu depuis un ponton, canne à pêche en main"></canvas>
 <div id="lines" hidden></div><div id="vig"></div><div id="lens"></div><div id="mark" hidden></div><div id="words" aria-hidden="true"></div>
 <button id="snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
-<div id="dist"></div><div id="tip" role="status"></div><span id="gf" hidden></span><div id="say" role="status"></div>
-<button id="reel" hidden aria-label="Mouliner"><svg viewBox="0 0 200 200"><g><path d="M100 14a86 86 0 0 1 81 57M100 186a86 86 0 0 1-81-57"/><path d="M190 48l-8 26-24-12M10 152l8-26 24 12"/></g></svg></button>
+<button id="tri" aria-label="Mode triche : choisir le poisson"><svg viewBox="0 0 24 24"><path d="M2.5 12c3-5 9-6.500 13-2l5-3.500v11L15.500 14c-4 4.500-10 3-13-2z"/><circle cx="7.500" cy="11" r="1.200"/></svg></button>
+<div id="dist"></div><div id="pow" hidden aria-hidden="true"><i id="pw"></i></div><div id="tip" role="status"></div><span id="gf" hidden></span><div id="say" role="status"></div>
+<div id="reel" hidden aria-hidden="true"></div>
+<section id="cheat" hidden aria-label="Mode triche"><h2>Mode triche</h2><p>Quel poisson ?</p><div id="ck"><button data-k="">Au hasard</button></div><p>Quelle taille ?</p><div><button data-s="-1">Au hasard</button><button data-s="0">Petit</button><button data-s="1">Moyen</button><button data-s="2">Gros</button><button data-s="3">Monstre</button></div><button id="cok">C’est parti</button></section>
 <section id="card" hidden><header><h1 id="nm"></h1><p id="kg"></p></header><footer><p id="sub"></p><div><button id="free">Relâcher</button><button id="keep">Au seau</button></div></footer></section>
 <div id="load"><h1>Fishing Party</h1><p id="lt">Le lac se réveille…</p></div>
 <script src="js/three.min.js"></script>

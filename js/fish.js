@@ -51,9 +51,9 @@ const Fish = (() => {
   }
   // expression : m.userData.open (bouche), wide (yeux ronds), look (regard, dans le repère du poisson)
   function face(m, dt, o) { const d = m.userData; d.open += ((o.open || 0) - d.open) * Math.min(1, dt * 18); d.wide += ((o.wide || 0) - d.wide) * Math.min(1, dt * 12); d.jaw.rotation.z = -d.open * .75; d.blink -= dt; if (d.blink < 0) d.blink = 1.4 + Math.random() * 2.6; const bl = d.blink < .13 && d.wide < .5 ? 1 : 0; if (o.look) d.look.lerp(o.look, Math.min(1, dt * 9)); for (const e of d.eyes) { const x = clamp(d.look.x, -.7, .8), y = clamp(d.look.y, -.6, .7), z = e.z * Math.max(.55, Math.sqrt(Math.max(.1, 1 - x * x - y * y))); const c = lerp(.55, .34, d.wide) * e.r * (SP[d.k].derp && e.z < 0 ? .75 : 1), L = Math.hypot(x, y, z), r = (e.r * 1.14 - c) / L; e.p.position.set(x * r, y * r, z * r); e.p.scale.setScalar(c); e.lid.rotation.x = e.z * (o.dizzy ? 0 : lerp(-1.3 + d.lid * 1.2 + (o.shut || 0), -1.75, d.wide) + bl * 1.5); if (o.dizzy) e.p.position.set(Math.cos(d.u.uP.value * .4) * r, Math.sin(d.u.uP.value * .4) * r, z * r); } }
-  function roll(luck = 0) {
+  function roll(luck = 0, only = '', size = -1) {
     let t = PICK.reduce((a, b) => a + b[1], 0), r = Math.random() * t, k; for (const p of PICK) if ((r -= p[1]) <= 0) { k = p[0]; break; }
-    const s = SP[k], q = Math.pow(Math.random(), 2.3 - luck), kg = s.w[0] * Math.pow(s.w[1] / s.w[0], q); return { k, kg, len: s.l * Math.pow(kg / (s.w[0] * Math.pow(s.w[1] / s.w[0], .42)), 1 / 3), q };
+    if (SP[only]) k = only; const s = SP[k], q = size < 0 ? Math.pow(Math.random(), 2.3 - luck) : [.06, .45, .82, 1.12][size] + Math.random() * .1, kg = s.w[0] * Math.pow(s.w[1] / s.w[0], q); return { k, kg, len: s.l * Math.pow(kg / (s.w[0] * Math.pow(s.w[1] / s.w[0], .42)), 1 / 3), q };
   }
   return { make, roll, face };
 })();

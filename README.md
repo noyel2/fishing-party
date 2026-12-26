@@ -7,10 +7,12 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - **Lancer** : tire le doigt vers le bas pour armer la canne, puis fouette vers le haut. Glisse de côté pour viser.
 - **Animer** : petits coups vers le bas pour faire claquer le leurre à la surface.
 - **Ferrer** : quand l'eau explose, tire vers le bas ou mouline.
-- **Combattre** : appuie sur la main gauche pour mouliner, fais des ronds avec le doigt pour aller plus vite, lâche quand le poisson démarre. Lever la canne fatigue les gros.
-- **Retourner** : penche la canne à l'opposé de sa course pour l'étourdir.
+- **Mouliner** : laisse le doigt appuyé en bas de l'écran. Lâche quand le poisson démarre, sinon le fil casse.
+- **Bouger la canne** : glisse le doigt, même pendant que tu moulines. Vers le bas pour la lever, à gauche ou à droite pour la pencher.
+- **Fatiguer le poisson** : penche la canne à l'opposé de sa course, lève-la puis mouline pendant qu'elle redescend. La barre montre la force qui lui reste.
 - **Coup sec** : quand il saute, tire vers le bas pour le faire voler vers toi.
-- Ordinateur : souris pour la canne, Espace pour le moulinet.
+- **Mode triche** : le petit poisson en haut à gauche permet de choisir l'espèce et la taille. Ces prises ne comptent pas dans les records.
+- Ordinateur : souris ou flèches pour la canne, Espace pour le moulinet.
 
 ## Fichiers
 | Fichier | Rôle |
