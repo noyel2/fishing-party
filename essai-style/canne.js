@@ -28,19 +28,15 @@ const creeMains = ((W) => {
       const rf = RF[i], r = R + rf * .95, q0 = o.q0 + (o.dq ? o.dq[i] : 0), z = zs[i], m = o.doigts ? o.doigts[i][0] : pol(R + .023, q0, z + (o.sl || 0)); M.push(m); let J;
       if (o.doigts) J = o.doigts[i]; else if (o.libre && i === 0) { J = [m]; for (const s of o.libre) J.push(add(J[J.length - 1], nor(s), .026)); }
       else { let q = q0 + .3; while (len(sub(pol(r, q, z), m)) < LA[i] && q < q0 + 3) q += .01; const a = LD[i] / r; J = [m, pol(r + .002, q, z), pol(r, q + a * .34, z), pol(r, q + a * .67, z), pol(r, q + a, z)]; }
-      const b = boudin(J, 7, t => rf * (1.02 - .05 * Math.sin(t * 3.1) + .02 * t)), n = b.Q.length - 1; JJ.push(b.Q); F.push(b);
+      const b = boudin(J, 12, t => rf * (1.02 + .03 * Math.sin(t * 3.1))), n = b.Q.length - 1; JJ.push(b.Q); F.push(b);
       const e = b.Q[n], ax = nor(sub(e, b.Q[n - 1])), c = o.doigts ? sub(b.Q[n - 2], add(b.Q[n - 4], sub(e, b.Q[n - 4]), .5)) : o.libre && i === 0 ? v(-1, .3, 0) : v(e[0], e[1], 0), nn = nor(add(c, ax, -dot(c, ax))); ongles.push({ p: add(e, ax, .002), n: nn, ax, s: rf * .43 });
     }
     // paume : une seule masse ronde, comme un petit coussin
     const mid = nor(o.dos), W0 = add(M[1], mid, .057), tr = nor(sub(M[0], M[2])), P = M.map((m, i) => os(m, add(W0, tr, .012 - i * .012), .0205, .0262)), po = os(add(W0, mid, -.026), add(W0, mid, .004), .0335, .0325);
     // pouce : une base charnue qui sort de la paume, un seul coude, un bout bien rond
-    const T = boudin(o.pouce, 8, t => RP * (1.12 - .2 * Math.sin(Math.min(1, t * 1.25) * 3.1416) * .55 - .04 * t)), n = T.Q.length - 1, te = T.Q[n], ta = nor(sub(te, T.Q[n - 1])), tc = o.on || v(te[0], te[1], 0), tn = nor(add(tc, ta, -dot(tc, ta))); ongles.push({ p: add(te, ta, .001), n: tn, ax: ta, s: RP * .47 });
+    const T = boudin(o.pouce, 16, t => RP * (1.1 - .1 * t + .02 * Math.sin(t * 3.1))), n = T.Q.length - 1, te = T.Q[n], ta = nor(sub(te, T.Q[n - 1])), tc = o.on || v(te[0], te[1], 0), tn = nor(add(tc, ta, -dot(tc, ta))); ongles.push({ p: add(te, ta, .001), n: tn, ax: ta, s: RP * .47 });
     const eminence = os(add(W0, mid, -.012), add(o.pouce[0], sub(o.pouce[1], o.pouce[0]), .25), .0275, .0245);
-    const f0 = p => { let d = P[0](p); for (let i = 1; i < N; i++) d = smin(d, P[i](p), .027); d = smin(d, po(p), .034); d = smin(d, eminence(p), .03); let g = F[0](p); for (let i = 1; i < N; i++) g = smin(g, F[i](p), .0065); d = smin(d, g, .02); return smin(d, T(p), .014); };
-    // fossettes : un petit creux tout doux à la base de chaque doigt, comme sur une main d'enfant
-    let nb = nor(cro(tr, mid)); if (M.reduce((s, m, i) => s + dot(nb, sub(m, JJ[i][JJ[i].length - 1])), 0) < 0) nb = nb.map(x => -x);
-    const FO = M.map(m => { let p = add(add(m, mid, .02), nb, .05); for (let i = 0; i < 24; i++) p = add(p, nb, -Math.max(-.01, f0(p)) * .8); return p; });
-    const f = p => { let d = f0(p); if (d < .02 && d > -.02) for (const c of FO) { const x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2], q = x * x + y * y + z * z; if (q < 4e-4) d += .0036 * Math.exp(-q / 4.6e-5); } return d; };
+    const f = p => { let d = P[0](p); for (let i = 1; i < N; i++) d = smin(d, P[i](p), .03); d = smin(d, po(p), .034); d = smin(d, eminence(p), .03); let g = F[0](p); for (let i = 1; i < N; i++) g = smin(g, F[i](p), .0045); d = smin(d, g, .017); return smin(d, T(p), .009); };
     const pts = [W0, add(W0, mid, .01), ...M, ...T.Q, ...JJ.flat()];
     const rose = [...JJ.map(Q => [Q[Q.length - 1], .02]), [te, .022]];
     return { f, pts, ongles, rose, W: W0, mid };
@@ -61,7 +57,7 @@ const creeMains = ((W) => {
   let sk, nl, trait; const build = o => {
     sk ||= W.peau(); nl ||= W.std({ color: '#ffc7ae', rug: .3 });
     const s = pose(o), g = new THREE.Group(), m = new THREE.Mesh(mesh(s), sk); m.userData.live = 1; m.frustumCulled = false; W.ink(m, 2.2); g.add(m);
-    for (const q of s.ongles) { let p = q.p; for (let i = 0; i < 12; i++) p = add(p, q.n, -s.f(p)); const n = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), nl), M = new THREE.Matrix4().makeBasis(new THREE.Vector3(...cro(q.n, q.ax)), new THREE.Vector3(...q.n), new THREE.Vector3(...q.ax)); n.quaternion.setFromRotationMatrix(M); n.scale.set(q.s, .0022, q.s * 1.05); n.position.set(...add(p, q.n, -.0004)); n.frustumCulled = false; g.add(n); }
+    // pas d'ongles : des bouts de doigts tout ronds, juste un peu rosés
     g.userData = { W: new THREE.Vector3(...s.W), mid: new THREE.Vector3(...s.mid), tri: m.geometry.index.count / 3 }; return g;
   };
   return { build, teinte(p, o) { sk ||= W.peau(); nl ||= W.std({ color: '#ffc7ae', rug: .3 }); sk.color.set(p); nl.color.set(o); nl.visible = p !== o; } };
@@ -114,12 +110,12 @@ const creeGear = ((W, Mains) => {
     return { holder, pose, at, F, fait };
   }
   // canne : l'index et le majeur devant le pied du moulinet, les deux autres derrière, le pouce couché dessus vers la pointe
-  const PR = { R: GR, q0: 2.55, sl: 0, zs: [-.002, -.0605, -.0945], dq: [0, 0, -.04], dos: [.02, .45, -.86], pouce: [[-.032, .036, -.08], [-.019, .049, -.056], [-.002, .0465, -.033], [.006, .0385, -.006]] };
+  const PR = { R: GR, q0: 2.55, sl: 0, zs: [-.002, -.0605, -.0945], dq: [0, 0, -.04], dos: [.02, .45, -.86], pouce: [[-.034, .034, -.082], [-.022, .049, -.058], [-.004, .049, -.03], [.006, .0385, .002]] };
   const rhM = new THREE.Matrix4();
   // manivelle : pincée du bout des doigts, pouce d'un côté, index et majeur de l'autre, les deux derniers repliés sans toucher
   // (x : vers nous, y : vers le haut, z : vers le moulinet, en mm)
-  const mm = l => l.map(p => p.map(x => x / 1000)), KN = { R: .0148, dem: .0135, dz: -.013, tour: [.38, .7, .55], q0: 0, zs: [0, 0, 0], dos: [.88, -.2, -.4], pouce: mm([[62, 8, -50], [55, 6, -26], [42, 6, -6], [24, 6, 8]]), doigts: [
-    [[18, 46, -40], [-16, 54, -20], [-34, 36, -2], [-22, 14, 6]], [[18, 32, -68], [-24, 40, -54], [-44, 20, -36], [-26, 0, -20]], [[22, 14, -92], [-10, 16, -90], [-26, -6, -82], [-8, -20, -74]]].map(mm) }, kRel = new THREE.Matrix4().makeBasis(new V3(0, 0, -1), new V3(0, 1, 0), new V3(-1, 0, 0));
+  const mm = l => l.map(p => p.map(x => x / 1000)), KN = { R: .0148, dem: .0135, dz: -.013, tour: [.38, .7, .55], q0: 0, zs: [0, 0, 0], dos: [.88, -.2, -.4], pouce: mm([[62, 2, -50], [60, -3, -26], [47, -2, -4], [26, 5, 9]]), doigts: [
+    [[20, 46, -38], [-12, 53, -20], [-31, 37, -4], [-23, 14, 7]], [[20, 32, -70], [-16, 40, -57], [-39, 22, -41], [-27, -2, -25]], [[23, 14, -96], [-8, 17, -94], [-26, -3, -87], [-12, -20, -79]]].map(mm) }, kRel = new THREE.Matrix4().makeBasis(new V3(0, 0, -1), new V3(0, 1, 0), new V3(-1, 0, 0));
   // talon : l'autre main, en miroir, derrière la première
   const BT = { ...PR, R: .018, zs: [.03, -.003, -.035], pouce: PR.pouce.map(([x, y, z]) => [x, y + .0015, z + .03]) }, btM = new THREE.Matrix4().makeScale(-1, 1, 1).setPosition(0, 0, -.2);
   const RH = hand({ tient: PR, lache: { ...PR, libre: [[.05, -.55, .8], [.25, -.5, .8], [.5, -.3, .8]] } }), LH = hand({ tourne: KN, talon: BT });
