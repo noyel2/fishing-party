@@ -7,9 +7,9 @@ export function heros(n0 = 0) {
   const m = matiere({ perso: 1 }), G = new THREE.Group(), pc = (f, par = G, p = [0, 0, 0]) => { const L = new Lot(); f(L); const o = new THREE.Mesh(L.geo(), m); o.receiveShadow = true; o.position.set(...p); par.add(o); return o; };
   const ombre = o => { const s = o.geometry.attributes.aS, n = o.geometry.attributes.normal; for (let i = 0; i < s.count; i++) s.setW(i, .62 + .38 * lisse(-1, .5, n.getY(i))); return o; };
   // les morceaux articulés ; habille() change les formes, jamais le mouvement
-  const vide = () => {}, corps = pc(vide), tete = pc(vide, G, [0, .75, 0]), bras = [1, -1].map(s => pc(vide, G, [s * .215, .7, 0])), jambes = [1, -1].map(s => pc(vide, G, [s * .11, .37, 0])), yeux = pc(vide, tete), visage = pc(vide, tete), mou = pc(vide, tete); let os = PERSOS[n0];
-  const deja = new Map(), met = (o, f, i = '') => { const c = H.n + ':' + noms.get(o) + i; if (!deja.has(c)) { const L = new Lot(); L.k = 3; f(L); o.geometry = L.geo(); ombre(o); deja.set(c, o.geometry); } o.geometry = deja.get(c); }, noms = new Map([[corps, 'c'], [tete, 't'], ...bras.map(b => [b, 'b']), ...jambes.map(j => [j, 'j']), [yeux, 'y'], [visage, 'v'], [mou, 'm']]);
-  const tetes = (v = os.vis) => { H.v = v; const f = os.face, V = VISAGES[v]; met(yeux, L => L.dans([0, -f.y, 0], [0, 0, 0], 1, L => V.yeux(L, f)), v); met(visage, L => { V.reste(L, f); if (!L.nb) L.sph(.001, '#000', [0, .3, 0], { n: 4 }); }, v); };
+  const vide = () => {}, corps = pc(vide), tete = pc(vide, G, [0, .75, 0]), bras = [1, -1].map(s => pc(vide, G, [s * .215, .7, 0])), jambes = [1, -1].map(s => pc(vide, G, [s * .11, .37, 0])), yeux = pc(vide, tete), visage = pc(vide, tete), clins = [pc(vide, tete), pc(vide, tete)], mou = pc(vide, tete); let os = PERSOS[n0];
+  const deja = new Map(), met = (o, f, i = '') => { const c = H.n + ':' + noms.get(o) + i; if (!deja.has(c)) { const L = new Lot(); L.k = 3; f(L); o.geometry = L.geo(); ombre(o); deja.set(c, o.geometry); } o.geometry = deja.get(c); }, noms = new Map([[corps, 'c'], [tete, 't'], ...bras.map(b => [b, 'b']), ...jambes.map(j => [j, 'j']), [yeux, 'y'], [visage, 'v'], [clins[0], 'k'], [clins[1], 'l'], [mou, 'm']]);
+  const tetes = (v = os.vis) => { H.v = v; const f = os.face, V = VISAGES[v]; met(yeux, L => L.dans([0, -f.y, 0], [0, 0, 0], 1, L => V.yeux(L, f)), v); clins.forEach((o, i) => { o.visible = !!V.clin && !i; if (V.clin) met(o, L => L.dans([0, -f.y, 0], [0, 0, 0], 1, L => V.clin[i](L, f)), v); }); met(visage, L => { V.reste(L, f); if (!L.nb) L.sph(.001, '#000', [0, .3, 0], { n: 4 }); }, v); };
   const habille = n => { const p = PERSOS[H.n = n]; met(corps, p.corps); met(tete, p.tete); bras.forEach((o, i) => met(o, L => p.bras(L, i ? -1 : 1), i)); jambes.forEach(o => met(o, p.jambe)); os = p; tetes();  mou.visible = !!p.mou; if (p.mou) { met(mou, p.mou.f); (p.mou.ou === 'c' ? corps : tete).add(mou); mou.position.set(...p.mou.p); } };
   // la course : petits pas très vifs, buste penché, bras qui pompent, tête souple, freinage en glissade
   let ba = 0, ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, n: 0, v: 0, tetes, habille, x: 0, y: 0, z: 0, cap: 0, pied: 0,
@@ -20,7 +20,12 @@ export function heros(n0 = 0) {
       const but = al * .4 - frein * .45; vp += ((but - pen) * 190 - vp * 15) * dt; pen += vp * dt; rou += (Math.max(-.32, Math.min(.32, -vir * .045 * al)) - rou) * E(12); tw = Math.sin(ph) * al;
       const r = Math.sin(t * 1.9) * (1 - al), haut = (.5 - .5 * Math.cos(ph * 2)) * .07 * al, ecr = Math.cos(ph * 2) * .028 * al;
       // clins d'œil, et ce qui pend ou remue : pompon, tresses, queue
-      const ci = (t + Math.sin(t * .31) * 1.3) % 3.7, fe = ci < .16 ? Math.sin(ci / .16 * Math.PI) : 0; yeux.position.y = os.face.y; yeux.scale.y = 1 - fe * .92;
+      const V = VISAGES[H.v], bat = c => c > 0 && c < .16 ? Math.sin(c / .16 * Math.PI) : 0; let fe;
+      if (V.clin) { // une mimique de temps en temps ; les battements de paupières n'arrivent jamais pendant
+        const [P, d] = V.tempo, c = (t + P * .6) % P, w = lisse(0, .1, c) * (1 - lisse(d, d + .12, c)); fe = bat(c - d - (P - d) * .4) + bat(c - d - (P - d) * .8);
+        clins.forEach(o => { o.position.y = os.face.y; }); clins[0].scale.y = Math.max(.08, 1 - Math.max(w, fe * .92)); clins[0].visible = w < .7; clins[1].visible = w >= .7; }
+      else fe = bat((t + Math.sin(t * .31) * 1.3) % 3.7);
+      yeux.position.y = os.face.y; yeux.scale.y = 1 - fe * .92;
       if (os.mou) { const q = os.mou.ou === 'c'; ba += ((-vp * .05 - al * (q ? .28 : .34) + Math.cos(ph * 2) * .1 * al) - ba) * E(9); mou.rotation.set(q ? -ba * .6 : ba * .8, q ? Math.sin(t * 2.3) * .22 * (1 - al) + tw * .3 : 0, q ? 0 : -rou * .6 + tw * .06 + Math.sin(t * 1.3) * .02); }
       jambes.forEach((j, i) => { const f = ph + (i ? Math.PI : 0), s = Math.sin(f), c = Math.cos(f); j.rotation.set(-s * 1.05 * al - pen * .55, 0, 0); j.position.set((i ? -1 : 1) * .1, os.ha + (.5 + .5 * c) ** 2 * .11 * al + haut * .35, -s * .03 * al); });
       bras.forEach((b, i) => { const k = i ? 1 : -1, s = Math.sin(ph) * k; b.rotation.set(-s * 1.15 * al - al * .35 - frein * .5, 0, (i ? -1 : 1) * (.24 + al * .16 + frein * .5 + r * .025)); b.position.set((i ? -1 : 1) * os.ep[0], os.ep[1] + haut, 0); });
