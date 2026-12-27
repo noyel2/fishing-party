@@ -49,7 +49,7 @@ export const CASCADE = [-28.2, 5.1]; // d'où tombe l'eau de la mare
 export function haut(x, z) {
   const d = lac(x, z); if (d < 0) return .1 * Math.max(d, -1) - 1.3 * lisse(-.3, -4.5, d);
   const c = lisse(.2, -.25, chemin(x, z)), la = sableux(x, z), bord = la + .16 * Math.sin(x * 1.3 + z * .9); let h = .1 * lisse(0, 1, d) + .2 * lisse(bord - .2, bord + .24, d) * (1 - c * .55);
-  const ne = neige(x, z); if (ne > 0) h += ne * (.1 * lisse(-.12, .06, d) + .16 * lisse(bord - .25, bord + .5, d)); else if (la > 1.3) h += .12 * lisse(.4, la, d) * (la - 1.25) / 3.3;
+  const ne = neige(x, z); if (ne > 0) h += ne * (.1 * lisse(0, .8, d) + .16 * lisse(bord - .25, bord + .5, d)); else if (la > 1.3) h += .12 * lisse(.4, la, d) * (la - 1.25) / 3.3;
   const mo = ne > 0 || x < -18 && z < -4 ? monde(x, z) : -1; h += lisse(5, 15, d) * lisse(3, -7, z) * (1 - .82 * lisse(-1.5, 2.5, mo)) * (2.3 + .8 * Math.sin(x * .33 + 1) + .5 * Math.sin(x * .7 + z * .3)); h += .1 * lisse(2, 5, d) * Math.sin(x * .55 + 1) * Math.sin(z * .5);
   // les bords du monde montent en collines ; une butte porte la cascade
   if (z > -6) { const m = monde(x, z); if (m < 0) h += lisse(.8, 12, -m) * lisse(-6, 3, z) * lisse(1.5, 7, d) * (2 + .6 * Math.sin(x * .4) + .5 * Math.sin(z * .37)); }

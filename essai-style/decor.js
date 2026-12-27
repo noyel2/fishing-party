@@ -5,7 +5,7 @@ export const BOIS = ['#c98b4f', '#c08045', '#d29a5e'], TRONC = '#7d4f30', VERT =
 export const HEURTE = []; // [x, z, rayon]
 export const heurte = (x, z, r, m = 0, haut = 0) => HEURTE.push(Object.assign([x, z, r], { m, haut })); // m, pour la voiture : 0 dur, 1 feuillage qu'on traverse, 2 petit objet qu'on saute
 export function feuillu(L, x, z, s, c, t = 0, n = 32) {
-  if (neige(x, z) > .4) return sapin(L, x, z, s, '#2f6f62', 12);
+  if (neige(x, z) > .4) return sapin(L, x, z, s, '#2f6f62');
   if (chemin(x, z) < .5 * s || lac(x, z) < .5) return;
   heurte(x, z, .34 * s); L.dans([x, haut(x, z) - .05, z], [0, t, 0], s, L => {
     L.tour([[.34, 0], [.22, .12], [.17, .5], [.16, 1.1], [.2, 1.5], [0, 1.6]], TRONC, { q: .7, n: 12, k: 2, c2: '#95613a' });
@@ -14,14 +14,14 @@ export function feuillu(L, x, z, s, c, t = 0, n = 32) {
 }
 export function sapin(L, x, z, s, c = '#2c7a4c', n = 22) {
   if (chemin(x, z) < s || lac(x, z) < .8) return;
-  heurte(x, z, .96 * s); const ne = neige(x, z) > .4; if (ne) { c = ['#2f6f62', '#28635f', '#3a7a68'][Math.abs(Math.round(x * 7 + z * 3)) % 3]; n = Math.max(n, 13); } L.dans([x, haut(x, z) - .05, z], [0, alea() * 6, 0], s, L => {
+  heurte(x, z, .96 * s); const ne = neige(x, z) > .4; if (ne) { c = ['#2f6f62', '#28635f', '#3a7a68'][Math.abs(Math.round(x * 7 + z * 3)) % 3]; n = Math.max(n, 20); } else n = Math.max(n, 18); L.dans([x, haut(x, z) - .05, z], [0, alea() * 6, 0], s, L => {
     L.cyl(.13, .2, .6, TRONC, [0, .28, 0], { q: .7, n: 14 }); const c2 = '#' + new THREE.Color(c).lerp(new THREE.Color('#9fce5a'), .28).getHexString();
-    for (const [y, r, h] of [[.45, .95, 1.05], [1.12, .76, .95], [1.72, .55, .9]]) L.tour([[0, .1], [r * .75, .04], [r, .06], [r * .97, .17], [r * .62, h * .52], [r * .24, h * .88], [0, h]].map(q => [q[0], q[1] + y]), c, { q: .78, n, k: n > 20 ? 2 : 1, c2: ne ? '#5f9a8c' : c2 });
-    // un manteau de neige sur chaque étage
-    if (ne) for (const [y, r, h] of [[.45, .95, 1.05], [1.12, .76, .95], [1.72, .55, .9]]) L.tour([[r * .84, .2], [r * .88, .3], [r * .6, h * .6], [r * .26, h * .93], [0, h + .05]].map(q => [q[0], q[1] + y]), '#eaf3fc', { q: .78, n, k: 1, c2: '#ffffff' });
+    // chaque étage a un bord festonné ; l'hiver, un manteau de neige qui retombe en lobes
+    [[.45, .95, 1.05], [1.12, .76, .95], [1.72, .55, .9]].forEach(([y, r, h], e) => { const w = 6 - e, d = e * 1.3 + x, lobe = a => Math.cos(a * w + d); L.tour([[0, .1], [r * .75, .04], [r, .06], [r * .97, .17], [r * .62, h * .52], [r * .24, h * .88], [0, h]].map(q => [q[0], q[1] + y]), c, { q: .78, n, k: n > 20 ? 2 : 1, c2: ne ? '#5f9a8c' : c2, def: (a, R, Y) => { const b = lisse(.45, 1, R / r); return [R * (1 + .055 * lobe(a) * b), Y - .05 * lobe(a) * b]; } });
+      if (ne) L.tour([[r * .8, .17], [r * .93, .2], [r * .86, .34], [r * .58, h * .62], [r * .26, h * .94], [0, h + .06]].map(q => [q[0], q[1] + y]), '#e4effa', { q: .78, n, k: 1, c2: '#ffffff', def: (a, R, Y) => { const b = lisse(.5, .95, R / r); return [R * (1 + .075 * lobe(a) * b), Y - (.075 * lobe(a) - .03) * b]; } }); });
   });
 }
-export function rocher(L, x, z, s, c = '#8f8a86') { if (lac(x, z) > 0) heurte(x, z, .5 * s, s < 1.05 ? 2 : 0, .5 * s); L.dans([x, haut(x, z), z], [0, alea() * 6, 0], s, L => L.boules([[0, .16, 0, .42, .8], [.34, .1, .12, .28, .8], [-.26, .08, .2, .26, .8]], .16, c, { q: .62, n: 26, c2: neige(x, z) > .4 ? '#ffffff' : '#b9b2a6' })); }
+export function rocher(L, x, z, s, c = '#8f8a86') { if (lac(x, z) > 0) heurte(x, z, .5 * s, s < 1.05 ? 2 : 0, .5 * s); L.dans([x, haut(x, z), z], [0, alea() * 6, 0], s, L => { const ne = neige(x, z) > .4, A = new THREE.Color(c), B = new THREE.Color('#ffffff'); L.boules([[0, .16, 0, .42, .8], [.34, .1, .12, .28, .8], [-.26, .08, .2, .26, .8]], .16, ne ? (x, y, z) => A.clone().lerp(B, lisse(.2, .27, y + .05 * Math.sin(x * 9 + z * 5))) : c, { q: .62, n: ne ? 30 : 26, c2: '#b9b2a6' }); }); }
 // la place exacte d'un objet posé de travers : des ronds, donnés dans son repère à lui
 export const ronds = (x, z, a, s, L, m = 0) => { for (const [u, v, q] of L) heurte(x + (Math.cos(a) * u + Math.sin(a) * v) * s, z + (Math.cos(a) * v - Math.sin(a) * u) * s, q * s, m); }, buisson = (x, z, s) => ronds(x, z, x, s, [[0, 0, .52], [.45, .1, .4], [-.42, .05, .42], [.05, .38, .4]], 1);
 export const DOUX = []; // herbes, fleurs et roseaux : on marche dedans
@@ -104,7 +104,7 @@ function comptoir(L, e) {
 }
 
 // un buisson tout prêt
-export function touffu(L, x, z, s, c, n = 24, c2 = '#8fbd4a') { if (chemin(x, z) < .6 * s) return; buisson(x, z, s); L.dans([x, haut(x, z) - .06, z], [0, x, 0], s, L => L.boules([[0, .4, 0, .5], [.45, .3, .1, .36], [-.42, .32, .05, .38], [.05, .32, .38, .36]], .2, c, { q: .78, n, c2 })); }
+export function touffu(L, x, z, s, c, n = 26, c2 = '#8fbd4a') { if (chemin(x, z) < .6 * s) return; n = Math.max(n, 26); buisson(x, z, s); L.dans([x, haut(x, z) - .06, z], [0, x, 0], s, L => L.boules([[0, .4, 0, .5], [.45, .3, .1, .36], [-.42, .32, .05, .38], [.05, .32, .38, .36]], .2, c, { q: .78, n, c2 })); }
 export const VERTS = VERT;
 export function decor() {
   graine(11); HEURTE.length = 0; const L = new Lot(), { x: px, w, z0, z1, y } = PONT;

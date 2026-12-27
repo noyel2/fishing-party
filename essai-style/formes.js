@@ -13,6 +13,11 @@ function soude(g) { const p = g.attributes.position, n = g.attributes.normal, m 
 const BOIS = new Set(['#c98b4f', '#c08045', '#d29a5e', '#7d4f30', '#96602f', '#a56b38', '#b87a42', '#c28748', '#d9a566', '#e2b67c', '#8a5230', '#6b3a22']), PEINT = new Set(['#cf4430', '#d94f36', '#b93a29', '#2f8088']), MUR = new Set(['#f1dfbd', '#a8a098', '#b7a698', '#8c7c72', '#8f8a86']);
 const sombre = c => { const k = new THREE.Color(c).getHSL({}, THREE.SRGBColorSpace); return k.l < .42 && k.h > .36; };
 const genre = (c, o) => o.t || (BOIS.has(c) ? [1, .62, .34] : PEINT.has(c) ? [1, .5, .13] : MUR.has(c) ? [2, c === '#f1dfbd' ? 3 : 1, .8] : (o.q || 0) >= .77 && typeof c === 'string' ? [2, sombre(c) ? 2 : 0, 1] : [0, 1, 0]);
+// déforme un tour de potier selon l'angle : racines, branches, neige qui retombe (def : angle, rayon, hauteur → rayon, hauteur)
+function deforme(g, def, m) {
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(x, z), [r, y] = def(a, Math.hypot(x, z), p.getY(i)); p.setXYZ(i, Math.sin(a) * r, y, Math.cos(a) * r); }
+  g.computeVertexNormals(); const N = g.attributes.normal, d = p.count - m; for (let j = 0; j < m; j++) { v.set(N.getX(j) + N.getX(d + j), N.getY(j) + N.getY(d + j), N.getZ(j) + N.getZ(d + j)).normalize(); N.setXYZ(j, v.x, v.y, v.z); N.setXYZ(d + j, v.x, v.y, v.z); } return g;
+}
 export class Lot {
   constructor() { this.fin = 1; this.p = []; this.n = []; this.c = []; this.s = []; this.t = []; this.r = []; this.nb = 0; this.i = []; this.T = new THREE.Matrix4(); }
   dans(p = [0, 0, 0], r = [0, 0, 0], s = 1, f) { const old = this.T.clone(); this.T.multiply(M.compose(P.set(...p), Q.setFromEuler(E.set(...r)), S.set(s, s, s))); f(this); this.T.copy(old); return this; }
@@ -41,7 +46,9 @@ export class Lot {
   cyl(a, b, h, c, p, o = {}) { return this.tour([[0, 0], [b - .02, 0], [b, .02], [a, h - .02], [a - .02, h], [0, h]].map(q => [q[0], q[1] - h / 2]), c, { doux: 0, n: o.n || 22, ...o, p }); }
   tore(R, r, c, p, o = {}) { return this.add(new THREE.TorusGeometry(R, r, this.f(10), this.f(o.n || 30), o.arc || TAU), c, { ...o, p }); }
   // tour de potier
-  tour(pts, c, o = {}) { let q = pts.map(a => new THREE.Vector2(Math.max(a[0], .0001), a[1])); if (o.doux !== 0) q = new THREE.CatmullRomCurve3(q.map(a => new THREE.Vector3(a.x, a.y, 0)), false, 'catmullrom', .35).getPoints(Math.round(pts.length * (o.k || this.k || 4) * (this.fin === 1 ? 1 : Math.min(1, this.fin * 1.15)))).map(a => new THREE.Vector2(Math.max(a.x, .0001), a.y)); return this.add(new THREE.LatheGeometry(q, this.f(o.n || 30)), c, o); }
+  tour(pts, c, o = {}) { let q = pts.map(a => new THREE.Vector2(Math.max(a[0], .0001), a[1])); if (o.doux !== 0) q = new THREE.CatmullRomCurve3(q.map(a => new THREE.Vector3(a.x, a.y, 0)), false, 'catmullrom', .35).getPoints(Math.round(pts.length * (o.k || this.k || 4) * (this.fin === 1 ? 1 : Math.min(1, this.fin * 1.15)))).map(a => new THREE.Vector2(Math.max(a.x, .0001), a.y)); const g = new THREE.LatheGeometry(q, this.f(o.n || 30)); return this.add(o.def ? deforme(g, o.def, q.length) : g, c, o); }
+  // une surface libre : F(u, v) donne le point, u et v de 0 à 1
+  nappe(F, nu, nv, c, o = {}) { const P = [], I = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { P.push(...F(i / nu, j / nv)); if (i < nu && j < nv) { const a = i * (nv + 1) + j; I.push(a, a + nv + 1, a + 1, a + 1, a + nv + 1, a + nv + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals(); return this.add(g, c, o); }
   tube(pts, r, c, o = {}) { const k = new THREE.CatmullRomCurve3(pts.map(a => new THREE.Vector3(...a))); return this.add(new THREE.TubeGeometry(k, this.f(o.k || 20), r, this.f(o.n || 10)), c, o); }
   // boules fondues ensemble : feuillages, rochers, nuages
   boules(B, k, c, o = {}) {
