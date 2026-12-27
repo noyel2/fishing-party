@@ -1,6 +1,7 @@
 // Ce qui bouge dans les nouveaux lieux : le moulin, la cascade, le phare, le feu, les lucioles, les mouettes, le coffre de l'îlot,
 // les glaçons et les pingouins du lac gelé, l'aurore.
 import { KN, ileDe, terreN } from './nuees.js';
+import { KV, VOLC, CAMP, NIDV, CERCLE, orgue, hautV } from './braise.js';
 import { THREE, Lot, TAU, clamp, lisse } from './formes.js';
 import { haut, lac, neige, ILES, CASCADE, LAGON, MARE, GLACE } from './terrain.js';
 import { decorLeger, U } from './rendu.js';
@@ -19,7 +20,9 @@ export const NOMS = [// l'ordre ne change jamais : les parties sauvées retienne
   // tout au fond (le 2 : seulement dans la Cité)
   ['La Cité sous la mer', 'Une ville entière, au sec sous ses bulles. Ici, l’eau est au plafond.', (x, z) => x > -596 && z > 10, 2], ['La grande place', 'Une statue avec trois yeux et une canne à pêche. Tiens, tiens.', (x, z) => Math.hypot(x + 600, z) < 9, 2], ['Le marché aux amphores', 'Tout est cassé, donc tout est en promotion.', (x, z) => Math.hypot(x + 621, z + 3) < 8, 2], ['Le petit théâtre', 'La pièce dure depuis deux mille ans. Il y a un entracte.', (x, z) => Math.hypot(x + 578.5, z + 3) < 8, 2], ['Le jardin de corail', 'Ça pousse sans arrosoir.', (x, z) => Math.hypot(x + 614, z - 18.5) < 7, 2], ['Le temple de la Reine', 'Parle doucement. Elle habite juste au-dessus.', (x, z) => Math.hypot(x + 600, z + 23.5) < 8, 2], ['Le puits sans fond', 'Le seul puits qu’on n’a jamais fini de creuser.', (x, z) => Math.hypot(x + 579.5, z + 24) < 6.5, 2],
   // là-haut (le 3 : seulement au-dessus des nuages)
-  ...[['pre', 'Le pré aux moutons', 'Ils ne volent pas. Ils refusent d’en parler.'], ['hameau', 'Le hameau des Moulins', 'Ils moulent le vent, très fin.'], ['source', 'La source suspendue', 'L’eau tombe dans les nuages. Voilà d’où vient la pluie.'], ['verger', 'Le verger rose', 'Ici, c’est toujours le printemps.'], ['etoiles', 'L’île aux Étoiles', 'Fais un vœu. Elles sont déjà tombées.']].map(([k, n, d]) => [n, d, (x, z) => ileDe(x - KN, z) === k && terreN(x - KN, z) > 1.2, 3])];
+  ...[['pre', 'Le pré aux moutons', 'Ils ne volent pas. Ils refusent d’en parler.'], ['hameau', 'Le hameau des Moulins', 'Ils moulent le vent, très fin.'], ['source', 'La source suspendue', 'L’eau tombe dans les nuages. Voilà d’où vient la pluie.'], ['verger', 'Le verger rose', 'Ici, c’est toujours le printemps.'], ['etoiles', 'L’île aux Étoiles', 'Fais un vœu. Elles sont déjà tombées.']].map(([k, n, d]) => [n, d, (x, z) => ileDe(x - KN, z) === k && terreN(x - KN, z) > 1.2, 3]),
+  // sur l'Île-Volcan (le 4)
+  ...[['Le camp du matin', 'Le feu fume, et il y a deux tasses.', (x, z) => Math.hypot(x - CAMP[0], z - CAMP[1]) < 4], ['Le nid des braisons', 'Ils sont tout chauds, et très curieux.', (x, z) => Math.hypot(x - NIDV[0], z - NIDV[1]) < 4], ['Les Grandes Orgues', 'Elles jouent quand la terre a chaud.', (x, z) => orgue(x, z) > 1 || Math.hypot(x - 18, z + 7) < 3], ['Le cercle des Dix', 'Dix pierres. Trois marques au sol. Quelque chose s’est posé ici.', (x, z) => Math.hypot(x - CERCLE[0], z - CERCLE[1]) < CERCLE[2]], ['Le bord du cratère', 'Il respire. Doucement, par le nez.', (x, z) => z < -17 && hautV(x, z) > 7]].map(([n, d, f]) => [n, d, (x, z) => VOLC(x) && f(x - KV, z), 4])];
 export function vie(S) {
   const m = decorLeger(), G = new THREE.Group(), pc = (f, p, par = G) => { const L = new Lot(); f(L); const o = new THREE.Mesh(L.geo(), m); o.position.set(...p); par.add(o); return o; }; S.add(G);
   // les ailes du moulin

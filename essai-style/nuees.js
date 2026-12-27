@@ -1,7 +1,7 @@
 // La forme des Îles du Ciel : six îles qui flottent en rond autour d'un grand lac de nuages, et un îlot caché.
 // Elles sont posées très loin à l'ouest de la carte (x < -1050). « lac » y veut dire nuage : c'est là qu'on lance.
 import { THREE, clamp, lisse } from './formes.js';
-export const KN = -1200, CIEL = x => x < -1050, ZN = [KN - 68, -64, 128]; // la petite image des distances : coin, taille
+export const KN = -1200, CIEL = x => x < -1050 && x > -1400, ZN = [KN - 68, -64, 128]; // la petite image des distances : coin, taille
 // centre, rayon, allongement en x puis en z, et de quoi faire onduler le bord
 export const IN = { quai: [2, 28.6, 10.2, 1.4, .95, 1], pre: [-30, 10, 12.6, 1, 1.18, 2.6], hameau: [-21, -22, 12.6, 1.24, .96, .5], source: [10, -34, 11.4, 1.22, .98, 4], verger: [34, -11, 11.4, .98, 1.2, 1.9], etoiles: [31, 19, 8.6, 1.08, 1, 3.3], nid: [-52, -7, 3.7, 1.1, 1, 5] };
 export const NOMI = Object.keys(IN), LN = [2, -2, 31, 28]; // le lac de nuages : un grand ovale
