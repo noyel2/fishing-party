@@ -14,7 +14,7 @@ const LIEUX = [
   { t: ['Le bois', 'des Lucioles'], p: [-31, 26], c: [-28, 15], e: 'marais', n: 0 }, { t: ['Le moulin'], p: [13.6, -1.2], c: [14.4, 8], e: 0, n: 5, m: 1 },
   { t: ['La plage'], p: [48, 5], c: [30, 13], e: 'mer', n: 2 }, { t: ['Le lagon'], p: [43, 42], c: [25, 33], e: 'lagon', n: 1 }, { t: ['L’îlot'], p: [47, 21.4], c: [46.5, 14.5], e: 'mer', n: 6, m: 1 }, { t: ['Le grand', 'large'], p: [68, 11], c: [74, 8], e: 'large', n: 7 },
   { t: ['Les champs'], p: [-14, 45], c: [4, 51], e: 'etang', n: 9 }, { t: ['La côte des Marées'], p: [-6, 66], c: [-15, 74], e: 'mer', n: 10 }, { t: ['Le marais', 'du manoir'], p: [-62, 71], c: [-60, 58], e: 'marais', n: 11 }, { t: ['Le bois', 'profond'], p: [-73, 25], c: [-66, 12], e: 'marais', n: 12 },
-  { t: ['Les séracs'], p: [-72, -19], c: [-71, -34], e: 'glace', n: 13 }, { t: ['Le Vieux Pic'], p: [-17, -61], c: [-14, -74], e: 0, n: 14 }, { t: ['Les pierres', 'du cap'], p: [66, -40], c: [44, -37], e: 'mer', n: 15 }, { t: ['Le canyon'], p: [30, -93], c: [27, -77], e: 'riviere', n: 16 }];
+  { t: ['Les séracs'], p: [-72, -19], c: [-71, -34], e: 'glace', n: 13 }, { t: ['Le Vieux Pic'], p: [-17, -61], c: [-14, -74], e: 0, n: 14 }, { t: ['Les pierres', 'du cap'], p: [66, -40], c: [44, -37], e: 'mer', n: 15 }, { t: ['Le canyon'], p: [30, -93], c: [27, -77], e: 'canyon', n: 16 }];
 export function plan(W, G, moi, LI) {
   const $ = i => document.getElementById(i), bes = $('bes'), C = new THREE.Group(), feuille = document.createElement('canvas'), fond = document.createElement('canvas'); C.matrixAutoUpdate = false; C.visible = false; LI.rac.add(C);
   const L = .36, H = L * HP / LP; let g = null, tex = null, choisi = -1;

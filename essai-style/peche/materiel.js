@@ -43,12 +43,13 @@ const Mat = (() => {
   };
   const DIVERS = {
     aimant: { n: 'Aimant de pêche', p: 60, d: 'Il remonte tout ce qui est en fer au fond de l’eau.' }, mouche: { n: 'Soie et mouches', p: 180, d: 'La pêche à la mouche : du rythme et de la douceur.' }, velo: { n: 'Bicyclette', p: 520, d: 'Ou fais-la réparer avec des pièces trouvées à l’aimant.' }, aimant2: { n: 'Gros aimant', p: 0, d: '' }, ballon: { n: 'Montgolfière', p: 0, d: '' }, phare: { n: 'Lampe du phare', p: 0, d: '' },
+    turbo: { n: 'Le turbo', p: 4000, d: 'Pour ta voiture. De quoi sauter par-dessus un ravin.' },
     manteau: { n: 'Le gros manteau', p: 1500, d: 'Bien rembourré. Avec lui, le Lac Gelé est à toi.' },
     sac2: { n: 'Grand sac', p: 110, d: '24 places au lieu de 12.' }, sac3: { n: 'Sac sans fond', p: 1200, d: '60 places. On a perdu un stagiaire dedans.' },
     tube: { n: 'Float tube canard', p: 240, d: 'Pour flotter sur les lacs, étangs et rivières.' }, bateau: { n: 'La Coquille', p: 14000, d: 'Un bateau à moteur. Le lac est à toi, et 10 places de plus.' }, voiture: { n: 'La Citronnette', p: 12000, d: 'Plus rapide qu’à pied, et 20 places dans le coffre.' }, coffre: { n: 'Remorque', p: 900, d: '60 places dans le coffre de la voiture.' },
   };
   const TOUT = { cannes: CANNES, moulinets: MOULINETS, hamecons: HAMECONS, leurres: LEURRES, mouches: MOUCHES, appats: APPATS, divers: DIVERS, detecteurs: DETECTEURS };
-  const D0 = { or: 0, sac: [], malle: [], a: { cannes: ['bambou'], moulinets: ['tictac'], hamecons: ['simple'], leurres: ['grenouille'], mouches: ['seche'], divers: [], detecteurs: [] }, eq: { cannes: 'bambou', moulinets: 'tictac', hamecons: 'simple', leurres: 'grenouille', mouches: 'seche', appats: 'pain', detecteurs: '' }, app: {}, tre: {}, tv: {}, tn: [], papi: [], fouil: 0, lave: 0, tr: {}, ch: 0, pages: [], myst: {}, rig: 'leurre', etg: 2, vues: [], cof: [], port: [], q: {}, obj: 0, pos: null, bat: null, auto: null, vendu: 0, gagne: 0, cle: 0 };
+  const D0 = { or: 0, sac: [], malle: [], a: { cannes: ['bambou'], moulinets: ['tictac'], hamecons: ['simple'], leurres: ['grenouille'], mouches: ['seche'], divers: [], detecteurs: [] }, eq: { cannes: 'bambou', moulinets: 'tictac', hamecons: 'simple', leurres: 'grenouille', mouches: 'seche', appats: 'pain', detecteurs: '' }, app: {}, tre: {}, tv: {}, tn: [], papi: [], fouil: 0, lave: 0, tr: {}, ch: 0, pages: [], myst: {}, rig: 'leurre', etg: 2, vues: [], cof: [], port: [], q: {}, obj: 0, pos: null, bat: null, auto: null, vendu: 0, gagne: 0, cle: 0, pontC: 0, sautC: 0 };
   let S = null; const dit = [];
   function init(s) { S = s; for (const k in D0) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(D0[k])); for (const n of ['a', 'eq']) for (const k in D0[n]) S[n][k] ??= JSON.parse(JSON.stringify(D0[n][k])); }
   const a = (t, k) => t === 'appats' ? k === 'pain' || (S.app[k] || 0) > 0 : S.a[t].includes(k), eq = t => TOUT[t][S.eq[t]] || Object.values(TOUT[t])[0];
