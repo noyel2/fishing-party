@@ -59,6 +59,6 @@ const Boutique = (() => {
     const B = $('eqp'); B.replaceChildren(); const L = [['cannes', 'Canne'], ['moulinets', 'Moulinet'], ...(S.rig === 'aimant' ? [] : [['hamecons', 'Hameçon']]), ...({ leurre: [['leurres', 'Leurre']], mouche: [['mouches', 'Mouche']], bouchon: [['appats', 'Appât']] }[S.rig] || [])].reverse();
     for (const [t, n] of L) { const K = Object.keys(Mat.TOUT[t]).filter(k => Mat.a(t, k)); if (K.length < 2) continue; B.append(el('p', '', n)); const g = el('div'); for (const k of K) { const b = bou(Mat.TOUT[t][k].n + (t === 'appats' && k !== 'pain' ? ' ×' + S.app[k] : ''), () => { S.eq[t] = k; FP.equipe(); save(); Snd.hook(); materiel(); }); b.setAttribute('aria-pressed', S.eq[t] === k); g.append(b); } B.append(g); }
   }
-  return { ouvre, ferme, pas, materiel, get qui() { return qui; }, lie(m) { monde = m; } };
+  return { ouvre, ferme, pas, materiel, ouEst, get qui() { return qui; }, lie(m) { monde = m; } };
 })();
 window.Boutique = Boutique;

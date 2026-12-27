@@ -14,7 +14,7 @@ const BOIS = new Set(['#c98b4f', '#c08045', '#d29a5e', '#7d4f30', '#96602f', '#a
 const sombre = c => { const k = new THREE.Color(c).getHSL({}, THREE.SRGBColorSpace); return k.l < .42 && k.h > .36; };
 const genre = (c, o) => o.t || (BOIS.has(c) ? [1, .62, .34] : PEINT.has(c) ? [1, .5, .13] : MUR.has(c) ? [2, c === '#f1dfbd' ? 3 : 1, .8] : (o.q || 0) >= .77 && typeof c === 'string' ? [2, sombre(c) ? 2 : 0, 1] : [0, 1, 0]);
 export class Lot {
-  constructor() { this.p = []; this.n = []; this.c = []; this.s = []; this.t = []; this.nb = 0; this.i = []; this.T = new THREE.Matrix4(); }
+  constructor() { this.fin = 1; this.p = []; this.n = []; this.c = []; this.s = []; this.t = []; this.nb = 0; this.i = []; this.T = new THREE.Matrix4(); }
   dans(p = [0, 0, 0], r = [0, 0, 0], s = 1, f) { const old = this.T.clone(); this.T.multiply(M.compose(P.set(...p), Q.setFromEuler(E.set(...r)), S.set(s, s, s))); f(this); this.T.copy(old); return this; }
   add(g, col, o = {}) {
     if (!g.index) g = soude(g);
@@ -33,17 +33,19 @@ export class Lot {
     return this;
   }
   bte(w, h, d, c, p, o = {}) { const r = Math.min(o.rr ?? .06, w / 2.01, h / 2.01, d / 2.01); return this.add(new RoundedBoxGeometry(w, h, d, o.seg || (Math.min(w, h, d) < .16 ? 1 : 2), r), c, { use: BOIS.has(c) ? .2 : PEINT.has(c) ? .13 : 0, ...o, p }); }
-  sph(r, c, p, o = {}) { const n = o.n || (r < .08 ? 10 : r < .25 ? 16 : 28); return this.add(new THREE.SphereGeometry(r, n, Math.ceil(n * .7)), c, { ...o, p }); }
-  cap(r, l, c, p, o = {}) { return this.add(new THREE.CapsuleGeometry(r, l, 4, o.n || 12), c, { ...o, p }); }
+  // moins de facettes pour ce qu'on voit toujours de loin (fin < 1)
+  f(n) { return this.fin === 1 ? n : Math.max(Math.min(n, 7), Math.round(n * this.fin)); }
+  sph(r, c, p, o = {}) { const n = this.f(o.n || (r < .08 ? 10 : r < .25 ? 16 : 28)); return this.add(new THREE.SphereGeometry(r, n, Math.ceil(n * .7)), c, { ...o, p }); }
+  cap(r, l, c, p, o = {}) { return this.add(new THREE.CapsuleGeometry(r, l, this.fin < 1 ? 3 : 4, this.f(o.n || 12)), c, { ...o, p }); }
   cyl(a, b, h, c, p, o = {}) { return this.tour([[0, 0], [b - .02, 0], [b, .02], [a, h - .02], [a - .02, h], [0, h]].map(q => [q[0], q[1] - h / 2]), c, { doux: 0, n: o.n || 22, ...o, p }); }
-  tore(R, r, c, p, o = {}) { return this.add(new THREE.TorusGeometry(R, r, 10, o.n || 30, o.arc || TAU), c, { ...o, p }); }
+  tore(R, r, c, p, o = {}) { return this.add(new THREE.TorusGeometry(R, r, this.f(10), this.f(o.n || 30), o.arc || TAU), c, { ...o, p }); }
   // tour de potier
-  tour(pts, c, o = {}) { let q = pts.map(a => new THREE.Vector2(Math.max(a[0], .0001), a[1])); if (o.doux !== 0) q = new THREE.CatmullRomCurve3(q.map(a => new THREE.Vector3(a.x, a.y, 0)), false, 'catmullrom', .35).getPoints(pts.length * (o.k || this.k || 4)).map(a => new THREE.Vector2(Math.max(a.x, .0001), a.y)); return this.add(new THREE.LatheGeometry(q, o.n || 30), c, o); }
-  tube(pts, r, c, o = {}) { const k = new THREE.CatmullRomCurve3(pts.map(a => new THREE.Vector3(...a))); return this.add(new THREE.TubeGeometry(k, o.k || 20, r, o.n || 10), c, o); }
+  tour(pts, c, o = {}) { let q = pts.map(a => new THREE.Vector2(Math.max(a[0], .0001), a[1])); if (o.doux !== 0) q = new THREE.CatmullRomCurve3(q.map(a => new THREE.Vector3(a.x, a.y, 0)), false, 'catmullrom', .35).getPoints(Math.round(pts.length * (o.k || this.k || 4) * (this.fin === 1 ? 1 : Math.min(1, this.fin * 1.15)))).map(a => new THREE.Vector2(Math.max(a.x, .0001), a.y)); return this.add(new THREE.LatheGeometry(q, this.f(o.n || 30)), c, o); }
+  tube(pts, r, c, o = {}) { const k = new THREE.CatmullRomCurve3(pts.map(a => new THREE.Vector3(...a))); return this.add(new THREE.TubeGeometry(k, this.f(o.k || 20), r, this.f(o.n || 10)), c, o); }
   // boules fondues ensemble : feuillages, rochers, nuages
   boules(B, k, c, o = {}) {
     let W = 0; const m = [0, 0, 0]; for (const b of B) { const w = b[3] ** 3; W += w; for (let i = 0; i < 3; i++) m[i] += b[i] * w; } m.forEach((x, i) => m[i] = x / W); if (o.o) m.splice(0, 3, ...o.o);
-    const f = (x, y, z) => { let d = 1e9; for (const b of B) d = smin(d, Math.hypot(x - b[0], (y - b[1]) / (b[4] || 1), z - b[2]) - b[3], k); return d; }, R = Math.max(...B.map(b => Math.hypot(b[0] - m[0], b[1] - m[1], b[2] - m[2]) + b[3])) + .1, n = o.n || 34, g = new THREE.SphereGeometry(1, n, Math.round(n * .66)), p = g.attributes.position, N = g.attributes.normal, e = R * .004;
+    const f = (x, y, z) => { let d = 1e9; for (const b of B) d = smin(d, Math.hypot(x - b[0], (y - b[1]) / (b[4] || 1), z - b[2]) - b[3], k); return d; }, R = Math.max(...B.map(b => Math.hypot(b[0] - m[0], b[1] - m[1], b[2] - m[2]) + b[3])) + .1, n = this.f(o.n || 34), g = new THREE.SphereGeometry(1, n, Math.round(n * .66)), p = g.attributes.position, N = g.attributes.normal, e = R * .004;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let t = R; for (let j = 0; j < 60; j++) { const d = f(m[0] + x * t, m[1] + y * t, m[2] + z * t); if (d < .0008 * R) break; t -= d * .8; if (t < 0) { t = 0; break; } } const X = m[0] + x * t, Y = m[1] + y * t, Z = m[2] + z * t, d = f(X, Y, Z); p.setXYZ(i, X, Y, Z); v.set(f(X + e, Y, Z) - d, f(X, Y + e, Z) - d, f(X, Y, Z + e) - d).normalize(); N.setXYZ(i, v.x, v.y, v.z); }
     return this.add(g, c, o);
   }

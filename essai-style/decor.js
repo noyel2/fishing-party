@@ -49,6 +49,7 @@ function maison(L, hx, hz, ha, { s = 1, toit = TOIT.rouge, mur = '#f1dfbd', port
 export const LAMPES = [[-2.2, 18.1], [5.9, 21.3], [-2.75, 22.7]];
 // les trois comptoirs : où ils sont, vers où ils regardent. Le marchand se tient derrière, le client devant
 export const ECHOPPES = [{ id: 'mado', x: -4.68, z: 20.17, a: .3 }, { id: 'zelie', x: 4.11, z: 19.77, a: -.3 }, { id: 'barnabe', x: -.3, z: 24.7, a: 0 }];
+export const BANC = [4.6, 24.7, -.3]; // la place de Léon
 export const lieu = (e, lx, lz) => [e.x + Math.cos(e.a) * lx + Math.sin(e.a) * lz, e.z - Math.sin(e.a) * lx + Math.cos(e.a) * lz];
 function lampadaire(L, x, z) { heurte(x, z, .14); L.dans([x, haut(x, z), z], [0, 0, 0], 1, L => { L.tour([[0, 0], [.13, 0], [.13, .06], [.07, .14], [.045, .3], [.04, 1.7], [0, 1.72]], '#2d6d73', { q: .45, n: 16 }); L.sph(.15, '#ffe2a0', [0, 1.88, 0], { e: 1, q: .3, n: 18 }); L.tour([[0, .2], [.05, .17], [.19, .04], [.18, 0], [0, .02]].map(q => [q[0], q[1] + 1.96]), '#2d6d73', { q: .4, n: 18 }); }); }
 function banc(L, x, z, a) { heurte(x, z, .5); L.dans([x, haut(x, z), z], [0, a, 0], 1, L => { for (let i = 0; i < 3; i++) L.bte(1.25, .06, .13, BOIS[i], [0, .36, -.15 + i * .15], { rr: .025 }); for (const y of [.56, .72]) L.bte(1.25, .12, .05, BOIS[1], [0, y, -.27], { rr: .025, r: [-.12, 0, 0] }); for (const e of [1, -1]) L.bte(.08, .36, .42, '#2d6d73', [e * .48, .17, 0], { rr: .03 }); }); }
@@ -134,7 +135,7 @@ function village(L) {
   maison(L, 5.3, 17.1, -.3, { s: 1.08, toit: TOIT.jaune, mur: '#f6ead2', porte: '#3f7655', enseigne: 'ver', auvent: '#3f7655' });
   maison(L, -8.1, 22.9, .62, { s: .95, toit: TOIT.rose, mur: '#f3e4cf', porte: '#4a7f9c', enseigne: 'coeur' });
   maison(L, 8.3, 22.5, -.62, { s: .98, toit: TOIT.vert, mur: '#efe2c4', porte: '#b8643a', enseigne: 'fleur' });
-  for (const e of ECHOPPES) comptoir(L, e); banc(L, 4.6, 24.7, -2.75); banc(L, 2.3, 17.75, -.25);
+  for (const e of ECHOPPES) comptoir(L, e); banc(L, ...BANC); banc(L, 2.3, 17.75, -.25);
   for (const [x, z] of LAMPES) lampadaire(L, x, z);
   pot(L, -3.3, 18.9, '#e8543c'); pot(L, 2.75, 18.7, '#f59bb8'); pot(L, 6.2, 24.2, '#ffc83a'); pot(L, -5.9, 24.6, '#e8543c');
   cloture(L, -10.9, 25.7, -7.4, 26.5); cloture(L, 7.6, 26.3, 10.9, 25.4);

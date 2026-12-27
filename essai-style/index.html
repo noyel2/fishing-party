@@ -7,33 +7,27 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#79b7c4;touch-action:none;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#voile{position:fixed;inset:0;background:#2f8088;display:grid;place-items:center;color:#fff4dc;font:34px Titre,sans-serif;transition:opacity .7s,background .7s;z-index:5}
+#voile{position:fixed;inset:0;background:#2f9aa8 radial-gradient(circle,#ffffff14 2px,#0000 2.500px) 0 0/22px 22px;display:grid;place-items:end center;padding-bottom:calc(90px + env(safe-area-inset-bottom));color:#fff4dc;font:22px Titre,sans-serif;transition:opacity .7s,background .7s;z-index:5}
 #voile.fini{opacity:0;pointer-events:none}
 #bas{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;pointer-events:none}
 button{pointer-events:auto;font:23px/1 Titre,sans-serif;border:0;border-radius:24px;min-height:62px;padding:2px 26px 0;color:#fff;background:linear-gradient(#f0694f,#d8412f);box-shadow:inset 0 2px 1px #ffffff66,inset 0 -5px 8px #8d1f1455,0 5px 14px #14384055;transition:transform .12s,opacity .25s;cursor:pointer}
 button:active{transform:scale(.95)}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shadow:inset 0 2px 1px #fff,inset 0 -5px 8px #b0845022,0 5px 14px #14384055}
-#heure{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;min-height:50px;font-size:19px;padding:2px 20px 0}
-#perso{position:fixed;top:calc(78px + env(safe-area-inset-top));right:16px;min-height:50px;font-size:19px;padding:2px 20px 0}
 #choix{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none}
 #carte{background:linear-gradient(#fffaf0,#f7e8cb);color:#4a3428;border-radius:28px;padding:15px 24px 14px;text-align:center;width:min(340px,calc(100% - 40px));box-shadow:inset 0 2px 1px #fff,0 8px 22px #14384044;font-family:Titre,sans-serif}
 #nom{font-size:31px;line-height:1.1;font-weight:400;margin:0}#mot{font:17px/1.35 ui-rounded,-apple-system,system-ui,sans-serif;font-weight:500;margin:7px 0 6px;min-height:46px;display:grid;place-items:center}#rang{font-size:15px;color:#8a6a4e}
-#rangee{display:flex;gap:14px;align-items:center}#rangee .fl{width:66px;min-height:66px;padding:0;border-radius:50%;display:grid;place-items:center}#jouer{min-height:70px;padding:2px 40px 0;font-size:28px;border-radius:28px}
+#rangee{display:flex;gap:14px;align-items:center}#rangee .fl{width:66px;min-height:66px;padding:0;border-radius:50%;display:grid;place-items:center}#jouer{min-height:70px;padding:2px 26px 0;font-size:25px;white-space:nowrap;border-radius:28px}
 @media (min-aspect-ratio:1/1){#choix{left:auto;right:4%;bottom:50%;transform:translateY(50%)}#carte{width:320px}}
-#ips{position:fixed;top:calc(16px + env(safe-area-inset-top));left:16px;margin-top:62px;font:16px Titre,sans-serif;color:#fff;background:#1c3a4699;border-radius:14px;padding:9px 13px 7px;pointer-events:none;max-width:calc(100% - 200px)}body[data-mode=peche] #ips{margin-top:auto;opacity:.55;font-size:13px;top:auto;bottom:4px;left:auto;right:8px}
-#ips:empty{display:none}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){button,#voile{transition:none}}
 </style></head><body>
 <canvas id="c" aria-label="Un coin de pêche au bord du lac"></canvas>
-<button id="heure" class="clair">Le soir</button>
-<button id="perso" class="clair" hidden>Personnage</button>
-<div id="choix" hidden><div id="carte" aria-live="polite"><h1 id="nom"></h1><p id="mot"></p><div id="rang"></div></div><div id="rangee"><button id="avant" class="clair fl" aria-label="Personnage précédent"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5 8 13l8 8"/></svg></button><button id="jouer">Jouer</button><button id="apres" class="clair fl" aria-label="Personnage suivant"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l8 8-8 8"/></svg></button></div></div>
-<div id="ips"></div>
-<div id="bas"><button id="peche" hidden>Pêcher ici</button><button id="voir" hidden></button></div>
+<div id="cad" hidden role="img"><i><b></b></i><span></span></div>
+<div id="choix" hidden><div id="carte" aria-live="polite"><h1 id="nom"></h1><p id="mot"></p><div id="rang"></div></div><div id="rangee"><button id="avant" class="clair fl" aria-label="Personnage précédent"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5 8 13l8 8"/></svg></button><button id="jouer">C’est moi !</button><button id="apres" class="clair fl" aria-label="Personnage suivant"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l8 8-8 8"/></svg></button></div></div>
+<div id="bas"><button id="peche" hidden>Pêcher ici</button><button id="sort" class="clair" hidden>Sortir</button><button id="voir" hidden></button></div>
 <div id="lines" hidden></div><div id="vig"></div><div id="mark" hidden></div><div id="words" aria-hidden="true"></div>
 <div id="dist"></div><div id="pow" hidden aria-hidden="true"><i id="pw"></i></div><div id="tip" role="status"></div><span id="gf" hidden></span><div id="say" role="status"></div><div id="reel" hidden aria-hidden="true"></div>
-<button id="snd" class="ic" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
+<button id="opt" class="ic" aria-label="Options"><svg viewBox="0 0 24 24"><path d="M10.300 3h3.400l.6 2.700 1.700.7 2.300-1.500 2.400 2.400-1.500 2.300.7 1.700 2.700.6v3.400l-2.700.6-.7 1.700 1.500 2.300-2.400 2.400-2.300-1.500-1.700.7-.6 2.700h-3.400l-.6-2.700-1.700-.7-2.300 1.500-2.400-2.400 1.500-2.300-.7-1.700L1.400 14v-3.400l2.700-.6.7-1.700L3.300 6l2.400-2.400L8 5.100l1.700-.7z" transform="translate(1 .4) scale(.92)"/><circle cx="12" cy="12" r="3.100"/></svg></button>
 <button id="bst" class="ic" aria-label="Bestiaire"><svg viewBox="0 0 24 24"><path d="M12 6.500C9.500 4.500 6.500 4.200 3 4.700v13.600c3.500-.4 6.500-.1 9 1.700 2.500-1.800 5.500-2.100 9-1.700V4.700c-3.500-.5-6.500-.2-9 1.800zM12 6.500V20"/></svg><b id="nv" hidden></b></button>
 <button id="tri" class="ic" aria-label="Mode triche : choisir la prise"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 9-6 12.500-1.800L20.500 7v10l-5-3.200C12 18 6 17 3 12z"/><circle cx="7.800" cy="11.300" r=".6" fill="currentColor"/></svg></button>
 <div id="fp"><button id="rig"><small>Au bout du fil</small><span id="rigt"></span></button><button id="etg" hidden data-e="2"><i></i><span id="etgt"></span></button><button id="retour" class="clair">Marcher</button></div>
@@ -45,5 +39,15 @@ button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shado
 <button id="mfer" class="ic" hidden aria-label="Fermer la boutique"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 <section id="mag" hidden aria-label="Boutique"><div id="mdit"><div><b id="mnom"></b><p id="mtxt" role="status"></p></div><button id="mcon"></button></div><div id="mong"></div><div id="mlis"></div></section>
 <div id="lens"></div>
-<div id="voile">Un instant…</div>
+<section id="acc" aria-label="Accueil"><p id="abil"></p><button id="ajouer" disabled>Jouer</button><div><button id="aperso" class="clair">Mon pêcheur</button><button id="aopt" class="clair">Options</button></div></section>
+<section id="reg" class="pan" hidden aria-label="Options"><header><h2>Options</h2><button id="ofer" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>
+<label for="ovol">Volume des sons</label><input id="ovol" type="range" min="0" max="100" step="5">
+<p>Vibrations</p><div class="seg"><button data-o="vib" data-v="1">Avec</button><button data-o="vib" data-v="0">Sans</button></div>
+<p>Durée d’une journée</p><div class="seg"><button data-o="jour" data-v="6">6 min</button><button data-o="jour" data-v="12">12 min</button><button data-o="jour" data-v="24">24 min</button></div>
+<p>Image</p><div class="seg"><button data-o="qual" data-v="auto">Auto</button><button data-o="qual" data-v="belle">Plus belle</button><button data-o="qual" data-v="legere">Plus fluide</button></div>
+<p>Mode triche à la pêche</p><div class="seg"><button data-o="tri" data-v="0">Non</button><button data-o="tri" data-v="1">Oui</button></div>
+<div class="bs2"><button id="operso">Changer de pêcheur</button><button id="oacc">Retour à l’accueil</button><button id="raz">Recommencer à zéro</button></div></section>
+<div id="zzz" hidden aria-hidden="true"><i>z</i><i>z</i><i>z</i></div><div id="annonce" hidden role="status"></div><div id="rid" aria-hidden="true"></div>
+<div id="voile">On prépare les cannes…</div>
+<div id="logo" aria-label="Fishing Party" role="img"><div aria-hidden="true"><i style="--r:-7deg;--y:7px;--n:0">F</i><i style="--r:-3deg;--y:1px;--n:1">i</i><i style="--r:2deg;--y:-3px;--n:2">s</i><i style="--r:-2deg;--y:-5px;--n:3">h</i><i style="--r:3deg;--y:-3px;--n:4">i</i><i style="--r:-2deg;--y:1px;--n:5">n</i><i style="--r:6deg;--y:7px;--n:6">g</i></div><div aria-hidden="true" class="p"><i style="--r:-5deg;--y:2px;--n:7">P</i><i style="--r:3deg;--y:-2px;--n:8">a</i><i style="--r:-3deg;--y:-3px;--n:9">r</i><i style="--r:2deg;--y:-1px;--n:10">t</i><i style="--r:6deg;--y:3px;--n:11">y</i><svg viewBox="0 0 64 44"><path d="M4 22C14 4 36 2 48 18l12-10v28L48 26C36 42 14 40 4 22z" fill="#ffc83a" stroke="#4a2a20" stroke-width="5" stroke-linejoin="round"/><circle cx="17" cy="19" r="4.500" fill="#4a2a20"/><path d="M29 13c4 6 4 12 0 18" fill="none" stroke="#e8912c" stroke-width="4" stroke-linecap="round"/></svg></div></div>
 <script type="module" src="jeu.js"></script></body></html>

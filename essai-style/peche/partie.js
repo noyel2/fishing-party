@@ -1,7 +1,7 @@
 // La pêche : armer, fouetter, animer le leurre, ferrer, se battre, attraper
 (() => {
   const $ = i => document.getElementById(i), KEY = 'fp-monde-1', CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
+  const buzz = p => { if (window.OPT && !OPT.vib) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
   const D0 = { rec: {}, cast: 0, pop: 0, hook: 0, reel: 0, kept: 0, far: 0, ctr: 0, yank: 0, hold: 0, side: 0, pump: 0, tk: '', ts: -1, amb: 'auto', ai: 'jour', an: 0, neuf: [], serie: 0, frein: 0, coin: 0, fin: 0, geste: 0 }; let S; try { S = { ...D0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { S = { ...D0 }; } Mat.init(S); let ST = Mat.stats(); const equipe = () => { ST = Mat.stats(); Gear.habille(Mat.eq('cannes').c, Mat.eq('moulinets').c); Gear.tenue(bou() ? 'bouchon' : aim() ? 'aimant' : mou() ? S.eq.mouches : S.eq.leurres); if (st === 'ready') $('rig') && peintRig(); }; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   const { cam, scene, hands, drop, spray, stars, crown } = W, G = Gear.S, rad = Math.PI / 180, ease = (dt, r) => 1 - Math.exp(-dt * r);
   const V = () => new V3(), a = V(), b = V(), c = V(), u = V(), X = V(), Y = V(), Z = V(), M = new THREE.Matrix4();
@@ -58,7 +58,7 @@
   $('tri').onclick = () => ouvrir(box); paintCheat();
   $('bst').onclick = () => { calm(); fermer(); Bestiaire.show(); save(); }; Bestiaire.init(S, k => { S.tk = k; save(); paintCheat(); if (st === 'water' && f && f.s !== 'rush') { bubble(lp, ''); hunter(1); } say(S.rec[k] ? SP[k].n : 'Surprise…', 1400); });
 
-  $('snd').onclick = () => { $('snd').setAttribute('aria-pressed', Snd.toggle()); }; $('keep').onclick = () => { if (!$('keep').disabled) finish(1); }; $('free').onclick = () => finish(0);
+  $('keep').onclick = () => { if (!$('keep').disabled) finish(1); }; $('free').onclick = () => finish(0);
 
   // chaque cran s'entend, la charge freine la main
   function wind(dt, e) { cw += (10.4 * ST.vite * e * reel - cw) * Math.min(1, dt * (reel ? 9 : 14)); if (cw < .05) cw = 0; crankBy(cw * dt); return cw * .2; }
@@ -364,7 +364,7 @@
     const arm = st === 'ready' && armed && (!mou() || fo.on); put('pow', st === 'fight' || !!arm, v => { $('pow').hidden = !v; }); if (arm) put('ar', Math.round((mou() ? Math.max(.06, fo.n / 4) : clamp((peak - 70) / 55, .04, 1)) * 50) / 50, v => { $('pw').style.transform = `scaleX(${v})`; $('pow').dataset.l = v > .88 ? 3 : 1; }); if (st !== 'fight') hud.st = null; if (!arm) hud.ar = null; if (st === 'fight') put('st', Math.round(clamp(f.st / f.max, 0, 1) * 50) / 50, v => { $('pw').style.transform = `scaleX(${v})`; $('pow').dataset.l = v > .6 ? 2 : v > .25 ? 1 : 0; }); put('fury', !!(f && f.fury), v => $('pow').classList.toggle('fury', v));
     if (st !== 'water') bubble(lp, ''); hint();
   }
-  $('snd').setAttribute('aria-pressed', 'true');
+
   // les prises se préparent une à une au calme : plus d'à-coup quand un poisson mord
   const chauds = [], froid = Object.keys(SP).filter(k => !SP[k].unique && SP[k].zo.some(z => ICI[z])); function chauffe() {
     const k = froid.shift(); if (!k) return; const P = W.R.info.programs, n = P.length, m = Fish.make(k); W.R.compile(m, cam, scene); W.R.compile(m, W.vcam, hands);
