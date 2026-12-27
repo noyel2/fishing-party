@@ -33,6 +33,7 @@ export function leurres(G, W) {
   un('dodu', P => { P(b, '#ffcf3a', [0, .01, 0], [.05, .042, .066]); P(b, '#ffcf3a', [0, .065, -.04], S(.035)); P(b, '#ff8a2a', [0, .058, -.08], [.017, .007, .017]); for (const s of [1, -1]) P(b, '#43302a', [s * .021, .076, -.064], S(.007)); });
   un('soucoupette', P => { P(b, '#b9c9dc', [0, 0, 0], [.07, .021, .07]); P(b, '#7fe6f5', [0, .015, 0], S(.036)); for (let i = 0; i < 6; i++) P(b, ['#ff7fc0', '#ffe14a', '#7dffb0'][i % 3], [Math.cos(i * 1.047) * .054, .012, Math.sin(i * 1.047) * .054], S(.0105)); });
   for (const o of f.children) if (o.isMesh) o.castShadow = false; G.tenue = k => { for (const n in H) H[n].visible = n === (H[k] ? k : 'grenouille'); }; G.tenue('grenouille');
+  W.appat = k => { const o = H[k].clone(); o.visible = true; o.position.set(0, 0, 0); return o; };
 }
 
 export function vivre(W, R, S) {
@@ -87,5 +88,5 @@ export function vivre(W, R, S) {
 }
 
 // les fichiers de la pêche se lisent dans l'ordre, une fois la 3D prête
-const FICHIERS = ['outils', 'fish', 'betes', 'especes', 'fers', 'materiel', 'sound', 'vivant', 'coins', 'bestiaire', 'partie'];
+const FICHIERS = ['outils', 'fish', 'betes', 'especes', 'fers', 'materiel', 'sound', 'vivant', 'coins', 'bestiaire', 'partie', 'boutique'];
 export const charge = () => { window.THREE = THREE; return Promise.all(FICHIERS.map(f => new Promise((ok, non) => { const s = document.createElement('script'); s.src = 'peche/' + f + '.js'; s.async = false; s.onload = ok; s.onerror = () => non(new Error('peche/' + f)); document.head.append(s); }))); };

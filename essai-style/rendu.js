@@ -139,9 +139,9 @@ export function studio(R, soir) {
   const P = new T3.PMREMGenerator(R), t = P.fromScene(s, .03).texture; P.dispose(); t.userData = { sh }; return t;
 }
 // ---------- préparation des ombres (faite une fois, au bureau) ----------
-export async function cuisson(R, deco, sol, nS = 90, nC = 220) {
+export async function cuisson(R, deco, sol, nS = 90, nC = 220, gens = null) {
   const sc = new T3.Scene(), dm = new T3.ShaderMaterial({ side: T3.DoubleSide, vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(gl_FragCoord.z,0.,0.,1.);}' });
-  sc.add(new T3.Mesh(deco, dm), new T3.Mesh(sol, dm)); sc.background = new T3.Color(1, 1, 1); sc.children.forEach(o => o.frustumCulled = false);
+  sc.add(new T3.Mesh(deco, dm), new T3.Mesh(sol, dm)); if (gens) sc.add(new T3.Mesh(gens, dm)); sc.background = new T3.Color(1, 1, 1); sc.children.forEach(o => o.frustumCulled = false);
   const NZ = 4096, zt = new T3.WebGLRenderTarget(NZ, NZ, { type: T3.FloatType, format: T3.RedFormat, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter }), cam = new T3.OrthographicCamera(-60, 60, 60, -60, 1, 200), VP = new T3.Matrix4();
   const u = { uD: { value: zt.texture }, uVP: { value: VP }, uW: { value: new T3.Vector4() }, uDir: { value: new T3.Vector3() }, uI: { value: 0 } }, vis = 'uniform sampler2D uD;uniform mat4 uVP;uniform vec4 uW;uniform vec3 uDir;float vis(vec3 p,float b){vec4 q=uVP*vec4(p,1.);vec3 s=q.xyz/q.w*.5+.5;vec2 px=vec2(1./4096.);float v=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5);v+=step(s.z-b/199.,texture2D(uD,s.xy+o*px).r);}return v*.25;}';
   const add = { blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneFactor, blendEquation: T3.AddEquation, depthTest: false, depthWrite: false };

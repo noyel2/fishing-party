@@ -6,7 +6,7 @@ const anse = (x, z) => { const X = (x - LAC[0]) / 1.22, Z = z - LAC[1], a = Math
 const large = (x, z) => { const X = (x - 3) / 1.22, Z = z + 28, a = Math.atan2(Z, X); return Math.hypot(X, Z) - (19 + 1.1 * Math.sin(2 * a + 2.2) + .8 * Math.sin(3 * a + .7) + .45 * Math.sin(5 * a + 1)); };
 export const lac = (x, z) => { const a = anse(x, z), b = large(x, z), h = Math.max(5 - Math.abs(a - b), 0) / 5; return Math.min(a, b) - h * h * 1.25; };
 export const PLACE = [0, 20.6, 2.75]; // la place du village : x, z, rayon
-export const CH = [[0, 20, .4, 9], [0, 20.6, -4.6, 18.9], [0, 20.6, 4.7, 18.8], [-1, 21.4, -6.6, 23.9], [1, 21.4, 6.8, 23.6], [.4, 9, -.1, 5.6], [-.1, 5.6, 0, 1.9], [-.1, 5.5, -2.5, 5.6]];
+export const CH = [[0, 20, .4, 9], [0, 20.6, -4.6, 18.9], [0, 20.6, 4.7, 18.8], [-1, 21.4, -6.6, 23.9], [1, 21.4, 6.8, 23.6], [-.3, 21.6, -.3, 25.1], [.4, 9, -.1, 5.6], [-.1, 5.6, 0, 1.9], [-.1, 5.5, -2.5, 5.6]];
 export const chemin = (x, z) => { let d = 9; for (const [a, b, c, e] of CH) { const u = c - a, w = e - b, t = clamp(((x - a) * u + (z - b) * w) / (u * u + w * w), 0, 1); d = Math.min(d, Math.hypot(x - a - u * t, z - b - w * t)); } d = Math.min(d, Math.hypot(x - PLACE[0], z - PLACE[1]) - PLACE[2] + .62); return d - .62 - .1 * Math.sin(x * 2.1 + z * 1.3); };
 export function haut(x, z) {
   const d = lac(x, z); if (d < 0) return .1 * Math.max(d, -1) - 1.3 * lisse(-.3, -4.5, d);

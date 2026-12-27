@@ -1,9 +1,9 @@
 // Le petit pêcheur et sa prise : des figurines lisses.
 import { THREE, Lot, TAU, lisse, lerp } from './formes.js';
 import { matiere } from './rendu.js';
-import { PERSOS, VISAGES } from './persos.js';
+import { PERSOS as JOUEURS, VISAGES } from './persos.js';
 const V = THREE.Vector2;
-export function heros(n0 = 0) {
+export function heros(n0 = 0, PERSOS = JOUEURS) {
   const m = matiere({ perso: 1 }), G = new THREE.Group(), pc = (f, par = G, p = [0, 0, 0]) => { const L = new Lot(); f(L); const o = new THREE.Mesh(L.geo(), m); o.receiveShadow = true; o.position.set(...p); par.add(o); return o; };
   const ombre = o => { const s = o.geometry.attributes.aS, n = o.geometry.attributes.normal; for (let i = 0; i < s.count; i++) s.setW(i, .62 + .38 * lisse(-1, .5, n.getY(i))); return o; };
   // les morceaux articulés ; habille() change les formes, jamais le mouvement
@@ -12,7 +12,7 @@ export function heros(n0 = 0) {
   const tetes = (v = os.vis) => { H.v = v; const f = os.face, V = VISAGES[v]; met(yeux, L => L.dans([0, -f.y, 0], [0, 0, 0], 1, L => V.yeux(L, f)), v); clins.forEach((o, i) => { o.visible = !!V.clin && !i; if (V.clin) met(o, L => L.dans([0, -f.y, 0], [0, 0, 0], 1, L => V.clin[i](L, f)), v); }); met(visage, L => { V.reste(L, f); if (!L.nb) L.sph(.001, '#000', [0, .3, 0], { n: 4 }); }, v); };
   const habille = n => { const p = PERSOS[H.n = n]; met(corps, p.corps); met(tete, p.tete); bras.forEach((o, i) => met(o, L => p.bras(L, i ? -1 : 1), i)); jambes.forEach(o => met(o, p.jambe)); os = p; tetes();  mou.visible = !!p.mou; if (p.mou) { met(mou, p.mou.f); (p.mou.ou === 'c' ? corps : tete).add(mou); mou.position.set(...p.mou.p); } };
   // la course : petits pas très vifs, buste penché, bras qui pompent, tête souple, freinage en glissade
-  let ba = 0, ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, n: 0, v: 0, tetes, habille, x: 0, y: 0, z: 0, cap: 0, pied: 0,
+  let ba = 0, ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, bras, tete, corps, n: 0, v: 0, tetes, habille, x: 0, y: 0, z: 0, cap: 0, pied: 0,
     maj(dt, v, t, vir = 0) {
       const E = r => 1 - Math.exp(-dt * r); al += (v - al) * E(v > al ? 16 : 11); if (al < .004) al = 0; const p0 = Math.floor(ph / Math.PI); const cad = 19 - 4 * Math.max(0, Math.min(1, (dt - .018) / .012)); ph += dt * (al > .02 ? 7 + (cad - 7) * al : 0); // pas moins serrés quand il y a peu d'images : chaque pas reste lisible
       H.pied = al > .35 && Math.floor(ph / Math.PI) !== p0 ? (p0 % 2 ? 1 : -1) : 0;

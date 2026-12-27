@@ -6,14 +6,14 @@ const Mat = (() => {
     fleche: { n: 'Flèche Verte', p: 160, b: [3, 2, 2], e: { lancer: 1.1, solide: 1.15, pousse: 1.08 }, c: ['#2faf5a', '#9be04a'], d: 'Légère, et elle lance loin.' },
     trappeur: { n: 'Trappeuse', p: 620, b: [2, 4, 3], e: { lancer: 1.08, solide: 1.5, pousse: 1.22 }, c: ['#8a5a34', '#f4e2c0'], d: 'Taillée pour les gros têtus.' },
     pimente: { n: 'La Pimentée', p: 1100, b: [3, 3, 5], e: { lancer: 1.12, solide: 1.35, pousse: 1.5 }, c: ['#e0301e', '#ffc42e'], d: 'Elle épuise le poisson, et toi aussi.' },
-    large: { n: 'Grand Large', p: 2400, b: [5, 5, 4], e: { lancer: 1.22, solide: 1.9, pousse: 1.45 }, c: ['#1f4fb0', '#ffffff'], d: 'Conçue pour les thons de mauvaise humeur.' },
+    large: { n: 'Grand Large', p: 2400, b: [5, 5, 4], e: { lancer: 1.22, solide: 1.9, pousse: 1.45 }, c: ['#1f4fb0', '#ffffff'], d: 'Conçue pour les monstres du large.' },
     excali: { n: 'Excalicanne', p: 8500, b: [5, 5, 5], e: { lancer: 1.25, solide: 2.4, pousse: 1.8, rare: 1.2 }, c: ['#8f5cff', '#5cf0ff'], d: 'Quelqu’un l’a sortie d’un rocher.' },
   };
   const MOULINETS = {
     tictac: { n: 'Tic-Tac', p: 0, b: [1, 1], e: { vite: 1, frein: 0 }, c: ['#22bfae', '#15938f'], d: 'Il fait tic. Parfois tac.' },
     turbine: { n: 'Turbine', p: 140, b: [3, 2], e: { vite: 1.16, frein: .06 }, c: ['#ff9a2e', '#d86a1a'], d: 'Ramène plus vite que son ombre.' },
     tambour: { n: 'Gros Tambour', p: 680, b: [2, 4], e: { vite: 1.1, frein: .2 }, c: ['#e0405a', '#a82440'], d: 'Un frein à arrêter un tracteur.' },
-    bigorneau: { n: 'Bigorneau XL', p: 1800, b: [4, 4], e: { vite: 1.28, frein: .2 }, c: ['#3f7be0', '#24519c'], d: 'Le sel ne lui fait pas peur.' },
+    bigorneau: { n: 'Bigorneau XL', p: 1800, b: [4, 4], e: { vite: 1.28, frein: .2 }, c: ['#3f7be0', '#24519c'], d: 'Il enroule plus vite que tu ne penses.' },
     astral: { n: 'Astral 9000', p: 6200, b: [5, 5], e: { vite: 1.42, frein: .3 }, c: ['#b060ff', '#6a2fb8'], d: 'La notice est en martien.' },
   };
   const HAMECONS = {
@@ -37,7 +37,7 @@ const Mat = (() => {
   };
   const DIVERS = {
     aimant: { n: 'Aimant de pêche', p: 60, d: 'Il remonte tout ce qui est en fer au fond de l’eau.' }, mouche: { n: 'Soie et mouches', p: 180, d: 'La pêche à la mouche : du rythme et de la douceur.' }, velo: { n: 'Bicyclette', p: 520, d: 'Ou fais-la réparer avec des pièces trouvées à l’aimant.' }, aimant2: { n: 'Gros aimant', p: 0, d: '' }, ballon: { n: 'Montgolfière', p: 0, d: '' }, phare: { n: 'Lampe du phare', p: 0, d: '' },
-    sac2: { n: 'Grand sac', p: 110, d: '16 places au lieu de 8.' }, sac3: { n: 'Sac sans fond', p: 640, d: '30 places. On a perdu un stagiaire dedans.' },
+    sac2: { n: 'Grand sac', p: 110, d: '24 places au lieu de 12.' }, sac3: { n: 'Sac sans fond', p: 640, d: '60 places. On a perdu un stagiaire dedans.' },
     tube: { n: 'Float tube canard', p: 240, d: 'Pour flotter sur les lacs, étangs et rivières.' }, bateau: { n: 'La Coquille', p: 1100, d: 'Un bateau à moteur. La mer est à toi.' }, voiture: { n: 'La Pistachette', p: 1400, d: 'Presque deux fois plus vite qu’à pied, et 20 places dans le coffre.' }, coffre: { n: 'Remorque', p: 900, d: '60 places dans le coffre de la voiture.' },
   };
   const TOUT = { cannes: CANNES, moulinets: MOULINETS, hamecons: HAMECONS, leurres: LEURRES, mouches: MOUCHES, appats: APPATS, divers: DIVERS };
@@ -46,7 +46,7 @@ const Mat = (() => {
   function init(s) { S = s; for (const k in D0) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(D0[k])); for (const n of ['a', 'eq']) for (const k in D0[n]) S[n][k] ??= JSON.parse(JSON.stringify(D0[n][k])); }
   const a = (t, k) => t === 'appats' ? k === 'pain' || (S.app[k] || 0) > 0 : S.a[t].includes(k), eq = t => TOUT[t][S.eq[t]] || Object.values(TOUT[t])[0];
   function stats() { const o = { lancer: 1, solide: 1, pousse: 1, vite: 1, frein: 0, rate: 1, fenetre: 1, gros: 0, rare: 1, holo: 1 }; for (const t of ['cannes', 'moulinets', 'hamecons', ...(S.rig === 'leurre' ? ['leurres'] : S.rig === 'mouche' ? ['mouches'] : [])]) for (const [k, v] of Object.entries(eq(t).e)) o[k] = k === 'frein' || k === 'gros' ? o[k] + v : o[k] * v; return o; }
-  const places = () => 999, places_ = () => a('divers', 'sac3') ? 30 : a('divers', 'sac2') ? 16 : 8, malle = () => a('divers', 'coffre') ? 60 : a('divers', 'voiture') ? 20 : 0;
+  const places = () => a('divers', 'sac3') ? 60 : a('divers', 'sac2') ? 24 : 12, malle = () => a('divers', 'coffre') ? 60 : a('divers', 'voiture') ? 20 : 0;
   const PR = [9, 24, 70, 210, 1000], prix = f => SP[f.k].fe ? SP[f.k].or : Math.max(1, Math.round(PR[SP[f.k].r] * SP[f.k].prix * (.55 + 1.5 * Math.min(1.2, f.q)) * (SP[f.k].fa === 't' ? .6 : 1) * (f.ho ? 5 : 1)));
   const gagne = n => { S.or += n; S.gagne += n; for (const f of dit) f(); }, paie = n => { if (S.or < n) return false; S.or -= n; for (const f of dit) f(); return true; };
   // les pièces trouvées à l'aimant et ce que l'atelier en fait
