@@ -94,11 +94,14 @@ else {
   { const g = R.getContext(), x = new Uint8Array(4), lit = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); lit(); const t = performance.now(); let n = 0; do { pas(.016); image(); lit(); n++; } while (n < 8 && performance.now() - t < 350); const ms = (performance.now() - t) / n; pose(ms < 9 ? 0 : ms < 13 ? 1 : ms < 18 ? 2 : ms < 25 ? 3 : 4); } // puissance du téléphone, mesurée avant de lever le rideau
   await document.fonts.load('20px Titre'); $('voile').classList.add('fini'); setTimeout(() => $('voile')?.remove(), 900);
 }
-let av = 0; let dl = 1 / 60, cs = 0, ct = 0; let repos = 0, saut = 0; const boucle = t => { requestAnimationFrame(boucle); if (doigt || but || k > 0 || vit > .02 || mk > 0) repos = 0; if (repos > 240 && (saut ^= 1)) return; repos++; // immobile : une image sur deux, le téléphone refroidit
-  const d = (t - av) / 1000; av = t; if (window.fige) return; const e = Math.min(d, .05); dl += (e - dl) * (Math.abs(e - dl) > .012 ? 1 : .2); pas(dl); image(); // pas de temps lissé : mouvement régulier
-  if (d < .25) { cs++; ct += d; } if (repos > 236) cs = ct = 0; if (ct > .5) { const f = cs / ct; $('ips').textContent = Math.round(f) + ' images/s'; adapte(f); cs = ct = 0; } };
+let av = 0; let dl = 1 / 60, cs = 0, ct = 0; let repos = 0, saut = 0, vf = 0, trav = 0, sonde = 1.5, attS = 1.5;
+// vrai temps de dessin d'une image : dit si le téléphone peine, ou s'il est bridé à 30 images/s
+function mesure() { const g = R.getContext(), x = new Uint8Array(4), lit = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); lit(); const t = performance.now(); image(); lit(); trav = performance.now() - t; }
+ const boucle = t => { requestAnimationFrame(boucle); if (doigt || but || k > 0 || vit > .02 || mk > 0) repos = 0; if (repos > 240 && vf > 50 && (saut ^= 1)) return; repos++; // immobile : une image sur deux, le téléphone refroidit
+  const d = (t - av) / 1000; av = t; if (window.fige) return; const e = Math.min(d, .05); dl += (e - dl) * (Math.abs(e - dl) > .012 ? 1 : .2); pas(dl); if ((sonde -= e) < 0) { attS = Math.min(12, attS * 1.7); sonde = attS; mesure(); } else image(); // pas de temps lissé : mouvement régulier
+  if (d < .25) { cs++; ct += d; } if (repos > 236) cs = ct = 0; if (ct > .5) { const f = cs / ct; vf = f; $('ips').textContent = Math.round(f) + ' images/s' + (trav ? ', ' + Math.round(trav) + ' ms' : ''); adapte(f, trav); cs = ct = 0; } };
 // s'adapte au téléphone : moins de points, puis dessin allégé. Si baisser ne change rien (mode économie : 30 images/s au plus), on remet la belle qualité.
-function adapte(f) { if (att > 0) { att--; return; } if (essai) { if (f < essai.f * 1.07) { if (++essai.n > 1) { pose(essai.cr); bloque = 240; essai = null; bas = 0; att = 2; return; } } else essai = null; }
+function adapte(f, ms = 99) { if (f > 25 && f < 34 && ms < 20) { bas = 0; essai = null; return; } if (att > 0) { att--; return; } if (essai) { if (f < essai.f * 1.07) { if (++essai.n > 1) { pose(essai.cr); bloque = 240; essai = null; bas = 0; att = 2; return; } } else essai = null; }
   if (bloque > 0) { bloque--; return; } if (f < 50) bas++; else bas = 0; if (bas > 1 && cr < CR.length) { if (!essai) essai = { f, cr, n: 0 }; pose(cr + (f < 32 ? 2 : 1)); bas = 0; att = 1; } }
 window.ES = { adapte, pose, etat: () => [cr, qual, U.uLg.value], pas, image, R, S, P, U, H, regle, cam, va(o) { if (o.x !== undefined) { P.x = o.x; P.z = o.z; bouge = 1; P.cap = o.cap ?? 0; cible.set(P.x, .75, P.z - 1.5); } if (o.but !== undefined) { but = o.but; k = o.but; montre = mk = o.montre || 0; } if (o.rx !== undefined) { regardX = rx = o.rx; } vue = o.vue ?? vue; } };
 if (!Q.has('cuit')) requestAnimationFrame(boucle); window.pret = 1; document.body.dataset.ok = 1;
