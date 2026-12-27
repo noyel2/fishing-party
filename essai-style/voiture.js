@@ -3,8 +3,9 @@ import { THREE, Lot, TAU, clamp, lerp, lisse } from './formes.js';
 import { matiere, U } from './rendu.js';
 import { HEURTE } from './decor.js';
 import { haut, lac } from './terrain.js';
-export const PRIX = 25000, EXPO = [1.75, 7.7, -.55], RAY = .5;
+export const PRIX = 100000, EXPO = [1.75, 7.7, -.55], RAY = .42;
 const tour = d => Math.atan2(Math.sin(d), Math.cos(d)), J = '#ffc21f', K = '#fff1d6', N = '#3b3540', CR = '#e9e4da';
+const VMAX = 10, ressort = (o, b, dt) => { const n = Math.min(dt, .04); o.v += ((b - o.x) * 190 - o.v * 15) * n; o.x += o.v * n; };
 export const roulable = (x, z) => { const l = lac(x, z); return l > .5 && z < 27 && (l < 6 || z > 1 && Math.abs(x) < 11); };
 export function voiture(S, muret) {
   const G = new THREE.Group(), C = new THREE.Group(), m = matiere({ perso: 1 }), pc = (f, par, p = [0, 0, 0]) => { const L = new Lot(); f(L); const o = new THREE.Mesh(L.geo(), m); o.receiveShadow = true; o.position.set(...p); par.add(o); return o; }; G.add(C); S.add(G);
@@ -28,26 +29,36 @@ export function voiture(S, muret) {
   // ombre douce au sol, phares la nuit
   const plan = (w, h, f, o = {}) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { n: U.uN }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform float n;void main(){${f}}`, ...o })); G.add(p); return p; };
   const om = plan(1.9, 2.9, 'vec2 q=abs(u)*vec2(.95,1.45)-vec2(.4,.85);float d=length(max(q,0.));float a=1.-smoothstep(0.,.55,d);gl_FragColor=vec4(.05,.1,.12,a*a*.55);'), ph = plan(3.4, 5.2, 'float v=1.-(u.y*.5+.5);v=u.y*.5+.5;float w=abs(u.x)/(.28+.72*v);float a=smoothstep(1.,.15,w)*smoothstep(0.,.12,v)*smoothstep(1.,.2,v);gl_FragColor=vec4(vec3(1.,.84,.5)*a*n*.5,1.);', { blending: THREE.AdditiveBlending }); ph.position.set(0, .07, 3.45);
-  const A = { x: EXPO[0], z: EXPO[1], c: EXPO[2], v: 0, vx: 0, vz: 0, vir: 0, g: G, a: 0, t: 0, ro: 0, sa: 0, ta: 0, rou: 0, der: 0, choc: 0, tr: null };
-  A.place = o => { A.x = o.x; A.z = o.z; A.c = o.c; A.v = A.vx = A.vz = 0; }; A.siege = () => G.position.y + .3 + A.sa;
+  const A = { x: EXPO[0], z: EXPO[1], c: EXPO[2], v: 0, vx: 0, vz: 0, vir: 0, w: 0, y: undefined, pi: 0, li: 0, lev: 0, hop: 0, fr: 0, rg: 0, nt: 0, pair: 0, rl: { x: 0, v: 0 }, tg: { x: 0, v: 0 }, bo: { x: 0, v: 0 }, g: G, a: 0, t: 0, ro: 0, sa: 0, ta: 0, rou: 0, der: 0, choc: 0, tr: null };
+  // feuilles qui s'envolent quand on traverse un buisson
+  const NF = 18, fe = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), new THREE.MeshLambertMaterial({ emissive: '#1c3a12' }), NF), FE = Array.from({ length: NF }, () => ({ t: 9 })), O = new THREE.Object3D(), VE = ['#5a9a3c', '#8fbd4a', '#9cc94e', '#3f8436'].map(q => new THREE.Color(q)); let nf = 0; fe.frustumCulled = false; fe.visible = false; S.add(fe); for (let i = 0; i < NF; i++) fe.setColorAt(i, VE[i % 4]);
+  const feuilles = (x, y, z) => { for (let i = 0; i < 4; i++) { const a = Math.random() * TAU; Object.assign(FE[nf++ % NF], { t: 0, x: x + Math.cos(a) * .3, y, z: z + Math.sin(a) * .3, vx: Math.cos(a) * 1.5 + A.vx * .3, vy: 1.8 + Math.random() * 1.6, vz: Math.sin(a) * 1.5 + A.vz * .3, r: .055 + Math.random() * .04 }); } }, majF = dt => { let n = 0; FE.forEach((f, i) => { const k = f.t < .9; if (k) { n++; f.t += dt; f.vy -= dt * 6; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; O.position.set(f.x, f.y, f.z); O.rotation.set(f.t * 7 + i, f.t * 5, i); O.scale.set(f.r * 1.5, f.r * .3, f.r).multiplyScalar(1 - lisse(.55, .9, f.t)); } else O.scale.setScalar(0); O.updateMatrix(); fe.setMatrixAt(i, O.matrix); }); fe.visible = n > 0; fe.instanceMatrix.needsUpdate = n > 0; };
+  A.place = o => { A.x = o.x; A.z = o.z; A.c = o.c; A.v = A.vx = A.vz = A.w = 0; A.y = undefined; }; A.siege = () => G.position.y + .3 + A.sa + A.bo.x;
   // mx, mz : direction voulue ; l : force du pouce. Rend 1 si on vient de cogner
   A.maj = (dt, pilote, mx, mz, l, bruit) => {
-    const E = r => 1 - Math.exp(-dt * r); A.t += dt; let coup = 0, d = 0; A.rou = pilote;
-    if (pilote && l) { d = tour(Math.atan2(mx, mz) - A.c); const w = clamp(d * 5, -1, 1) * lerp(2.4, 3.7, lisse(0, 4, Math.abs(A.v))); A.c += Math.abs(w * dt) > Math.abs(d) ? d : w * dt; A.vir += (clamp(d * 1.6, -1, 1) - A.vir) * E(9); A.v += (l * 11 * (.4 + .6 * Math.max(0, Math.cos(d))) - A.v) * E(l * 11 > A.v ? 1.7 : 3); } else { A.v += -A.v * E(pilote ? 2.6 : 6); A.vir += -A.vir * E(6); if (Math.abs(A.v) < .05) A.v = 0; }
-    const s = Math.sin(A.c), c = Math.cos(A.c); A.vx += (s * A.v - A.vx) * E(5.2); A.vz += (c * A.v - A.vz) * E(5.2); if (!A.v && Math.hypot(A.vx, A.vz) < .05) A.vx = A.vz = 0; A.der = Math.abs(A.vx * c - A.vz * s);
-    const q = Math.hypot(A.vx, A.vz); if (q > .01) {
-      let X = A.x + A.vx * dt, Z = A.z + A.vz * dt, fort = 0; const heurt = (nx, nz) => { const w = A.vx * nx + A.vz * nz; if (w < 0) { fort = Math.max(fort, -w); const r = w < -4 ? 1.35 : 1; A.vx -= nx * w * r; A.vz -= nz * w * r; } };
+const E = r => 1 - Math.exp(-dt * r); A.t += dt; let coup = 0, w = 0; const v0 = A.v; A.rou = pilote;
+    // les roues accrochent : la voiture va là où elle regarde. Le volant répond vite, sans à-coup
+    if (pilote && l) { const d = tour(Math.atan2(mx, mz) - A.c); w = clamp(d * 7, -1, 1) * lerp(4.6, 3.5, lisse(2, 10, Math.abs(A.v))); const but = l * VMAX * (.38 + .62 * Math.max(0, Math.cos(d * .85))); A.v += (but - A.v) * E(but > A.v ? 2.3 : 4.5); } else { A.v += -A.v * E(pilote ? 4 : 8); if (Math.abs(A.v) < .08) A.v = 0; }
+    A.w += (w - A.w) * E(16); if (!pilote) A.w = 0; A.c += A.w * dt; A.vir += (clamp(A.w / 3.4, -1, 1) - A.vir) * E(11);
+    const s = Math.sin(A.c), c = Math.cos(A.c); A.vx += (s * A.v - A.vx) * E(20); A.vz += (c * A.v - A.vz) * E(20); if (!A.v && Math.hypot(A.vx, A.vz) < .05) A.vx = A.vz = 0;
+        const q = Math.hypot(A.vx, A.vz); if (q > .01) {
+      let X = A.x + A.vx * dt, Z = A.z + A.vz * dt, fort = 0; const heurt = (nx, nz) => { const w = A.vx * nx + A.vz * nz; if (w < 0) { fort = Math.max(fort, -w); const r = w < -5 ? 1.25 : 1; A.vx -= nx * w * r; A.vz -= nz * w * r; } };
       // on glisse le long de ce qu'on touche, au lieu de s'y coller
-      for (let n = 0; n < 2; n++) for (const h of HEURTE) { if (h.gens) continue; const dx = X - h[0], dz = Z - h[1], R = h[2] + RAY; if (Math.abs(dx) > R || Math.abs(dz) > R) continue; const d = Math.hypot(dx, dz) || .01; if (d < R) { X = h[0] + dx / d * R; Z = h[1] + dz / d * R; heurt(dx / d, dz / d); } }
+      for (let n = 0; n < 2; n++) for (const h of HEURTE) { if (h.gens || h.m) continue; const dx = X - h[0], dz = Z - h[1], R = h[2] + RAY; if (Math.abs(dx) > R || Math.abs(dz) > R) continue; const d = Math.hypot(dx, dz) || .01; if (d < R) { X = h[0] + dx / d * R; Z = h[1] + dz / d * R; heurt(dx / d, dz / d); } }
       const e = .15, L = lac(X, Z); if (L < .55) { const gx = lac(X + e, Z) - lac(X - e, Z), gz = lac(X, Z + e) - lac(X, Z - e), g = Math.hypot(gx, gz) || 1, p = Math.min(.55 - L, .3); X += gx / g * p; Z += gz / g * p; heurt(gx / g, gz / g); }
       if (roulable(X, Z) || lac(X, Z) < .6 && lac(X, Z) > .3 || !roulable(A.x, A.z)) { A.x = X; A.z = Z; } else { if (roulable(X, A.z)) { A.x = X; heurt(0, A.vz > 0 ? -1 : 1); } else if (roulable(A.x, Z)) { A.z = Z; heurt(A.vx > 0 ? -1 : 1, 0); } else { fort = q; A.vx *= -.4; A.vz *= -.4; } }
-      if (fort > .05) { const u = Math.sin(A.c) * A.vx + Math.cos(A.c) * A.vz; A.v = Math.max(u, Math.min(A.v, 1.6)); if (l < .1) A.v = u; } if (fort > 3.2 && !A.choc) { coup = 1; A.choc = 1; } }
-    // la caisse vit : elle plonge, penche, rebondit
-    const h = haut(A.x, A.z), av = haut(A.x + s * .62, A.z + c * .62), ar = haut(A.x - s * .62, A.z - c * .62), ga = haut(A.x + c * .5, A.z - s * .5), dr = haut(A.x - c * .5, A.z + s * .5); G.position.set(A.x, (h + av + ar) / 3 + .012, A.z); G.rotation.order = 'YXZ'; G.rotation.set(Math.atan2(ar - av, 1.24), A.c, Math.atan2(ga - dr, 1));
-    A.choc = Math.max(0, A.choc - dt * 2.4); const r = clamp(q / 9, 0, 1); C.rotation.z = -A.vir * r * -.1 + Math.sin(A.t * 34) * A.choc * .05; C.rotation.x = clamp((q - l * 11) * .006, -.05, .05); A.sa = pilote ? Math.abs(Math.sin(A.t * 13)) * (.008 + r * .022) : 0; C.position.y = A.sa; C.scale.set(1 + A.choc * .04, 1 - A.choc * .07, 1 + A.choc * .03); vol.rotation.z = -A.vir * 1.1;
+      if (fort > .05) { const u = Math.sin(A.c) * A.vx + Math.cos(A.c) * A.vz; A.v = Math.max(u, Math.min(A.v, 2.4)); if (l < .1) A.v = u; } if (fort > 4.2 && !A.choc) { coup = 1; A.choc = 1; } }
+    // les buissons : on passe à travers, les feuilles volent. Les petits objets : hop, par-dessus
+    let saut = 0; if (q > .3 || A.lev > .01) for (const h of HEURTE) { if (!h.m) continue; const d = Math.hypot(h[0] - A.x, h[1] - A.z); if (d > h[2] + 1.1) continue; if (h.m === 2) saut = Math.max(saut, h.haut * lisse(h[2] + 1.05, h[2] + .3, d)); else if (d < h[2] + .55) { saut = Math.max(saut, .1 * lisse(h[2] + .6, h[2], d)); if (q > 1 && A.t > A.fr) { A.fr = A.t + .13; feuilles(A.x + s * .7, G.position.y + .4, A.z + c * .7); bruit?.frou?.(clamp(q / 9, .3, 1)); } } }
+    if (saut > .2 && !(A.hop > 0) && bruit) { A.hop = .5; bruit.hop?.(); } A.hop -= dt; A.lev += (saut - A.lev) * E(saut > A.lev ? 24 : 11);
+    // la caisse vit sur ses ressorts : elle penche dans les virages, se cabre, plonge au freinage
+    const ha = (x, z) => haut(x, z), h = ha(A.x, A.z), av = ha(A.x + s * .62, A.z + c * .62), ar = ha(A.x - s * .62, A.z - c * .62), ga = ha(A.x + c * .5, A.z - s * .5), dr = ha(A.x - c * .5, A.z + s * .5), y = (h + av + ar) / 3 + .012; A.y = A.y === undefined || Math.abs(A.y - y) > .5 ? y : A.y + (y - A.y) * E(18); A.pi += (Math.atan2(ar - av, 1.24) - A.pi) * E(12); A.li += (Math.atan2(ga - dr, 1) - A.li) * E(12);
+    G.position.set(A.x, A.y + A.lev, A.z); G.rotation.order = 'YXZ'; G.rotation.set(A.pi, A.c, A.li);
+    A.choc = Math.max(0, A.choc - dt * 2.8); const r = clamp(q / VMAX, 0, 1), acc = dt > .002 ? clamp((A.v - v0) / dt, -22, 22) : 0; ressort(A.rl, A.vir * r * .15, dt); ressort(A.tg, -acc * .0052, dt); C.rotation.z = A.rl.x + Math.sin(A.t * 34) * A.choc * .04; C.rotation.x = A.tg.x; A.sa = pilote ? Math.sin(A.t * 21) * .003 + Math.abs(Math.sin(A.t * 9)) * r * .012 : 0; ressort(A.bo, 0, dt); C.position.y = A.sa + A.bo.x; C.scale.set(1 + A.choc * .03, 1 - A.choc * .05, 1 + A.choc * .02); vol.rotation.z = -A.vir * 1.1;
     A.ro += (A.vx * s + A.vz * c) * dt / .235; for (const w of RO) { w.r.rotation.x = A.ro; if (w.av) w.g.rotation.y = A.vir * .5; } om.position.set(c * .22 + s * .16, .02, s * .22 - c * .16); ph.visible = U.uN.value > .02 && !!pilote;
-    // un petit moteur qui fait « pout pout », jamais de souffle continu
-    if (bruit && pilote && (A.ta -= dt * (4.2 + r * 5)) < 0) { A.ta = 1; bruit.pout(r); }
+    // un petit moteur qui fait « teuf teuf » : des coups bien réguliers, trois vitesses, jamais de souffle continu
+    if (bruit && pilote) { const g = r < .3 ? 0 : r < .66 ? 1 : 2, R = clamp((r - [0, .3, .66][g]) / [.3, .36, .34][g], 0, 1), rg = r < .02 ? 0 : lerp(g ? .38 : .12, 1, R); A.rg += (rg - A.rg) * E(9); A.nt = Math.max(A.nt, A.t); while (A.nt < A.t + .06) { bruit.teuf(A.rg, A.nt - A.t, A.pair ^= 1, r); A.nt += 1 / (5.5 + A.rg * 7.5); } }
+    om.position.y = .02 - A.lev; majF(dt);
     // le tour du lac, chronométré : on compte l'angle parcouru autour de l'eau
     const an = Math.atan2(A.x - 3, A.z + 28); if (!pilote) A.tr = null; else { const u = tour(an - A.a), pl = A.z < 8; if (pl && Math.abs(an) < 1 && Math.sign(an) !== Math.sign(A.a) && A.a) { if (A.tr && Math.abs(A.tr.n) > TAU * .97) { A.fini?.(A.tr.t); } A.tr = { t: 0, n: 0 }; } else if (A.tr) { A.tr.t += dt; A.tr.n += u; } } A.a = an; return coup; };
   A.neuve = v => noeud.visible = v; A.maj(.001, 0, 0, 0, 0); return A;
