@@ -58,6 +58,8 @@ function eau(x, z) { const c = coin(x, z); return c === 'lac' && Math.hypot(x - 
   for (const k in H) { Object.assign(SP[k], { zo: H[k][0].split(' '), et: [H[k][1]], ap: H[k][2] }); } delete SP.glacon.only;
   // les quelques poissons sans réglage de rareté ou de vitesse restent jouables
   for (const k in SP) { const s = SP[k]; s.cp ??= ''; s.prix = Math.min(...s.zo.map(z => EAUX[z][1])); if (!s.zo.every(z => EAUX[z])) throw Error(k); }
+  // ici le temps ne change pas encore : c'est l'heure qui décide, jour, soir ou nuit
+  for (const [h, l] of [['jour', 'soleil perche canard'], ['couchant', 'truite tanche carpe ornitho monsieur roi'], ['couchant nuit', 'sandre grenouille'], ['nuit', 'silure anguille esturgeon ninja zombie fantome nessie telephone'], ['jour couchant', 'nain saumon']]) for (const k of l.split(' ')) SP[k].am = h.split(' ');
   FAM.t = 'Trucs du fond de l’eau';
 }
 // les eaux au climat fixe : là, l'ambiance ne trie plus les prises
