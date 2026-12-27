@@ -1,5 +1,9 @@
 // L'habillage : réglages, accueil, rideau, petites annonces.
 const $ = i => document.getElementById(i), D0 = { vol: .8, vib: 1, jour: 12, qual: 'auto', tri: 0, or: 0, sec: 0, met: 'auto' };
+// ---------- visite d'essai : l'adresse finit par #grotte et on arrive droit là-bas, avec une partie à part. La vraie partie n'est jamais touchée ----------
+export const VISITES = { grotte: ['La grotte', 'Descendre'] };
+export const ESSAI = (() => { let s = ''; try { s = sessionStorage.getItem('fp-visite') || ''; if (s === 'non') sessionStorage.removeItem('fp-visite'); } catch (e) { } const n = s || location.hash.slice(1); return VISITES[n] ? n : ''; })(); window.CLE = ESSAI ? 'fp-visite-1' : 'fp-monde-1';
+const visite = n => { try { sessionStorage.setItem('fp-visite', n || 'non'); } catch (e) { } location.hash = n; location.reload(); };
 export const OPT = window.OPT = { ...D0 }; try { const o = JSON.parse(localStorage.getItem('fp-options') || '{}'); for (const k in D0) if (typeof o[k] === typeof D0[k]) OPT[k] = o[k]; } catch (e) { }
 const garde = () => { try { localStorage.setItem('fp-options', JSON.stringify(OPT)); } catch (e) { } };
 export function applique() { if (window.Snd_) Snd_.volume(OPT.vol); document.body.toggleAttribute('data-triche', !!OPT.tri); }
@@ -17,5 +21,6 @@ export function menus(M) {
   $('operso').onclick = () => { ferme(); M.perso(); }; $('oacc').onclick = () => { ferme(); M.versAccueil(); };
   $('raz').onclick = e => { const b = e.currentTarget; if (!b.classList.contains('sur')) { b.classList.add('sur'); b.textContent = 'Tout effacer, vraiment ?'; return; } M.efface(); };
   $('ajouer').onclick = () => { son(); M.jouer(); }; $('aperso').onclick = () => { son(); M.perso(); };
+  $('visites').replaceChildren(...Object.entries(VISITES).map(([k, v]) => Object.assign(document.createElement('button'), { textContent: v[0], onclick() { M.garde(); visite(k); } }))); $('ovis').hidden = !ESSAI; $('ovis').onclick = () => visite(''); $('raz').hidden = !!ESSAI; addEventListener('hashchange', () => { const n = location.hash.slice(1); if (VISITES[n] && n !== ESSAI) { M.garde(); visite(n); } });
   applique(); if (OPT.met !== 'auto') M.meteo(OPT.met);
 }

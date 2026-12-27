@@ -1,6 +1,6 @@
 // La pêche : armer, fouetter, animer le leurre, ferrer, se battre, attraper
 (() => {
-  const $ = i => document.getElementById(i), KEY = 'fp-monde-1', CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const $ = i => document.getElementById(i), KEY = window.CLE || 'fp-monde-1', CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const buzz = p => { if (window.OPT && !OPT.vib) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
   const D0 = { rec: {}, cast: 0, pop: 0, hook: 0, reel: 0, kept: 0, far: 0, ctr: 0, yank: 0, hold: 0, side: 0, pump: 0, tk: '', ts: -1, amb: 'auto', ai: 'jour', an: 0, neuf: [], serie: 0, frein: 0, coin: 0, fin: 0, geste: 0 }; let S; try { S = { ...D0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { S = { ...D0 }; } Mat.init(S); let ST = Mat.stats(); const equipe = () => { ST = Mat.stats(); Gear.habille(Mat.eq('cannes').c, Mat.eq('moulinets').c); Gear.tenue(bou() ? 'bouchon' : aim() ? 'aimant' : mou() ? S.eq.mouches : S.eq.leurres); if (st === 'ready') $('rig') && peintRig(); }; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
   const { cam, scene, hands, drop, spray, stars, crown } = W, G = Gear.S, rad = Math.PI / 180, ease = (dt, r) => 1 - Math.exp(-dt * r);
