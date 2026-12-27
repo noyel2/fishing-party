@@ -5,7 +5,10 @@ import { glsl, ZONE, LAC } from './terrain.js';
 const TRM = 'uniform sampler2D uMo;uniform vec3 uPj;vec2 trm(vec3 p,float s){return (uPj.x<.5?vec2(p.x,p.y*.697-p.z*.717):vec2(p.x,mix(p.y,p.z,s)))*uPj.z;}';
 const T3 = THREE, f1 = x => x.toFixed(4);
 export const SOLEIL = new T3.Vector3(-.52, .80, .46).normalize();
-export const U = { uSi: { value: null }, uSc: { value: new T3.Vector2(0, -8) }, uSk: { value: 0 }, uSH: { value: Array.from({ length: 9 }, () => new T3.Vector3()) }, uEk: { value: 1 }, uH: { value: new T3.Vector3(0, -9, 0) }, uHk: { value: 1 }, uN: { value: 0 }, uLt: { value: new T3.Vector3(1.2, 1.2, 1.2) }, uNu: { value: 1.9 }, uT: { value: 0 }, uL: { value: null }, uD: { value: null }, uG: { value: null }, uLg: { value: 0 }, uMo: { value: null }, uPj: { value: new T3.Vector3(0, 1, .89) }, uSM: { value: null }, uSMx: { value: new T3.Matrix4() }, uLp: { value: [new T3.Vector3(), new T3.Vector3()] }, uSun: { value: SOLEIL }, uR: { value: null }, uRM: { value: new T3.Matrix4() }, uBas: { value: new T3.Color() }, uHautC: { value: new T3.Color() }, uSC: { value: new T3.Color() }, uRk: { value: 1 }, uCi: { value: new T3.Color() } };
+export const U = { uSi: { value: null }, uSc: { value: new T3.Vector2(0, -8) }, uSk: { value: 0 }, uSH: { value: Array.from({ length: 9 }, () => new T3.Vector3()) }, uEk: { value: 1 }, uH: { value: new T3.Vector3(0, -9, 0) }, uHk: { value: 1 }, uN: { value: 0 }, uLt: { value: new T3.Vector3(1.2, 1.2, 1.2) }, uNu: { value: 1.9 }, uT: { value: 0 }, uL: { value: null }, uD: { value: null }, uG: { value: null }, uLg: { value: 0 }, uMo: { value: null }, uPj: { value: new T3.Vector3(0, 1, .89) }, uSM: { value: null }, uSMx: { value: new T3.Matrix4() }, uLp: { value: [new T3.Vector3(), new T3.Vector3()] }, uSun: { value: SOLEIL }, uR: { value: null }, uRM: { value: new T3.Matrix4() }, uBas: { value: new T3.Color() }, uHautC: { value: new T3.Color() }, uSC: { value: new T3.Color() }, uRk: { value: 1 }, uCi: { value: new T3.Color() }, uBr: { value: 0 }, uBz: { value: 1 }, uBc: { value: new T3.Color() }, uPl: { value: 0 } };
+// la brume : elle s'épaissit en s'éloignant de lui, et glisse au ras du sol
+const BROU = 'uniform float uBr,uBz;uniform vec3 uBc;float brou(vec3 p){float d=length(p.xz-uH.xz)/uBz,w=.5+.25*sin(p.x*.35+uT*.25+sin(p.z*.27))+.25*sin(p.z*.5-uT*.2);return uBr*smoothstep(1.,23.,d+w*6.-2.)*(1.-smoothstep(4.,26.,p.y))*.74;}';
+
 // ombre du personnage : une capsule, calculée directement, toujours douce
 const PERSO = `uniform vec3 uH,uSun;uniform vec3 uLt;uniform float uHk,uN,uT,uNu;varying vec3 vW;
 float ombreH(vec3 p){vec3 o=p-uH;if(dot(o.xz,o.xz)>9.||uHk<.01)return 1.;vec3 d=uSun;float t=clamp((.62-o.y)/d.y,0.,3.);float m=9.;for(int i=0;i<4;i++){float h=.3+.33*float(i);vec3 c=vec3(0.,h,0.)-o;float s=max(dot(c,d),0.);float r=i==3?.33:.24;m=min(m,length(c-d*s)-r-s*.02+smoothstep(.12,0.,s)*.5);}return 1.-uHk*(1.-smoothstep(-.13,.13,m));}
@@ -27,7 +30,7 @@ export function matiere(o = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform vec3 uSH[9];uniform float uEk;varying vec3 vI;${AMB}\nvarying vec3 vW;${o.sol ? '' : 'attribute vec4 aS,aT;varying vec4 vS,vT;'}`).replace('#include <project_vertex>', `#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vI=max(ambSH(normalize(mat3(modelMatrix)*objectNormal)),vec3(0.))*uEk;${o.sol ? '' : 'vS=aS;vT=aT;'}`);
-    let f = s.fragmentShader.replace('#include <common>', `#include <common>\n${PERSO}\n${o.sol ? glsl + 'uniform sampler2D uL,uG;vec4 LM;' : 'varying vec4 vS,vT;uniform sampler2D uG;'}\n${TRM}\nfloat AO;`);
+    let f = s.fragmentShader.replace('#include <common>', `#include <common>\n${PERSO}\n${BROU}\n${o.sol ? glsl + 'uniform sampler2D uL,uG;vec4 LM;' : 'varying vec4 vS,vT;uniform sampler2D uG;'}\n${TRM}\nfloat AO;`);
     if (!o.sol && !o.loin) f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#ifdef USE_SHADOWMAP\n' + OMB4 + '\n#endif');
     if (o.sol) f = f.replace('#include <color_fragment>', `
       vec2 q=vW.xz;vec2 dc=texture2D(uD,zuv(q)).rg;float d=dc.r,c=dc.g,px=length(fwidth(q))*.6+.012;
@@ -48,7 +51,7 @@ AO=vS.w;if(vT.w>.01){vec4 g=texture2D(uG,vT.xy);float k=vT.z<1.5?g.g:vT.z<3.5?g.
     // l'ombre ambiante garde un peu de la couleur de la matière : jamais grise
     f = f.replace('#include <aomap_fragment>', `${o.perso ? '' : 'AO*=solH(vW);'} vec3 aoc=pow(vec3(max(AO,.02)),1.15-diffuseColor.rgb*.75);reflectedLight.indirectDiffuse*=aoc;reflectedLight.indirectSpecular*=mix(vec3(1.),aoc,.85);`);
     // velours : un liseré très léger sur les matières mates
-    f = f.replace('#include <opaque_fragment>', `${o.loin ? 'outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.55+.45*saturate(dot(normal,normalize((viewMatrix*vec4(uSun,0.)).xyz))))*(uLt+uNu*smoothstep(.75,1.,diffuseColor.b)),.72);' : ''}float vel=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5)*${o.sol ? '1.' : 'smoothstep(.55,.8,roughnessFactor)'};outgoingLight+=diffuseColor.rgb*vel*AO*.35*(1.-uN*.7);\n#include <opaque_fragment>`);
+    f = f.replace('#include <opaque_fragment>', `${o.loin ? 'outgoingLight=mix(outgoingLight,diffuseColor.rgb*(.55+.45*saturate(dot(normal,normalize((viewMatrix*vec4(uSun,0.)).xyz))))*(uLt+uNu*smoothstep(.75,1.,diffuseColor.b)),.72);' : ''}float vel=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5)*${o.sol ? '1.' : 'smoothstep(.55,.8,roughnessFactor)'};outgoingLight+=diffuseColor.rgb*vel*AO*.35*(1.-uN*.7);if(uBr>.001)outgoingLight=mix(outgoingLight,uBc,brou(vW));\n#include <opaque_fragment>`);
     s.fragmentShader = f;
   };
   m.customProgramCacheKey = () => 'fp' + JSON.stringify(o); return m;
@@ -63,7 +66,7 @@ export function decorLeger(o = {}) {
       ${o.sol ? '' : 'vC=color;vT=aT;vM=aS.xyz;vA*=pow(vec3(max(aS.w,.02)),1.15-color*.75);vO=(uSMx*vec4(w.xyz+normal*.075,1.)).xyz;'}
       gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `#include <packing>
-      ${PAR}${OMBRE}${o.sol ? glsl + 'uniform sampler2D uL,uG;' : `uniform sampler2D uG,uSM;uniform vec3 uSH[9];uniform float uEk;varying mediump vec3 vC;varying vec4 vT;varying mediump vec3 vM;varying highp vec3 vO;${o.loin ? '' : AMB}
+      ${PAR}${BROU}${OMBRE}${o.sol ? glsl + 'uniform sampler2D uL,uG;uniform float uPl;uniform vec3 uCi;' : `uniform sampler2D uG,uSM;uniform vec3 uSH[9];uniform float uEk;varying mediump vec3 vC;varying vec4 vT;varying mediump vec3 vM;varying highp vec3 vO;${o.loin ? '' : AMB}
       float texture2DCompare(sampler2D t,vec2 u,float z){return step(z,unpackRGBAToDepth(texture2D(t,u)));}
       ${OMB4.replace('uniform float uLg;', '')}`}
       void main(){mediump vec3 N=normalize(vN);mediump float nl=max(dot(N,uSun),0.);
@@ -79,7 +82,8 @@ export function decorLeger(o = {}) {
       col=mix(col,vec3(.06,.21,.19),smoothstep(-.2,-2.6,d));
       
       LM.rg*=LM.rg;mediump vec3 aoc=mix(vec3(LM.g),vec3(sqrt(LM.g)),min(col*1.3,vec3(.8)))*solH(vW);
-      mediump vec3 c3=col*.3183*(uSC*nl*LM.r*ombreH(vW)+vA*aoc);`
+      float fl=0.;if(uPl>.01){float t2=.5+.27*sin(q.x*1.7+sin(q.y*1.25)*1.6)+.23*sin(q.y*2.1+q.x*.8);t2-=smoothstep(-.95,-.2,c)*.42;fl=smoothstep(.635,.655,t2+uPl*.1-.1)*g*uPl;col*=1.-.24*uPl;}
+      mediump vec3 c3=col*.3183*(uSC*nl*LM.r*ombreH(vW)+vA*aoc);if(fl>0.)c3=mix(c3,uCi*.8*mix(.6,1.,LM.g),fl*.72);`
       : `mediump vec3 col=vC;if(vT.z>.5&&vT.z<1.5||vT.z>2.5){vec4 g=texture2D(uG,vT.xy);float k=vT.z<1.5?g.g:vT.z<3.5?g.b:g.a;col*=max(vec3(0.),1.+(k-.5)*2.*vT.w);}
       ${o.loin ? '' : `mediump float so=nl;if(nl>0.)so*=ombre4(uSM,vec2(3072.),1.,-.0006,1.,vec4(vO,1.))*ombreH(vW);`}
       // la trame : ton sur ton, un peu plus marquée dans l'ombre
@@ -92,7 +96,7 @@ export function decorLeger(o = {}) {
         vec3 rf=reflect(-V,N);float f=1.-nv;f*=f;f*=f;c3+=max(ambSH(rf),vec3(0.))*uEk*.3183*(F0+(1.-r)*f*.5)*.85*min(1.,dot(vA,vec3(.5)));}
       else c3+=col*pow(1.-nv,2.5)*.3*(1.-uN*.7)*min(1.,dot(vA,vec3(.3)));
       c3+=col*vM.z*uN*1.15;`}`}
-      gl_FragColor=vec4(c3,1.);
+      if(uBr>.001)c3=mix(c3,uBc,brou(vW));gl_FragColor=vec4(c3,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` });
@@ -102,7 +106,7 @@ export function decorLeger(o = {}) {
 export function eau() {
   const m = new T3.ShaderMaterial({
     uniforms: U, vertexShader: 'varying vec3 vW;varying vec4 vR;uniform mat4 uRM;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=uRM*w;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader: `${PERSO.replace('varying vec3 vW;', '').replace('varying vec3 vI;', '')}
+    fragmentShader: `${PERSO.replace('varying vec3 vW;', '').replace('varying vec3 vI;', '')}${BROU}
       varying vec3 vW;varying vec4 vR;uniform sampler2D uL,uR,uG,uSi;uniform vec2 uSc;uniform float uSk;uniform vec3 uBas,uHautC,uSC;uniform float uRk;uniform vec3 uCi;${TRM}${glsl}
       vec2 ond(vec2 p,float t){vec2 g=vec2(0.);
         vec2 k=vec2(1.1,.7);g+=k*cos(dot(p,k)+t*.9);k=vec2(-.8,1.5);g+=k*cos(dot(p,k)-t*1.1+1.);k=vec2(2.3,1.1)*1.1;g+=k*.45*cos(dot(p,k)+t*1.5+2.);k=vec2(-1.9,2.9);g+=k*.32*cos(dot(p,k)+t*1.8+4.);k=vec2(4.1,-2.2);g+=k*.16*cos(dot(p,k)-t*2.2);return g;}
@@ -117,18 +121,18 @@ export function eau() {
         col*=1.-dk*.22;vec3 H=normalize(V+uSun);float s=pow(max(dot(normalize(vec3(-g.x*.05,1.,-g.y*.05)),H),0.),260.);col+=uSC*s*1.3*o;
         float vg=sin(uT*.7+q.x*.6+q.y*.35)*.5+.5;float e=smoothstep(-.17-.05*vg-px,-.17-.05*vg+px,d);float l2=-.42-.16*vg;float e2=smoothstep(.028+px,.0,abs(d-l2+.03*sin(q.x*2.+q.y*1.7)))*.38*(1.-vg*.6);
         col=mix(col,vec3(.93,.97,.95)*(uSC*.22+uHautC*.7+.12)*mix(.65,1.,o),max(max(e*.85,e2),max(ec*.7,cr*.42)));
-        gl_FragColor=vec4(col,1.);
+        if(uBr>.001)col=mix(col,uBc,brou(vW));gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
   return m;
 }
 export function ciel() {
-  const m = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, uniforms: { a: { value: new T3.Color() }, b: { value: new T3.Color() }, c: { value: new T3.Color() }, o: { value: 0 }, t: U.uT }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;uniform vec3 a,b,c;uniform float o,t;void main(){vec3 D=normalize(d);float h=D.y;vec3 k=mix(a,b,smoothstep(-.02,.22,h));k=mix(k,c,smoothstep(.18,.8,h));
+  const m = new T3.ShaderMaterial({ side: T3.BackSide, depthWrite: false, uniforms: { a: { value: new T3.Color() }, b: { value: new T3.Color() }, c: { value: new T3.Color() }, o: { value: 0 }, t: U.uT, br: U.uBr, bc: U.uBc }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;uniform vec3 a,b,c;uniform float o,t,br;uniform vec3 bc;void main(){vec3 D=normalize(d);float h=D.y;vec3 k=mix(a,b,smoothstep(-.02,.22,h));k=mix(k,c,smoothstep(.18,.8,h));
     // étoiles rondes et lune
     if(o>.15&&h>.02){vec2 p=vec2(atan(D.x,-D.z)*20.,h*26.),i=floor(p);float r=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453),r2=fract(r*91.7);vec2 q=fract(p)-.5-vec2(r-.5,r2-.5)*.6;q.x*=sqrt(1.-h*h);float s=step(.62,r2)*smoothstep(.07+.07*r,.03,length(q))*(.65+.35*sin(t*(1.+r*2.)+r*40.));k+=vec3(1.,.95,.8)*s*(o-.15)*1.1*smoothstep(.02,.2,h);
       float l=length(D-normalize(vec3(-.3,.36,-.86)));k=mix(k,vec3(1.25,1.18,.95),smoothstep(.072,.068,l)*smoothstep(.15,.8,o));k+=vec3(.35,.42,.6)*.35*smoothstep(.35,.06,l)*smoothstep(.15,1.,o);}
-    gl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+    k=mix(k,bc,br*smoothstep(.45,.02,h)*.95);gl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
   const o = new T3.Mesh(new T3.SphereGeometry(300, 32, 20), m); o.frustumCulled = false; return o;
 }
 // studio : grands panneaux lumineux, comme chez un photographe de jouets

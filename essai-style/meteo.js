@@ -1,0 +1,43 @@
+// Le temps qu'il fait : soleil, nuages, pluie, brume, orage. Tout glisse doucement de l'un à l'autre.
+import { THREE, clamp, lisse } from './formes.js';
+import { U } from './rendu.js';
+export const TEMPS = ['soleil', 'nuages', 'pluie', 'brume', 'orage'], MOTS = { soleil: 'Grand soleil', nuages: 'Des nuages', pluie: 'Il pleut', brume: 'De la brume', orage: 'Orage !' };
+const F = { soleil: [0, 0, 0, 0], nuages: [.8, 0, 0, 0], pluie: [.95, .7, .12, 0], brume: [.4, 0, 1, 0], orage: [1.1, 1, .1, 1] };
+export function meteo(S, TP, C) { // C : { sol, lac, libre, calme }
+  const M = { id: 'soleil', p: 0, neuf: 0 }, w = [0, 0, 0, 0], g0 = new THREE.Color(), g1 = new THREE.Color(), blanc = new THREE.Color(1, 1, 1), v = new THREE.Vector3(); let h0 = -1, force = 'auto', ecl = 0, tE = 7, tT = 0, sl = 0, tS = 0;
+  if (F[TP.m]) M.id = TP.m; else { TP.m = 'soleil'; TP.mr = 5; } if (!(TP.mr > 0)) TP.mr = 3; const cale = () => { F[M.id].forEach((q, i) => w[i] = q); }; cale();
+  const met = id => { if (id === M.id) return; M.id = TP.m = id; M.neuf = 5; }, suite = () => { const a = Math.random(), h = TP.h, m = h > 3.5 && h < 9.5 || h > 21 ? .2 : .07, l = { soleil: M.id === 'soleil' ? .1 : .46, nuages: .24, brume: m, orage: M.id === 'nuages' || M.id === 'pluie' ? .16 : .04, pluie: M.id === 'nuages' ? .3 : .15 }; delete l[M.id]; let t = 0; for (const k in l) t += l[k]; let q = a * t; for (const k in l) if ((q -= l[k]) <= 0) return k; return 'soleil'; };
+  // ---------- la pluie : de petits traits ronds, tous pareils ----------
+  const N = 260, ig = new THREE.InstancedBufferGeometry(); ig.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0], 3)); ig.setIndex([0, 1, 2, 2, 1, 3]); { const a = new Float32Array(N * 4); let g = 91; const r = () => (g = g * 16807 % 2147483647) / 2147483647; for (let i = 0; i < a.length; i++) a[i] = r(); ig.setAttribute('a', new THREE.InstancedBufferAttribute(a, 4)); } ig.instanceCount = 0;
+  const uz = { value: 1 }, uc = { value: new THREE.Vector3() }, ua = { value: 0 }, ul = { value: new THREE.Color('#dff3fb') }, gouttes = new THREE.Mesh(ig, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: U.uT, z: uz, c: uc, o: ua, l: ul }, vertexShader: `attribute vec4 a;uniform float t,z;uniform vec3 c;varying vec2 u;varying float f;void main(){u=vec2(position.x,position.y*2.-1.);vec3 T=vec3(15.,9.,17.)*vec3(z,1.,z);float v=11.+a.w*4.;vec3 p=vec3(a.x*T.x+.13*t*v,0.,a.z*T.z);p.xz=mod(p.xz-c.xz,T.xz)-T.xz*.5+c.xz;p.y=c.y-.2+9.-mod(a.y*9.+t*v,9.);vec3 d=normalize(vec3(.13,-1.,0.)),V=normalize(cameraPosition-p),s=normalize(cross(d,V));float D=distance(cameraPosition,p);f=smoothstep(.9,2.6,D);
+      p+=s*position.x*(.009+.011*min(z,3.))*(D<14.?.75:1.)-d*(position.y-.5)*(.34+.2*a.w)*(.6+.4*z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, fragmentShader: `varying vec2 u;varying float f;uniform float o;uniform vec3 l;void main(){float e=smoothstep(1.,.5,abs(u.x))*smoothstep(1.,.75,abs(u.y));gl_FragColor=vec4(l,e*o*f*.62);
+      #include <colorspace_fragment>
+      }` })); gouttes.frustumCulled = false; gouttes.renderOrder = 8; gouttes.visible = false; S.add(gouttes);
+  // les ronds que font les gouttes en touchant le sol ou l'eau
+  const NR = 44, rg = new THREE.InstancedBufferGeometry(), q0 = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); rg.setAttribute('position', q0.attributes.position); rg.setAttribute('uv', q0.attributes.uv); rg.setIndex(q0.index); const ra = new THREE.InstancedBufferAttribute(new Float32Array(NR * 4).fill(-9), 4); rg.setAttribute('a', ra); rg.instanceCount = NR;
+  const ronds = new THREE.Mesh(rg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { t: U.uT, o: ua, z: uz, l: ul }, vertexShader: 'attribute vec4 a;uniform float t,z;varying vec2 u;varying float k;void main(){u=uv*2.-1.;k=clamp((t-a.w)/.42,0.,1.);vec3 p=a.xyz+position*(.05+.15*k)*(.7+.3*z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}', fragmentShader: `varying vec2 u;varying float k;uniform float o;uniform vec3 l;void main(){float r=length(u),e=smoothstep(.98,.86,r)*smoothstep(.98-.42*(1.-k)-.08,.98-.42*(1.-k)+.04,r);gl_FragColor=vec4(l,e*(1.-k)*o*.8);
+      #include <colorspace_fragment>
+      }` })); ronds.frustumCulled = false; ronds.renderOrder = 5; ronds.visible = false; S.add(ronds); let ri = 0, tR = 0;
+  // l'éclair : un seul grand zigzag au loin, doux, jamais répété
+  const bg = new THREE.BufferGeometry(); { const P = [[0, 62], [-5, 44], [1.5, 42], [-6, 25], [2, 24], [-7, 0]], T = [3.2, 2.7, 2.5, 2, 1.7, .2], p = [], I = []; P.forEach(([x, y], i) => { p.push(x - T[i] / 2, y, 0, x + T[i] / 2, y, 0); if (i) { const a = (i - 1) * 2; I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }); bg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); bg.setIndex(I); } const zig = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: '#fff6c8', transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); zig.renderOrder = 4; zig.frustumCulled = false; zig.visible = false; S.add(zig);
+  M.regle = f => { force = f; if (F[f]) { met(f); TP.mr = 3; } };
+  M.cale = cale;
+  // ce que le temps change à la lumière de l'heure
+  M.lumiere = (l, dedans) => {
+    const n = w[0], o = w[3], gris = (c, a, k) => { const y = c.r * .3 + c.g * .55 + c.b * .15; g0.setRGB(y * .86, y * .96, y * 1.1); c.lerp(g0, a).multiplyScalar(k); };
+    l.ciel.forEach((c, i) => gris(c, .62 * Math.min(1, n), 1 - .2 * n - .2 * o + (i ? .12 * w[2] : 0))); gris(l.s, .5 * Math.min(1, n), 1); l.i *= 1 - .56 * Math.min(1, n) - .12 * o - .12 * w[2]; l.e *= 1 - .1 * n - .1 * o; gris(l.b, .4 * n, 1 - .16 * n); gris(l.h, .4 * n, 1 - .16 * n); l.l.multiplyScalar(1 - .24 * n - .12 * o); l.u *= 1 - .62 * Math.min(1, n);
+    if (ecl > 0) { const e = ecl * (C.calme ? .35 : 1); l.e *= 1 + e * .75; for (const c of l.ciel) c.lerp(blanc, e * .4); l.l.multiplyScalar(1 + e * .5); }
+    g1.copy(l.ciel[0]).lerp(l.ciel[1], .45); gris(g1, .3, 1.02); U.uBc.value.copy(g1); U.uBr.value = dedans ? 0 : w[2]; U.uPl.value = dedans ? 0 : sl; ul.value.copy(l.ciel[0]).lerp(blanc, .55); return l;
+  };
+  M.maj = (dt, P, cam, k, zo, dedans, moi) => { // k : 0 vu du dessus, 1 par ses yeux
+    if (h0 >= 0) { const d = (TP.h - h0 + 24) % 24; if (d < 3 && force === 'auto' && !moi) { TP.mr -= d; if (TP.mr <= 0) { met(suite()); TP.mr = M.id === 'orage' ? 1.8 + Math.random() * 1.6 : 2.4 + Math.random() * 3; } } } h0 = TP.h;
+    const c = F[M.id], e = 1 - Math.exp(-dt * .55); for (let i = 0; i < 4; i++) { w[i] += (c[i] - w[i]) * e; if (Math.abs(w[i] - c[i]) < .002) w[i] = c[i]; } sl += ((w[1] > .2 ? 1 : 0) - sl) * (1 - Math.exp(-dt * (w[1] > .2 ? .3 : .06))); if (sl < .004) sl = 0; if (M.neuf > 0) M.neuf -= dt; M.p = lisse(.08, .7, w[1]);
+    const la = M.p > .01 && !dedans; gouttes.visible = ronds.visible = la; if (window.Snd_) Snd_.pluie(M.p * (dedans ? .4 : 1));
+    if (la) { ua.value = M.p; uz.value = k > .5 ? .8 : Math.max(1, zo); uc.value.set(P.x, P.y, P.z - (k > .5 ? 0 : 1.5 * zo)); ig.instanceCount = Math.round(N * (.35 + .65 * w[1]) * (U.uLg.value ? .7 : 1)); tR += dt * 95 * w[1]; for (let i = 0; tR > 1 && i < 5; i++) { tR--; const s = 7 * uz.value; let x = P.x + (Math.random() - .5) * s * 1.7, z = P.z - 1.4 * zo + (Math.random() - .5) * s * 2.3; if (k > .5) { cam.getWorldDirection(v); const d = 2.5 + Math.random() * 9, a = Math.atan2(v.x, v.z) + (Math.random() - .5) * 1.2; x = cam.position.x + Math.sin(a) * d; z = cam.position.z + Math.cos(a) * d; } const eau = C.lac(x, z) < -.1; if (!eau && !C.libre(x, z)) continue; ra.setXYZW(ri = (ri + 1) % NR, x, eau ? .03 : C.sol(x, z) + .03, z, U.uT.value); if (eau && k > .9 && i < 2) window.W.drop(x, z, .1, .16); } if (tR > 5) tR = 0; ra.needsUpdate = true; }
+    // un éclair de temps en temps, puis le tonnerre qui roule au loin
+    if (w[3] > .7 && !dedans && (tE -= dt) < 0) { tE = 9 + Math.random() * 13; ecl = 1; tT = .5 + Math.random() * 1.3; if (k > .5) { cam.getWorldDirection(v); const a = Math.atan2(v.x, v.z) + (Math.random() - .5) * .5; zig.position.set(cam.position.x + Math.sin(a) * 130, 4, cam.position.z + Math.cos(a) * 130); zig.rotation.y = a + Math.PI; zig.scale.x = Math.random() < .5 ? 1 : -1; zig.visible = true; } } if (ecl > 0) { ecl = Math.max(0, ecl - dt * 1.7); zig.material.opacity = Math.min(1, ecl * 1.6); if (ecl < .02) zig.visible = false; } if (tT > 0 && (tT -= dt) <= 0 && window.Snd_) Snd_.tonnerre();
+    // petits ronds du brouillard : la portée suit le zoom
+    U.uBz.value = k > .5 ? 1.25 : zo;
+  };
+  return M;
+}

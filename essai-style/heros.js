@@ -11,8 +11,10 @@ export function heros(n0 = 0, PERSOS = JOUEURS, fin = 1) {
   const deja = new Map(), met = (o, f, i = '') => { const c = H.n + ':' + noms.get(o) + i; if (!deja.has(c)) { const L = new Lot(); L.k = 3; L.fin = fin; f(L); o.geometry = L.geo(); ombre(o); deja.set(c, o.geometry); } o.geometry = deja.get(c); }, noms = new Map([[corps, 'c'], [tete, 't'], ...bras.map(b => [b, 'b']), ...jambes.map(j => [j, 'j']), [yeux, 'y'], [visage, 'v'], [clins[0], 'k'], [clins[1], 'l'], [mou, 'm']]);
   const tetes = (v = os.vis) => { H.v = v; const f = os.face, V = VISAGES[v]; met(yeux, L => L.dans([0, -f.y, 0], [0, 0, 0], 1, L => V.yeux(L, f)), v); clins.forEach((o, i) => { o.visible = !!V.clin && !i; if (V.clin) met(o, L => L.dans([0, -f.y, 0], [0, 0, 0], 1, L => V.clin[i](L, f)), v); }); met(visage, L => { V.reste(L, f); if (!L.nb) L.sph(.001, '#000', [0, .3, 0], { n: 4 }); }, v); };
   const habille = n => { const p = PERSOS[H.n = n]; met(corps, p.corps); met(tete, p.tete); bras.forEach((o, i) => met(o, L => p.bras(L, i ? -1 : 1), i)); jambes.forEach(o => met(o, p.jambe)); os = p; tetes();  mou.visible = !!p.mou; if (p.mou) { met(mou, p.mou.f); (p.mou.ou === 'c' ? corps : tete).add(mou); mou.position.set(...p.mou.p); } };
+  // le petit carnet qu'il ouvre devant lui
+  const cahier = pc(L => { for (const s of [1, -1]) { L.bte(.16, .018, .23, '#2f8088', [s * .078, 0, 0], { r: [0, 0, s * .22], rr: .008 }); L.bte(.145, .02, .21, '#fdf4de', [s * .074, .012, 0], { r: [0, 0, s * .22], rr: .008 }); } }); cahier.rotation.x = .75; cahier.visible = false;
   // la course : petits pas très vifs, buste penché, bras qui pompent, tête souple, freinage en glissade
-  let ba = 0, ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, bras, tete, corps, n: 0, v: 0, tetes, habille, x: 0, y: 0, z: 0, cap: 0, pied: 0, volant: 0, vire: 0, saut: null, tasse: 0,
+  let ba = 0, ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, bras, tete, corps, n: 0, v: 0, tetes, habille, x: 0, y: 0, z: 0, cap: 0, pied: 0, volant: 0, vire: 0, saut: null, tasse: 0, lit: 0,
     maj(dt, v, t, vir = 0) {
       const E = r => 1 - Math.exp(-dt * r); al += (v - al) * E(v > al ? 16 : 11); if (al < .004) al = 0; const p0 = Math.floor(ph / Math.PI); const cad = 19 - 4 * Math.max(0, Math.min(1, (dt - .018) / .012)); ph += dt * (al > .02 ? 7 + (cad - 7) * al : 0); // pas moins serrés quand il y a peu d'images : chaque pas reste lisible
       H.pied = al > .35 && Math.floor(ph / Math.PI) !== p0 ? (p0 % 2 ? 1 : -1) : 0;
@@ -32,9 +34,10 @@ export function heros(n0 = 0, PERSOS = JOUEURS, fin = 1) {
       if (H.assis) { jambes.forEach((j, i) => { j.rotation.x = -1.3 + Math.sin(t * 1.6 + i * 2.4) * .22; j.position.z = .06; }); bras.forEach((b, i) => { b.rotation.x = .28; b.rotation.z = (i ? -1 : 1) * .34; }); }
       if (H.volant) bras.forEach((b, i) => { b.rotation.x = -1.15 + (i ? 1 : -1) * H.vire * .3; b.rotation.z = (i ? -1 : 1) * -.2; });
       if (H.saut) { const q = H.saut; jambes.forEach((j, i) => { j.rotation.x = -1.3 * q.j + (i ? .35 : -.35) * q.e; j.position.z = .06 * q.j; }); bras.forEach((b, i) => { b.rotation.x = q.b; b.rotation.z = (i ? -1 : 1) * q.o; }); } // il bondit dans la voiture, ou en sort
+      if (H.lit > .01) { const q = H.lit; bras.forEach((b, i) => { b.rotation.x = lerp(b.rotation.x, -1.2, q); b.rotation.z = lerp(b.rotation.z, (i ? -1 : 1) * -.22, q); }); } if (cahier.visible = H.lit > .01) { cahier.scale.setScalar(H.lit); cahier.position.set(0, os.ep[1] - .06 + haut, .1 + .3 * H.lit); }
       G.scale.set(1 + H.tasse * .55, 1 - H.tasse, 1 + H.tasse * .55);
       corps.position.y = haut; corps.rotation.set(0, tw * .16, 0); corps.scale.set(1 + ecr * .6 - r * .008, 1 - ecr + r * .012, 1 + ecr * .6 - r * .008);
-      tete.position.set(0, os.te - .05 + haut * 1.25 - ecr * .5 + r * .008, 0); tete.rotation.set(-pen * .55 + Math.cos(ph * 2) * .015 * al, Math.sin(t * .7) * .1 * (1 - al) - tw * .06, -rou * .5 + tw * .05);
+      tete.position.set(0, os.te - .05 + haut * 1.25 - ecr * .5 + r * .008, 0); tete.rotation.set(H.lit * .3 - pen * .55 + Math.cos(ph * 2) * .015 * al, Math.sin(t * .7) * .1 * (1 - al) - tw * .06, -rou * .5 + tw * .05);
       G.rotation.set(0, H.cap, 0); G.rotateX(pen); G.rotateZ(rou); G.position.set(H.x, H.y, H.z); if (H.saut && H.saut.a) { const q = H.saut; axe.set(q.dz, 0, -q.dx); qs.setFromAxisAngle(axe, q.a); G.quaternion.premultiply(qs); pv.set(0, .5, 0); G.position.add(pv).sub(pv.applyQuaternion(qs)); } } }; habille(n0); return H;
 }
 // une perche : tout en douceur, gros yeux, rayures franches

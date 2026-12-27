@@ -77,7 +77,7 @@ const Fish = (() => {
   // tirage : l'eau où l'on pêche, l'étage, l'appât, la rareté, le temps qu'il fait, et un coup de pouce aux inconnus
   const RW = [20, 9.5, 4.2, 1.5, .4];
   function chance(k, { amb = '', far = 99, rec = {}, rare = 1, eau = '', etage = 0, app = '', surf = 1, fer = 0, mou = 0 } = {}) {
-    const s = SP[k]; if (!!s.fe !== !!fer || s.unique) return 0; if (eau && !s.zo.includes(eau)) return 0; if (s.loin && far < s.loin) return 0; let w = RW[s.r] * (rec[k] ? 1 : 1.8) * (s.r > 1 ? rare : 1); if (s.am && !FIXE[eau]) w *= s.am.includes(amb) ? 2.4 : .4;
+    const s = SP[k]; if (!!s.fe !== !!fer || s.unique) return 0; if (eau && !s.zo.includes(eau)) return 0; if (s.loin && far < s.loin) return 0; let w = RW[s.r] * (rec[k] ? 1 : 1.8) * (s.r > 1 ? rare : 1); if (s.am && !FIXE[eau]) w *= s.am.includes(amb) ? 2.4 : .4; { const t = W.meteo ? W.meteo() : ''; if (s.me && s.me.includes(t)) w *= 2.3; if (t === 'orage' && s.r > 1) w *= 1.35; }
     if (fer) return RW[s.r] * (rec[k] ? 1 : 1.6) * (s.r > 1 ? rare : 1); if (mou) return s.fa === 't' ? 0 : w * (s.et.includes(0) ? 1.6 : s.et.includes(1) ? .5 : .05) * (s.ap.includes('a') ? 2.6 : 1) * (s.fa === 'p' ? 1.4 : 1);
     const d = Math.min(...s.et.map(e => Math.abs(e - etage))); w *= [1, .22, .02][d]; if (!surf) w *= app && s.ap.includes(app) ? 3 : .45; return w;
   }

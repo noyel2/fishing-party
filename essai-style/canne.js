@@ -98,10 +98,10 @@ const creeGear = ((W, Mains) => {
   const mRev = std({ color: '#fff4dc', rug: .8, side: THREE.DoubleSide }), mMan = std({ color: '#3fa3a8', rug: .8, laine: [4, 5] });
   // peau, ongles, manche et revers du personnage choisi
   const maille0 = mMan.map, gants = ([p, o, m, r, nu]) => { Mains.teinte(p, o); mMan.color.set(m); mRev.color.set(r); const T = nu ? null : maille0; if (mMan.map !== T) { mMan.map = T; mMan.needsUpdate = true; } };
-  function hand(formes) {
-    const holder = new THREE.Group(); holder.matrixAutoUpdate = false; g.add(holder); const F = {}, fait = k => { if (!F[k]) { F[k] = Mains.build(formes[k]); F[k].visible = false; holder.add(F[k]); } return F[k]; };
+  function hand(formes, par = g, ech = 1) {
+    const holder = new THREE.Group(); holder.matrixAutoUpdate = false; par.add(holder); const F = {}, fait = k => { if (!F[k]) { const o = formes[k].fait ||= Mains.build(formes[k]); F[k] = o.parent ? o.clone() : o; F[k].userData = o.userData; F[k].visible = false; holder.add(F[k]); } return F[k]; };
     // avant-bras : revers retourné au ras du poignet, chemise à carreaux
-    const arm = new THREE.Group(); g.add(arm); const lt = (p, m, w) => { const q = new THREE.LatheGeometry(p.map(a => new THREE.Vector2(...a)), 28), o = new THREE.Mesh(q, m); o.frustumCulled = false; if (w) W.ink(o, w); arm.add(o); return o; };
+    const arm = new THREE.Group(); arm.scale.setScalar(ech); par.add(arm); const lt = (p, m, w) => { const q = new THREE.LatheGeometry(p.map(a => new THREE.Vector2(...a)), 28), o = new THREE.Mesh(q, m); o.frustumCulled = false; if (w) W.ink(o, w); arm.add(o); return o; };
     lt([[.0345, .012], [.0385, .004], [.0435, .003], [.0475, .01], [.0495, .03], [.0485, .05], [.0445, .058], [.038, .059]], mRev, 2.2); lt([[.03, .03], [.0345, .012]], std({ color: '#b98f86', side: THREE.DoubleSide }), 0); lt([[.04, .054], [.0455, .07], [.049, .13], [.0525, .17], [.0535, .24], [.058, .28], [.063, .5], [.069, .9]], mMan, 2.4);
     const w = new V3(), nf = new V3(), UP = new V3(0, 1, 0); let cur = null;
     const pose = k => { if (cur) cur.visible = false; cur = fait(k); cur.visible = true; };
@@ -171,6 +171,6 @@ const creeGear = ((W, Mains) => {
   const cc = [C('#ff4f3d'), C('#ff7a3c')], habit = {};
   function habille(rod, mou) { const A = bg.attributes.color, k = rod.map(q => C(q)); for (let i = 0; i <= NS; i++) { const t = i / NS; if (t < .12 || Math.abs(t - .2) < .03 || Math.abs(t - .49) < .02 || Math.abs(t - .97) < .02) continue; const c = k[(t * 22 | 0) % 2 ? 0 : 1]; for (let j = 0; j <= NR; j++) A.setXYZ(i * (NR + 1) + j, c.r, c.g, c.b); } A.needsUpdate = true; teal.color.set(mou[0]); deep.color.set(mou[1]); }
   const tenue = k => { for (const h in habit) habit[h].visible = h === k; };
-  return { gants, habille, tenue, S, LEN, hub, eyes, reel, rotor, spool, crank, step, draw, thread, lure, line, LH, RH, mapTip, tipW, grip, g };
+  return { hand, gants, habille, tenue, S, LEN, hub, eyes, reel, rotor, spool, crank, step, draw, thread, lure, line, LH, RH, mapTip, tipW, grip, g };
 });
 export { creeGear, creeMains };
