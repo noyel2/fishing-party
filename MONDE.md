@@ -10,12 +10,18 @@ Lac du Réveil (départ), Trifouilly-les-Flots (village), la Zigzague (rivière)
 | Grotte Chuchote | la vieille clé, dans le coffre de l'îlot |
 | Canyon | un sandre pour Rosalie |
 | Les deux îles, le large | bateau (Capitaine Bigorneau) |
+| Vélo, montgolfière | pièces repêchées à l'aimant, chez Pistache ; le vélo s'achète aussi |
 
 ## Les prises
-- 91 prises, réparties sur 11 eaux et 3 profondeurs. Chacune a ses appâts préférés, sa rareté (commune à légendaire) et son poids.
+- 109 prises, réparties sur 11 eaux et 3 profondeurs. Chacune a ses appâts préférés, sa rareté (commune à légendaire) et son poids.
 - Toute prise peut être holographique : plus rare, bien plus chère. L'hameçon prisme aide.
 - Les renseignements des habitants sont tirés de ces mêmes règles : ils disent toujours vrai.
 - Tout est dans `js/especes.js` : `zo` les eaux, `et` les profondeurs, `ap` les appâts.
+
+## Les histoires
+- Une histoire en 17 étapes (`CH` dans `js/histoires.js`) : Papi Gilou, une boîte au fond du lac et une photo déchirée en cinq.
+- Dix mystères (`MY`) et huit merveilles (`js/merveilles.js`). Les emplacements des merveilles sont dans `MERV` de `js/plan.js`.
+- `Monde.assied` installe le joueur quelque part (banc, bain, balançoire) ; un coup de pouce le fait se lever.
 
 ## Les boutiques
 Mado (de quoi débuter, sac, float tube), Pistache (voiture, coffre), Bigorneau (bateau, mer), Mémé Vase (appâts et hameçons étranges), Yéti (grosses cannes), El Asticot (leurres du canyon). Toutes rachètent la pêche.

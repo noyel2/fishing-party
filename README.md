@@ -8,6 +8,9 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - Les arbres se baissent quand ils cachent le personnage. Pastille jaune : boutique. Pastille rouge : un service à rendre.
 - **Pêcher** : le bouton rouge apparaît dès qu'il y a de l'eau devant toi. La caméra plonge sur le personnage et arrive dans ses yeux. « Marcher » pour repartir.
 - **Monter sa canne** : leurre pour la surface, bouchon et appât pour choisir la profondeur (surface, entre deux eaux, fond).
+- **Quatre façons de pêcher** : leurre, bouchon, mouche et aimant. L'aimant remonte des objets que Pistache transforme (vélo, montgolfière, lampe du phare).
+- **Se déplacer** : à pied, à vélo, en voiture, en float tube, en bateau ou en montgolfière.
+- **Le carnet** (icône bleue) : l'histoire de la photo déchirée, dix mystères, huit merveilles et les défis. La flèche en haut de l'écran montre la suite.
 - Le monde, les boutiques et les règles sont décrits dans [MONDE.md](MONDE.md).
 
 ## Pêcher
@@ -25,7 +28,7 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 - **Lire le fil** : il jaunit puis rougit quand il va casser.
 - **Série** : chaque prise d'affilée rend les raretés plus fréquentes. Une prise perdue peut revenir mordre, un peu plus grosse.
 - **Mode triche** : le petit poisson en haut à gauche permet de choisir la prise et la taille. Ces prises ne comptent pas dans les records.
-- **Bestiaire** : le livre en haut à gauche montre les 91 prises, leurs caractéristiques, leur capacité et des indices sur celles qui manquent. L'ambiance et la distance du lancer changent ce qui mord.
+- **Bestiaire** : le livre en haut à gauche montre les 109 prises, leurs caractéristiques, leur capacité et des indices sur celles qui manquent. L'ambiance et la distance du lancer changent ce qui mord.
 - **Ambiances** : le soleil en haut à gauche permet d'en choisir une parmi neuf, ou de les laisser changer toutes les deux prises.
 - Ordinateur : souris ou flèches pour la canne, Espace pour le moulinet.
 
@@ -50,6 +53,12 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 | `js/sound.js` | sons synthétisés |
 | `js/game.js` | gestes, comportement des poissons, combat, caméra |
 | `js/mains.js` | mains sculptées : prise de canne et manivelle pincée du bout des doigts |
+| `js/histoires.js` | histoire en chapitres, mystères, carnet, surprises |
+| `js/merveilles.js` | huit grands lieux où s'installer (manège, géant, source chaude…) |
+| `js/nature.js` | bêtes, oiseaux, papillons, pétales et lucioles |
+| `js/fers.js` | prises à l'aimant et recettes de l'atelier |
+| `js/engins.js` | vélo et montgolfière |
+| `js/icones.js` | images 3D des objets et portraits dans les menus |
 | `js/vivant.js` | canards et nénuphars qui réagissent |
 
 ## Sources
