@@ -4,42 +4,45 @@ import { THREE, lisse, clamp } from './formes.js';
 export const LAC = [.4, -7], PONT = { x: 0, w: .82, z0: 2.6, z1: -3.1, y: .4 };
 const mini = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
 // la petite anse du ponton s'ouvre sur un grand lac, pour lancer loin
-const anse = (x, z) => { const X = (x - LAC[0]) / 1.22, Z = z - LAC[1], a = Math.atan2(Z, X); return Math.hypot(X, Z) - (8 + .55 * Math.sin(2 * a + .6) + .4 * Math.sin(3 * a + 2) + .18 * Math.sin(5 * a)); };
-const large = (x, z) => { const X = (x - 3) / 1.22, Z = z + 28, a = Math.atan2(Z, X); return Math.hypot(X, Z) - (19 + 1.1 * Math.sin(2 * a + 2.2) + .8 * Math.sin(3 * a + .7) + .45 * Math.sin(5 * a + 1)); };
+const anse = (x, z) => { const X = (x - LAC[0]) / 1.55, Z = z - LAC[1], a = Math.atan2(Z, X); return Math.hypot(X, Z) - (8 + .55 * Math.sin(2 * a + .6) + .4 * Math.sin(3 * a + 2) + .18 * Math.sin(5 * a)); };
+const large = (x, z) => { const X = (x - 4.6) / 1.31, Z = z + 28.4, a = Math.atan2(Z, X); return Math.hypot(X, Z) - (20 + 1.1 * Math.sin(2 * a + 2.2) + .8 * Math.sin(3 * a + .7) + .45 * Math.sin(5 * a + 1)); };
+// les baies et les recoins : aucun lac n'est rond
+const baie = (x, z, d, L) => { for (const [a, b, r, k] of L) d = mini(d, Math.hypot((x - a) / k, z - b) - r - .3 * Math.sin(x * .55 + z * .4), 3.4); return d; };
 // la mare du bois
-export const MARE = [-27.5, 12]; const mare = (x, z) => { const X = (x - MARE[0]) / 1.32, Z = z - MARE[1], a = Math.atan2(Z, X); return Math.hypot(X, Z) - (5.7 + .55 * Math.sin(2 * a + 1.1) + .4 * Math.sin(3 * a + .4)); };
+export const MARE = [-30.5, 13.6]; const mare = (x, z) => { const X = (x - MARE[0]) / 1.36, Z = z - MARE[1], a = Math.atan2(Z, X); return Math.hypot(X, Z) - (7.6 + .55 * Math.sin(2 * a + 1.1) + .4 * Math.sin(3 * a + .4)); };
 // le lac Glagla : un cœur d'eau libre, une couronne de glace où l'on marche, puis la neige
-export const GLACE = [-39.5, -26]; const glagla = (x, z) => { const X = (x - GLACE[0]) / 1.18, Z = z - GLACE[1], a = Math.atan2(Z, X); return Math.hypot(X, Z) - (7.5 + .5 * Math.sin(2 * a + .5) + .45 * Math.sin(3 * a + 2.4) + .2 * Math.sin(7 * a)); };
+export const GLACE = [-37.9, -27.4]; const glagla = (x, z) => { const X = (x - GLACE[0]) / 1.16, Z = z - GLACE[1], a = Math.atan2(Z, X); return Math.hypot(X, Z) - (9.6 + .5 * Math.sin(2 * a + .5) + .45 * Math.sin(3 * a + 2.4) + .2 * Math.sin(7 * a)); };
 // la Zigzague : du lac à la mer
 const RIV = [[21, -27], [30.5, -23], [32, -14.5], [29.5, -8.5], [33, -2.5], [42, 1]], seg = (x, z, a, b, c, e) => { const u = c - a, w = e - b, t = clamp(((x - a) * u + (z - b) * w) / (u * u + w * w), 0, 1); return Math.hypot(x - a - u * t, z - b - w * t); };
 const riviere = (x, z) => { let d = 99; for (let i = 1; i < RIV.length; i++) d = mini(d, seg(x, z, ...RIV[i - 1], ...RIV[i]), 1.2); return d - 2.75 - .3 * Math.sin(x * .9 + z * .7); };
 // la côte : une longue plage, un cap au nord pour le phare, un lagon rond au sud
 const cote = z => { z = clamp(z, -46, 41); return 31 + 1.2 * Math.sin(z * .27 + 1) + .5 * Math.sin(z * .61) + 17 * lisse(0, -12, z); };
-export const LAGON = [25.2, 33]; const mer = (x, z) => { const s = (cote(z + .5) - cote(z - .5)); let d = (cote(z) - x) / Math.sqrt(1 + s * s);
+export const LAGON = [27.6, 33.6]; const mer = (x, z) => { const s = (cote(z + .5) - cote(z - .5)); let d = (cote(z) - x) / Math.sqrt(1 + s * s);
   // les trois autres côtés de l'île, aux coins bien ronds
   if (z > 20) d = mini(d, 78 + 1.6 * Math.sin(x * .17 + 1) + .7 * Math.sin(x * .39) - z, 36); if (z < -40) d = mini(d, z + 101 + 1.8 * Math.sin(x * .15) + .8 * Math.sin(x * .37 + 2), 36); if (x < -40) d = mini(d, x + 93 + 1.7 * Math.sin(z * .14) + .8 * Math.sin(z * .33 + 1), 36);
-  if (Math.abs(x - LAGON[0]) + Math.abs(z - LAGON[1]) > 40) return d; const X = (x - LAGON[0]) / 1.1, Z = z - LAGON[1], a = Math.atan2(Z, X); return mini(d, Math.hypot(X, Z) - (6.4 + .4 * Math.sin(3 * a + 1)), 4); };
+  if (Math.abs(x - LAGON[0]) + Math.abs(z - LAGON[1]) > 40) return d; const X = (x - LAGON[0]) / 1.1, Z = z - LAGON[1], a = Math.atan2(Z, X); return mini(d, Math.hypot(X, Z) - (8 + .4 * Math.sin(3 * a + 1)), 4); };
 // l'îlot au trésor, et les autres au large
 export const ILES = [[46.5, 14.5, 3.5], [72, -4, 2.6], [80, 30, 3], [62, 57, 3.6], [69, -43, 3.2], [84, -72, 2.6]];
 // ---------- les eaux des terres neuves ----------
 const rondeau = (x, z, [cx, cz, r, k, f]) => { const X = (x - cx) / k, Z = z - cz, a = Math.atan2(Z, X); return Math.hypot(X, Z) - r * (1 + .075 * Math.sin(2 * a + f) + .06 * Math.sin(3 * a + f * 2.3) + .02 * Math.sin(5 * a)); };
-export const ETANG = [5, 50, 6.6, 1.3, 1], FEE = [-66, 12, 5.2, 1.28, 2.2], SERAC = [-71, -34, 5, 1.2, .4], MARAIS = [-60, 60, 10.6, 1.28, 3], MARMITE = [26, -78, 6.6, 1.25, 1.7], MANOIR = [-60.5, 59, 4.7];
+export const ETANG = [6.6, 50.2, 8.2, 1.28, 1], FEE = [-66.4, 12, 7.3, 1.28, 2.2], SERAC = [-72, -34, 7, 1.2, .4], MARAIS = [-60.8, 60.4, 12.2, 1.2, 3], MARMITE = [26.6, -78.4, 7.9, 1.22, 1.7], MANOIR = [-60.5, 59, 4.7];
+const B_ET = [[13.6, 57.6, 4.4, 1.05]], B_SE = [[-73, -46, 6.4, 1.1], [-70, -57, 6, 1.35]], B_FE = [[-76.4, 22.6, 6.6, 1.05]], B_MA = [[-70, 68.4, 5.6, 1.15], [-53.4, 67, 4.6, 1.15]];
 const fil = (R, x, z) => { let d = 99; for (let i = 1; i < R.length; i++) d = mini(d, seg(x, z, ...R[i - 1], ...R[i]), 1.2); return d; };
 // le ruisseau des champs, et la gorge qui protège le canyon
 const RUIS = [[6, 55], [9.5, 62], [7.4, 69], [8.6, 84]], RIO = [[4, -62], [10, -57.4], [21, -57], [31, -56], [40, -57.6], [56, -55]]; export const PORTE_C = [27.5, -56.4]; // le pont cassé
 export const gorge = (x, z) => fil(RIO, x, z) - 2.35 - .25 * Math.sin(x * .8 + z * .5);
 export const MESAS = [[15.5, -63.4, 2.4, 2.3], [38.5, -63.6, 2.8, 2.5], [8, -73, 4, 6.5], [10, -88, 5, 9], [27.5, -95, 5.4, 8], [41.5, -90, 4.4, 7], [46, -74, 3.8, 5.5], [18, -97, 4.6, 10], [36, -99, 5, 9.5], [47.5, -83, 3, 7.4], [3.5, -80, 4.5, 8.5]];
 export const MONT = [-14, -82, 27];
-const douce = (x, z) => { const a = anse(x, z), b = large(x, z), h = Math.max(5 - Math.abs(a - b), 0) / 5; let d = Math.min(a, b) - h * h * 1.25; if (x > 12 && z < 14) d = mini(d, riviere(x, z), 3); return d; };
-export const lac = (x, z) => { let d = douce(x, z); if (x < -8) d = Math.min(d, mare(x, z), glagla(x, z));
-  if (z > 26 && x > -22) d = Math.min(d, z > 42 ? mini(rondeau(x, z, ETANG), fil(RUIS, x, z) - 1.35, 2) : rondeau(x, z, ETANG)); if (x < -42) d = Math.min(d, z < -6 ? rondeau(x, z, SERAC) : z < 33 ? rondeau(x, z, FEE) : 99); if (x < -28 && z > 32) d = Math.min(d, Math.max(rondeau(x, z, MARAIS), MANOIR[2] - Math.hypot((x - MANOIR[0]) / 1.15, z - MANOIR[1]))); if (z < -36 && x > -14) d = Math.min(d, gorge(x, z), rondeau(x, z, MARMITE));
+const douce = (x, z) => { const a = anse(x, z), b = large(x, z), h = Math.max(5 - Math.abs(a - b), 0) / 5; let d = Math.min(a, b) - h * h * 1.25; if (x < -2 && z > -22) d = mini(d, Math.hypot((x + 16) / 1.3, z + 8) - 6.5 - .4 * Math.sin(x * .6 + z * .35), 5); if (x > 12 && z < 14) d = mini(d, riviere(x, z), 3); return d; };
+export const lac = (x, z) => { let d = douce(x, z); if (x < -8) d = Math.min(d, mare(x, z), baie(x, z, glagla(x, z), [[-29.9, -38.5, 5.2, 1.15]]));
+  if (z > 26 && x > -22) d = Math.min(d, z > 42 ? mini(baie(x, z, rondeau(x, z, ETANG), B_ET), fil(RUIS, x, z) - 1.35, 2) : rondeau(x, z, ETANG)); if (x < -42) d = Math.min(d, z < -6 ? baie(x, z, rondeau(x, z, SERAC), B_SE) : z < 38 ? baie(x, z, rondeau(x, z, FEE), B_FE) : 99); if (x < -28 && z > 32) d = Math.min(d, Math.max(baie(x, z, rondeau(x, z, MARAIS), B_MA), MANOIR[2] - Math.hypot((x - MANOIR[0]) / 1.15, z - MANOIR[1]))); if (z < -36 && x > -14) d = Math.min(d, gorge(x, z), rondeau(x, z, MARMITE));
   if (x > 8 || z > 30 || x < -55 || z < -60) { d = mini(d, mer(x, z), 3); if (x > 35) for (const [a, b, r] of ILES) { const q = Math.atan2(z - b, x - a); d = Math.max(d, r + .35 * Math.sin(2 * q + a) + .25 * Math.sin(3 * q) - Math.hypot(x - a, z - b)); } } return d; };
 // ce qu'on peut parcourir à pied ou en voiture : positif dedans, négatif dans les bois du bord
 const boite = (x, z, x0, z0, x1, z1, r) => { const a = Math.max(x0 + r - x, x - x1 + r), b = Math.max(z0 + r - z, z - z1 + r); return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(0, Math.max(a, b)) - r; };
 export const neige = (x, z) => x > 12 || z > 0 ? 0 : x > -18 && z > -60 ? 0 : Math.max(z < -58 ? lisse(13, 8.5, Math.hypot(x - MONT[0], z - MONT[1]) + Math.sin(x * .9) + Math.sin(z * .8 + 1)) : 0, x > -18 ? 0 : lisse(2.4, -2.4, boite(x, z, -300, -300, -23.4 + .9 * Math.sin(z * .5), -4.6 + .8 * Math.sin(x * .6), 11)));
 export const monde = (x, z) => { const w = .7 * Math.sin(x * .5 + 1) + .6 * Math.sin(z * .43); let d = boite(x, z, -11, 1, 11, 27, .5); d = Math.min(d, boite(x, z, -42 + w, 2.2, -8, 35.5 + w, 7), boite(x, z, 8, 1, 130, 40, 1), boite(x, z, 13, -12, 30, 4, 3), Math.hypot(x - 38.5, z + 10.5) - 9, z < -36 ? boite(x, z, 6, -53.2 + w * .4, 42, -43.5, 3) : 9); if (x < -16 && z < 9) d = Math.min(d, boite(x, z, -56 + w, -42 + w, -23, -10.5, 9), boite(x, z, -42, -17, -35, 8, 2.5)); 
-  if (z > 24) d = Math.min(d, boite(x, z, -14 + w, 26, 34, 92, 3), boite(x, z, -46, 47, 34, 92, 4)); if (x < 0 && z > 28) d = Math.min(d, boite(x, z, -47, 34 + w, -5, 51 + w, 5), boite(x, z, -74 + w, 29, -57 + w, 50, 4), boite(x, z, -81 + w, 43.5 + w, -38, 77, 7)); if (x < -36 && z > -6) d = Math.min(d, boite(x, z, -82 + w, -1.5 + w, -38, 37 + w, 7));
-  if (x < -10 && z < -12) d = Math.min(d, boite(x, z, -83 + w, -49 + w, -50, -16, 9), boite(x, z, -60, -57.5 + w, -28, -38, 5), boite(x, z, -42, -57 + w, -13, -45, 3)); if (x > 4 && z < -10) { d = Math.min(d, boite(x, z, 34.5, -53.8, 49, -14, 4)); let c = boite(x, z, 7.5, -95 + w, 48, -58, 6); if (c < 6) for (const [a, b, r] of MESAS) c = Math.max(c, r + .9 - Math.hypot(x - a, z - b)); d = Math.min(d, c); }
+  if (z > 24) d = Math.min(d, boite(x, z, -14 + w, 26, 34, 92, 3), boite(x, z, -46, 47, 34, 92, 4)); if (x < 0 && z > 28) d = Math.min(d, boite(x, z, -47, 34 + w, -5, 51 + w, 5), boite(x, z, -74 + w, 29, -57 + w, 50, 4), boite(x, z, -81 + w, 43.5 + w, -38, 77, 7)); if (x < -36 && z > -6) d = Math.min(d, boite(x, z, -87 + w, -1.5 + w, -38, 38 + w, 7));
+  if (x < -10 && z < -12) d = Math.min(d, boite(x, z, -87 + w, -68 + w, -54, -16, 9), boite(x, z, -60, -49 + w, -50, -16, 5), boite(x, z, -60, -57.5 + w, -28, -38, 5), boite(x, z, -42, -57 + w, -13, -45, 3)); if (x > 4 && z < -10) { d = Math.min(d, boite(x, z, 34.5, -53.8, 49, -14, 4)); let c = boite(x, z, 7.5, -95 + w, 48, -58, 6); if (c < 6) for (const [a, b, r] of MESAS) c = Math.max(c, r + .9 - Math.hypot(x - a, z - b)); d = Math.min(d, c); }
   if (x > 60) d = Math.min(d, -1); if (z < 1.5) d = Math.min(d, douce(x, z) - 6.1); return -d; };
 export const PLACE = [0, 20.6, 2.75]; // la place du village : x, z, rayon
 // ---------- pontons et pont : début, direction, longueur, demi-largeur, hauteur ----------
@@ -58,19 +61,19 @@ export const planche = (x, z, m = 0) => { for (const p of PLANCHES) { const X = 
 export const hautP = (p, x, z) => p.y((x - p.x) * p.ax + (z - p.z) * p.az, haut(x, z));
 export const CH = [[0, 20, .4, 9], [0, 20.6, -4.6, 18.9], [0, 20.6, 4.7, 18.8], [-1, 21.4, -6.6, 23.9], [1, 21.4, 6.8, 23.6], [-.3, 21.6, -.3, 25.1], [.4, 9, -.1, 5.6], [-.1, 5.6, 0, 1.9], [-.1, 5.5, -2.5, 5.6],
   // vers la forêt, autour de la mare, jusqu'à l'arbre creux
-  [.25, 12.6, -5.5, 11.6], [-5.5, 11.6, -12.5, 12.6], [-12.5, 12.6, -18.6, 11.7], [-17.6, 12.2, -18.6, 17.4], [-18.6, 17.4, -24, 20.4], [-24, 20.4, -31, 20.6], [-31, 20.6, -37, 17], [-37, 17, -37.8, 10.5], [-27.6, 20.8, -27.4, 26.6], [-27.4, 26.6, -30.4, 30.2],
+  [.25, 12.6, -5.5, 11.6], [-5.5, 11.6, -12.5, 12.6], [-12.5, 12.6, -18.6, 11.7], [-17.6, 12.2, -18.6, 17.4], [-18.6, 17.4, -20.6, 20.2], [-20.6, 20.2, -26.4, 23.4], [-26.4, 23.4, -32, 24.2], [-32, 24.2, -39, 22.4], [-39, 22.4, -43.6, 17], [-43.6, 17, -42.6, 9.6], [-26.6, 23.4, -27.4, 26.6], [-27.4, 26.6, -30.4, 30.2],
   // le col enneigé, jusqu'au lac gelé et à l'igloo ; au bout, la rive du grand lac
-  [-37.8, 10.5, -38.8, 4], [-38.8, 4, -37.6, -4], [-37.6, -4, -38.8, -10.8], [-38.8, -10.8, -31, -12.8], [-31, -12.8, -25.8, -17.2], [-25.8, -17.2, -23.6, -23.6], [-38.8, -10.8, -46.8, -13], [-46.8, -13, -52.4, -19.6], [-52.4, -19.6, -53, -29.6],
+  [-42.4, 9.6, -38.8, 4], [-38.8, 4, -37.6, -4], [-37.6, -4, -38.8, -10.8], [-38.8, -10.8, -31, -12.8], [-31, -12.8, -25.6, -17.2], [-25.6, -17.2, -24.6, -23.6], [-38.8, -10.8, -46.8, -13], [-46.8, -13, -52.4, -19.6], [-52.4, -19.6, -53, -29.6],
   // vers la mer : la jetée, le lagon, le pont et le phare
   [.3, 12, 6.5, 11.3], [6.5, 11.3, 13, 12.4], [13, 12.4, 20, 10.6], [20, 10.6, 30.4, 11.6], [20, 10.6, 19.6, 19], [19.6, 19, 16.4, 27], [16.4, 27, 17.6, 32], [20, 10.6, 20.6, 2], [20.6, 2, 21.4, -8], [21.4, -8, 25.6, -13.5], [36, -9.2, 40.4, -8.6], [13.4, 12.4, 14.2, 9.4],
   // les champs : de la place à l'étang, puis la côte
-  [-.4, 25.1, -.6, 31], [-.6, 31, 1.4, 37.6], [1.4, 37.6, -6.8, 43.4], [-6.8, 43.4, -7.8, 52], [-5, 50.4, -7.8, 50.4], [-7.8, 52, -4.6, 60.5], [-4.6, 60.5, -1.5, 67.6], [-1.5, 67.6, 4.6, 68.4], [10.8, 68.4, 16, 66.6], [16, 66.6, 17.4, 55], [17.4, 55, 16.2, 43], [16.2, 43, 17, 33], [1.4, 37.6, 10, 38.6], [10, 38.6, 16.4, 38],
+  [-.4, 25.1, -.6, 31], [-.6, 31, 1.4, 37.6], [1.4, 37.6, -6.8, 43.4], [-6.8, 43.4, -7.8, 52], [-5, 50.4, -7.8, 50.4], [-7.8, 52, -4.6, 60.5], [-4.6, 60.5, -1.5, 67.6], [-1.5, 67.6, 4.6, 68.4], [10.8, 68.4, 17, 66.6], [17, 66.6, 20.4, 57], [20.4, 57, 20, 47], [20, 47, 16.4, 40], [16.4, 40, 17, 33], [1.4, 37.6, 10, 38.6], [10, 38.6, 16.4, 38],
   // la côte du sud, sa jetée, et le marais du manoir
-  [-1.5, 67.6, -14.6, 67.6], [-14.6, 67.6, -15, 74], [-14.6, 67.6, -28, 65], [-28, 65, -38, 60], [-38, 60, -44.6, 58.6], [-44.6, 58.6, -45, 50.6], [-45, 50.6, -56, 45.8], [-56, 45.8, -68, 46.4], [-68, 46.4, -76.4, 54], [-76.4, 54, -76.6, 64], [-6.8, 43.4, -18, 41.4], [-18, 41.4, -30, 43.6], [-30, 43.6, -45, 50.6], [-24, 20.4, -20.6, 28], [-20.6, 28, -18, 41.4],
+  [-1.5, 67.6, -14.6, 67.6], [-14.6, 67.6, -15, 74], [-14.6, 67.6, -28, 65], [-28, 65, -38, 60], [-38, 60, -44.6, 58.6], [-44.6, 58.6, -45, 50.6], [-45, 50.6, -56, 45.4], [-56, 45.4, -68, 45.6], [-68, 45.6, -78, 53], [-78, 53, -78.4, 64], [-6.8, 43.4, -18, 41.4], [-18, 41.4, -30, 43.6], [-30, 43.6, -45, 50.6], [-20, 19.4, -19.2, 25], [-19.2, 25, -20.6, 28], [-20.6, 28, -18, 41.4],
   // le bois profond : la mare aux fées, puis le rond de sorcière
-  [-37.8, 10.5, -47, 8.6], [-47, 8.6, -56.4, 12.4], [-56.4, 12.4, -60, 20.6], [-60, 20.6, -70, 21], [-70, 21, -76, 13], [-76, 13, -71, 3.6], [-71, 3.6, -60.6, 3.4], [-60.6, 3.4, -56.4, 12.4], [-65, 20.8, -66, 30], [-66, 30, -64, 38], [-64, 38, -62, 46],
+  [-42.4, 9.6, -47, 8.6], [-47, 8.6, -54, 12.4], [-54, 12.4, -58.6, 21.6], [-58.6, 21.6, -65.6, 24.6], [-73, 2.2, -80, 6], [-73, 2.2, -59.6, 2], [-59.6, 2, -54, 12.4], [-65.6, 24.6, -66, 30], [-66, 30, -64, 38], [-64, 38, -62, 46],
   // les séracs, et le pied de la montagne
-  [-52.4, -19.6, -60, -24], [-60, -24, -62, -34], [-62, -34, -64.4, -42.6], [-64.4, -42.6, -57, -48], [-57, -48, -47, -51], [-47, -51, -36.4, -52], [-36.4, -52, -22, -50.6], [-22, -50.6, -4, -50.8], [-4, -50.8, 13, -50.6], [13, -50.6, 27.4, -50.6], [27.4, -50.6, 27.5, -53.2], [27.4, -50.6, 39, -45], [39, -45, 41.6, -33], [41.6, -33, 39.4, -21], [39.4, -21, 40.4, -8.6],
+  [-52.4, -19.6, -60, -24], [-60, -24, -62, -34], [-62, -34, -64.4, -42.6], [-64.4, -42.6, -57, -48], [-57, -48, -57.4, -57], [-57.4, -57, -61, -65.6], [-57, -48, -47, -51], [-47, -51, -36.4, -52], [-36.4, -52, -22, -50.6], [-22, -50.6, -4, -50.8], [-4, -50.8, 13, -50.6], [13, -50.6, 27.4, -50.6], [27.4, -50.6, 27.5, -53.2], [27.4, -50.6, 39, -45], [39, -45, 41.6, -33], [41.6, -33, 39.4, -21], [39.4, -21, 40.4, -8.6],
   // de l'autre côté de la gorge
   [27.5, -59.4, 27.2, -67.6], [27.2, -67.6, 16.6, -70.6], [16.6, -70.6, 13.8, -80], [13.8, -80, 20, -88.6], [20, -88.6, 33, -87.6], [33, -87.6, 38.6, -78], [38.6, -78, 34.6, -69.4], [34.6, -69.4, 27.2, -67.6]];
 const BO = CH.map(([a, b, c, e]) => [Math.min(a, c) - 2.3, Math.max(a, c) + 2.3, Math.min(b, e) - 2.3, Math.max(b, e) + 2.3]);

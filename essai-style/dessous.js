@@ -6,11 +6,11 @@ import { modele } from './detecteur.js';
 const PI = Math.PI, matV = o => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, ...o }), V = THREE.Vector3;
 // les boîtes à biscuits : un indice à côté, une page dedans, une pierre tiède. n : sa place sur la page du carnet
 export const PAPI = [
-  { id: 'lac', n: 0, x: 8.9, z: -1.2, zo: 'lac', nom: 'Grand Lac', page: 'Ce soir, ça mordait trop bien. Et puis l’eau s’est allumée par en dessous.' },
-  { id: 'bois', n: 1, x: -33.5, z: 19.3, zo: 'bois', nom: 'Bois des Lucioles', page: 'J’ai laissé un sandwich au milieu du rond dans les fougères. Au matin, plus de sandwich. Mais un merci, tracé dans la mousse.' },
+  { id: 'lac', n: 0, x: 9.6, z: .6, zo: 'lac', nom: 'Grand Lac', page: 'Ce soir, ça mordait trop bien. Et puis l’eau s’est allumée par en dessous.' },
+  { id: 'bois', n: 1, x: -35.4, z: 27.4, zo: 'bois', nom: 'Bois des Lucioles', page: 'J’ai laissé un sandwich au milieu du rond dans les fougères. Au matin, plus de sandwich. Mais un merci, tracé dans la mousse.' },
   { id: 'plage', n: 2, x: 24.9, z: 17.4, zo: 'plage', nom: 'Plage', page: 'Si tu lis ça, cherche mes boîtes à biscuits. J’en ai laissé une partout où ils se posent.' },
-  { id: 'gel', n: 3, x: -43.9, z: -35.9, zo: 'gel', nom: 'Lac Gelé', page: 'J’ai perdu une botte dans la glace. Ils ont gardé l’autre deux jours, et me l’ont rendue cirée.' },
-  { id: 'canyon', n: 4, x: 34.2, z: -84.4, zo: 'canyon', nom: 'Canyon Brûlant', page: 'Ils ont posé leur machine sur le plateau, pour la laisser refroidir. J’ai fait cuire un œuf sur l’aile. Ils ont applaudi.' },
+  { id: 'gel', n: 3, x: -44.6, z: -37.4, zo: 'gel', nom: 'Lac Gelé', page: 'J’ai perdu une botte dans la glace. Ils ont gardé l’autre deux jours, et me l’ont rendue cirée.' },
+  { id: 'canyon', n: 4, x: 36.6, z: -85.6, zo: 'canyon', nom: 'Canyon Brûlant', page: 'Ils ont posé leur machine sur le plateau, pour la laisser refroidir. J’ai fait cuire un œuf sur l’aile. Ils ont applaudi.' },
 ];
 // un rond d'herbe couchée, posé sur la forme du sol
 function rondHerbe(x, z, R, c1, c2) { const P = [], C = [], I = [], a = new THREE.Color(c1), b = new THREE.Color(c2), N = 72, K = 9; for (let j = 0; j <= K; j++) for (let i = 0; i <= N; i++) { const t = i / N * TAU, q = j / K, r = R * (.52 + .48 * q), X = x + Math.cos(t) * r, Z = z + Math.sin(t) * r, o = Math.sin(q * PI) ** .5; P.push(X, haut(X, Z) + .02, Z); const m = a.clone().lerp(b, (j + (i >> 1)) % 2 ? .7 : .15); C.push(m.r, m.g, m.b, o * .85); } for (let j = 0; j < K; j++) for (let i = 0; i < N; i++) { const k = j * (N + 1) + i; I.push(k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: .9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.renderOrder = 1; return m; }
