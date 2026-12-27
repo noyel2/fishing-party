@@ -3,9 +3,11 @@ import { THREE, Lot, clamp, lerp, lisse, TAU } from './formes.js';
 import { haut, PLANCHES, PORTE_C } from './terrain.js';
 import { HEURTE } from './decor.js';
 import { RAMPE } from './voiture.js';
+import { rouille } from './rouille.js';
 const PI = Math.PI, [X0, Z0] = PORTE_C, SUD = Z0 + 3.3, NORD = Z0 - 3.4, LON = SUD - NORD, BO = ['#c98b4f', '#c08045', '#d29a5e'], LEV = [29.2, -60.3];
 const PLA = { id: 'canyon', pont: 1, x: X0, z: SUD, ax: 0, az: -1, l: LON, w: 1.12, y: s => .3 + .42 * (.5 - .5 * Math.cos(clamp(s / LON, 0, 1) * TAU)) };
 export function canyon(S, moi) {
+  const RO = rouille(S, moi);
   const M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 }), G = new THREE.Group(); S.add(G); const pc = (f, p = G) => { const L = new Lot(); f(L); const m = new THREE.Mesh(L.geo(), M); m.castShadow = m.receiveShadow = true; p.add(m); return m; };
   // ---------- avant : les planches cassées, la barrière et le tremplin ----------
   const casse = new THREE.Group(); G.add(casse); const h0 = haut(X0, SUD + .1), h1 = haut(X0, NORD);
@@ -48,12 +50,12 @@ export function canyon(S, moi) {
     return 1;
   }
   function maj(dt, P, t) {
-    if (!st()) return; regle(); const pres = Math.hypot(P.x - X0, P.z - Z0) < 34; G.visible = pres; if (!pres) return;
+    if (!st()) return; RO.maj(dt, P, t); regle(); const pres = Math.hypot(P.x - X0, P.z - Z0) < 34; G.visible = pres; if (!pres) return;
     rond.visible = !ouvert(); if (rond.visible) { const q = t * .55 % 1; rond.scale.setScalar(.45 + q * .85); rond.material.opacity = (1 - q) * .85; }
     if (monte) { monte.t += dt; const m = monte; bras.rotation.x = lerp(-.7, .7, lisse(0, .35, m.t) + .12 * Math.sin(m.t * 18) * Math.exp(-m.t * 5)); casse.position.y = -4 * lisse(.35, 1.1, m.t); PL.forEach((o, i) => { const q = (m.t - .7 - (NP - 1 - i) * .085) / .5; o.visible = q > 0; if (q > 0) { const u = Math.min(1, q), b = 1 - Math.exp(-u * 6) * Math.cos(u * 11); o.position.y = lerp(-1.2, o.userData.y, u < 1 ? b : 1); if (i >= NP - 1 - m.n && u > .3) { m.n = Math.max(m.n, NP - i); Snd_.boite(260 + (NP - i) * 34, 1); moi.nuage(X0 + (i % 2 ? .9 : -.9), .15, o.position.z, .1, i % 2 ? .8 : -.8, 0); } } }); if (m.t > 2.75) { monte = null; casse.position.y = 0; fini(); Snd_.win(1); FP.confetti(50); moi.annonce('Le pont est réparé !', 'Il restera là pour toujours. Même à pied, tu peux passer.'); } }
   }
   // une voiture oubliée de l'autre côté, sans pont, revient toute seule au bord du ravin
   const revient = a => a && !ouvert() && a.z < -57 && a.x > 3 ? { x: X0 - 3, z: -48.6, c: .3 } : a;
-  const act = P => st() && !ouvert() && !monte && Math.hypot(P.x - LEV[0], P.z - LEV[1]) < 1.7 ? LEVIER : null;
-  return { maj, vole, act, revient, get vol() { return vol; }, LEV };
+  const act = P => st() && !ouvert() && !monte && Math.hypot(P.x - LEV[0], P.z - LEV[1]) < 1.7 ? LEVIER : RO.act(P);
+  return { maj, vole, act, revient, RO, get vol() { return vol; }, LEV };
 }
