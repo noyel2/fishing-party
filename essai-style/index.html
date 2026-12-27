@@ -22,14 +22,12 @@ button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shado
 @media (min-aspect-ratio:1/1){#choix{left:auto;right:4%;bottom:50%;transform:translateY(50%)}#carte{width:320px}}
 #ips{position:fixed;top:calc(16px + env(safe-area-inset-top));left:16px;font:16px Titre,sans-serif;color:#fff;background:#1c3a4699;border-radius:14px;padding:9px 13px 7px;pointer-events:none;max-width:calc(100% - 150px)}
 #ips:empty{display:none}
-#visage{position:fixed;top:calc(16px + env(safe-area-inset-top));left:16px;min-height:50px;font-size:19px;padding:2px 20px 0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){button,#voile{transition:none}}
 </style></head><body>
 <canvas id="c" aria-label="Un coin de pêche au bord du lac"></canvas>
 <button id="heure" class="clair">Le soir</button>
 <button id="perso" class="clair" hidden>Personnage</button>
-<button id="visage" class="clair" hidden>Visage</button>
 <button id="motif" class="clair" hidden>Motif : Mélange</button>
 <div id="choix" hidden><div id="carte" aria-live="polite"><h1 id="nom"></h1><p id="mot"></p><div id="rang"></div></div><div id="rangee"><button id="avant" class="clair fl" aria-label="Personnage précédent"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5 8 13l8 8"/></svg></button><button id="jouer">Jouer</button><button id="apres" class="clair fl" aria-label="Personnage suivant"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l8 8-8 8"/></svg></button></div></div>
 <div id="ips"></div>
