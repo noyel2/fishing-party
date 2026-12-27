@@ -15,7 +15,6 @@ button:active{transform:scale(.95)}button:focus-visible{outline:3px solid #fff;o
 button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shadow:inset 0 2px 1px #fff,inset 0 -5px 8px #b0845022,0 5px 14px #14384055}
 #heure{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;min-height:50px;font-size:19px;padding:2px 20px 0}
 #perso{position:fixed;top:calc(78px + env(safe-area-inset-top));right:16px;min-height:50px;font-size:19px;padding:2px 20px 0}
-#motif{position:fixed;top:calc(140px + env(safe-area-inset-top));right:16px;min-height:50px;font-size:19px;padding:2px 20px 0}
 #choix{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none}
 #carte{background:linear-gradient(#fffaf0,#f7e8cb);color:#4a3428;border-radius:28px;padding:15px 24px 14px;text-align:center;width:min(340px,calc(100% - 40px));box-shadow:inset 0 2px 1px #fff,0 8px 22px #14384044;font-family:Titre,sans-serif}
 #nom{font-size:31px;line-height:1.1;font-weight:400;margin:0}#mot{font:17px/1.35 ui-rounded,-apple-system,system-ui,sans-serif;font-weight:500;margin:7px 0 6px;min-height:46px;display:grid;place-items:center}#rang{font-size:15px;color:#8a6a4e}
@@ -23,21 +22,12 @@ button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shado
 @media (min-aspect-ratio:1/1){#choix{left:auto;right:4%;bottom:50%;transform:translateY(50%)}#carte{width:320px}}
 #ips{position:fixed;top:calc(16px + env(safe-area-inset-top));left:16px;margin-top:62px;font:16px Titre,sans-serif;color:#fff;background:#1c3a4699;border-radius:14px;padding:9px 13px 7px;pointer-events:none;max-width:calc(100% - 200px)}body[data-mode=peche] #ips{margin-top:auto;opacity:.55;font-size:13px;top:auto;bottom:4px;left:auto;right:8px}
 #ips:empty{display:none}
-#trame{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(380px,calc(100% - 24px));box-sizing:border-box;padding:14px 16px 16px;border-radius:28px;background:linear-gradient(#fffaf0,#f7e8cb);box-shadow:inset 0 2px 1px #fff,0 8px 22px #14384044;color:#4a3428;font:17px Titre,sans-serif;display:flex;flex-direction:column;gap:8px;touch-action:none}
-#dessins{display:flex;gap:8px}#dessins button{flex:1;min-height:50px;font-size:18px;padding:2px 4px 0;border-radius:18px}#dessins [aria-pressed=true]{color:#fff;background:linear-gradient(#3f9ba1,#2a7f86)}
-#trame label{display:grid;grid-template-columns:48px 1fr 62px;align-items:center;gap:8px}#trame label span:last-child{text-align:right}#fini{align-self:center;min-height:52px;font-size:20px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;background:none;touch-action:none;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:#dcc49a}input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:#dcc49a}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:linear-gradient(#f0694f,#d8412f);box-shadow:0 3px 8px #14384066;border:3px solid #fffaf0;box-sizing:border-box}
-input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#e2543c;border:3px solid #fffaf0}input[type=range]:focus-visible{outline:3px solid #2f8088;border-radius:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){button,#voile{transition:none}}
 </style></head><body>
 <canvas id="c" aria-label="Un coin de pêche au bord du lac"></canvas>
 <button id="heure" class="clair">Le soir</button>
 <button id="perso" class="clair" hidden>Personnage</button>
-<button id="motif" class="clair" hidden>Motifs</button>
-<div id="trame" role="group" aria-label="Réglage des motifs" hidden><div id="dessins"><button class="clair">Mélange</button><button class="clair">Points</button><button class="clair">Lignes</button></div><label><span>Gros</span><input id="fin" type="range" min=".7" max="3.2" step=".05" aria-label="Taille des motifs"><span>Fin</span></label><label><span>Léger</span><input id="force" type="range" min="0" max="2" step=".05" aria-label="Force des motifs"><span>Marqué</span></label><button id="fini">C'est bon</button></div>
 <div id="choix" hidden><div id="carte" aria-live="polite"><h1 id="nom"></h1><p id="mot"></p><div id="rang"></div></div><div id="rangee"><button id="avant" class="clair fl" aria-label="Personnage précédent"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5 8 13l8 8"/></svg></button><button id="jouer">Jouer</button><button id="apres" class="clair fl" aria-label="Personnage suivant"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l8 8-8 8"/></svg></button></div></div>
 <div id="ips"></div>
 <div id="bas"><button id="peche" hidden>Pêcher ici</button></div>
