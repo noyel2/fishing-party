@@ -3,23 +3,28 @@ import { THREE, clamp } from './formes.js';
 import { glsl, ZONE, LAC } from './terrain.js';
 const T3 = THREE, f1 = x => x.toFixed(4);
 export const SOLEIL = new T3.Vector3(-.52, .80, .46).normalize();
-export const U = { uSH: { value: Array.from({ length: 9 }, () => new T3.Vector3()) }, uEk: { value: 1 }, uH: { value: new T3.Vector3(0, -9, 0) }, uHk: { value: 1 }, uN: { value: 0 }, uT: { value: 0 }, uL: { value: null }, uD: { value: null }, uG: { value: null }, uSun: { value: SOLEIL }, uR: { value: null }, uRM: { value: new T3.Matrix4() }, uBas: { value: new T3.Color() }, uHautC: { value: new T3.Color() }, uSC: { value: new T3.Color() }, uRk: { value: 1 } };
+export const U = { uSH: { value: Array.from({ length: 9 }, () => new T3.Vector3()) }, uEk: { value: 1 }, uH: { value: new T3.Vector3(0, -9, 0) }, uHk: { value: 1 }, uN: { value: 0 }, uT: { value: 0 }, uL: { value: null }, uD: { value: null }, uG: { value: null }, uLg: { value: 0 }, uSun: { value: SOLEIL }, uR: { value: null }, uRM: { value: new T3.Matrix4() }, uBas: { value: new T3.Color() }, uHautC: { value: new T3.Color() }, uSC: { value: new T3.Color() }, uRk: { value: 1 }, uCi: { value: new T3.Color() } };
 // ombre du personnage : une capsule, calculée directement, toujours douce
 const PERSO = `uniform vec3 uH,uSun;uniform float uHk,uN,uT;varying vec3 vW;
 float ombreH(vec3 p){vec3 o=p-uH;if(dot(o.xz,o.xz)>9.||uHk<.01)return 1.;vec3 d=uSun;float t=clamp((.62-o.y)/d.y,0.,3.);float m=9.;for(int i=0;i<4;i++){float h=.3+.33*float(i);vec3 c=vec3(0.,h,0.)-o;float s=max(dot(c,d),0.);float r=i==3?.33:.24;m=min(m,length(c-d*s)-r-s*.02+smoothstep(.12,0.,s)*.5);}return 1.-uHk*(1.-smoothstep(-.13,.13,m));}
 float solH(vec3 p){vec3 o=p-uH;return 1.-uHk*.5*smoothstep(.55,.05,length(o.xz))*smoothstep(-.06,.0,-abs(o.y)+.12);}`;
 const LUM = T3.ShaderChunk.lights_fragment_begin, SH = /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? getShadow\([^;]*directionalShadowMap[^;]*: 1\.0;/;
 // ombre portée : quatre lectures partout, neuf seulement sur le bord flou
-const DOUX = x => x.replace('getShadow(', 'ombre4('), OMB4 = `float ombre4(sampler2D m,vec2 sz,float inten,float bias,float rad,vec4 c){c.xyz/=c.w;c.z+=bias;if(c.x<=0.||c.x>=1.||c.y<=0.||c.y>=1.||c.z>1.)return 1.;vec2 t=1./sz,p=c.xy*sz,g=fract(p),b=(floor(p)+.5)*t,q=t*1.5;float z=c.z;
-vec4 k=vec4(texture2DCompare(m,b-q,z),texture2DCompare(m,b+vec2(q.x,-q.y),z),texture2DCompare(m,b+vec2(-q.x,q.y),z),texture2DCompare(m,b+q,z));float s=dot(k,vec4(1.));if(s<.5||s>3.5)return s*.25;
+const DOUX = x => x.replace('getShadow(', 'ombre4('), OMB4 = `uniform float uLg;float ombre4(sampler2D m,vec2 sz,float inten,float bias,float rad,vec4 c){c.xyz/=c.w;c.z+=bias;if(c.x<=0.||c.x>=1.||c.y<=0.||c.y>=1.||c.z>1.)return 1.;vec2 t=1./sz,p=c.xy*sz,g=fract(p),b=(floor(p)+.5)*t,q=t*1.5;float z=c.z;
+vec4 k=vec4(texture2DCompare(m,b-q,z),texture2DCompare(m,b+vec2(q.x,-q.y),z),texture2DCompare(m,b+vec2(-q.x,q.y),z),texture2DCompare(m,b+q,z));float s=dot(k,vec4(1.));if(uLg>.5||s<.5||s>3.5)return s*.25;
 vec3 X=vec3(.5*(1.-g.x)*(1.-g.x),.75-(g.x-.5)*(g.x-.5),.5*g.x*g.x),Y=vec3(.5*(1.-g.y)*(1.-g.y),.75-(g.y-.5)*(g.y-.5),.5*g.y*g.y);
 return Y.x*(X.x*k.x+X.y*texture2DCompare(m,b-vec2(0.,q.y),z)+X.z*k.y)+Y.y*(X.x*texture2DCompare(m,b-vec2(q.x,0.),z)+X.y*texture2DCompare(m,b,z)+X.z*texture2DCompare(m,b+vec2(q.x,0.),z))+Y.z*(X.x*k.z+X.y*texture2DCompare(m,b+vec2(0.,q.y),z)+X.z*k.w);}`;
 if (!SH.test(LUM)) console.error('ombre : motif introuvable');
+const AMB = `vec3 ambSH(vec3 n){return uSH[0]*.886227+uSH[1]*1.023328*n.y+uSH[2]*1.023328*n.z+uSH[3]*1.023328*n.x+uSH[4]*.858086*n.x*n.y+uSH[5]*.858086*n.y*n.z+uSH[6]*(.743125*n.z*n.z-.247708)+uSH[7]*.858086*n.x*n.z+uSH[8]*.429043*(n.x*n.x-n.y*n.y);}`;
+// matières mates : pas de calcul de brillance, elles n'en ont pas
+const MAT = T3.ShaderChunk.lights_physical_pars_fragment.replace('void RE_Direct_Physical(', 'void RE_Direct_Brillant(') + `
+void RE_Direct_Physical(const in IncidentLight L,const in vec3 P,const in vec3 N,const in vec3 V,const in vec3 C,const in PhysicalMaterial m,inout ReflectedLight r){if(vS.x>.6)r.directDiffuse+=saturate(dot(N,L.direction))*L.color*BRDF_Lambert(m.diffuseColor);else RE_Direct_Brillant(L,P,N,V,C,m,r);}
+`;
 export function matiere(o = {}) {
   const m = o.sol ? new T3.MeshLambertMaterial() : new T3.MeshStandardMaterial({ vertexColors: !o.sol, roughness: 1, metalness: o.sol ? 0 : 1, side: o.dos ? T3.DoubleSide : T3.FrontSide });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;${o.sol ? '' : 'attribute vec4 aS,aT;varying vec4 vS,vT;'}`).replace('#include <project_vertex>', `#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;${o.sol ? '' : 'vS=aS;vT=aT;'}`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform vec3 uSH[9];uniform float uEk;varying vec3 vI;${AMB}\nvarying vec3 vW;${o.sol ? '' : 'attribute vec4 aS,aT;varying vec4 vS,vT;'}`).replace('#include <project_vertex>', `#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vI=max(ambSH(normalize(mat3(modelMatrix)*objectNormal)),vec3(0.))*uEk;${o.sol ? '' : 'vS=aS;vT=aT;'}`);
     let f = s.fragmentShader.replace('#include <common>', `#include <common>\n${PERSO}\n${o.sol ? glsl + 'uniform sampler2D uL,uG;vec4 LM;' : 'varying vec4 vS,vT;uniform sampler2D uG;'}\nfloat AO;`);
     if (!o.sol && !o.loin) f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#ifdef USE_SHADOWMAP\n' + OMB4 + '\n#endif');
     if (o.sol) f = f.replace('#include <color_fragment>', `
@@ -36,7 +41,8 @@ export function matiere(o = {}) {
     else f = f.replace('#include <color_fragment>', `#include <color_fragment>
 AO=vS.w;if(vT.w>.01){vec4 g=texture2D(uG,vT.xy);float k=vT.z<1.5?g.g:vT.z<2.5?g.r:vT.z<3.5?g.b:g.a;k=(k-.5)*2.*vT.w;diffuseColor.rgb*=max(vec3(0.),1.+k*(vT.z<2.5?vec3(1.25,1.,.7):vec3(1.)));}`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=max(vS.x,.06);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vS.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vS.z*uN*1.15;');
     f = f.replace('#include <lights_fragment_begin>', LUM.replace(SH, x => o.sol ? 'directLight.color*=LM.r*LM.r*ombreH(vW);' : o.loin ? '' : o.perso ? DOUX(x) : DOUX(x) + '\ndirectLight.color*=ombreH(vW);'));
-    f = f.replace('#include <lights_fragment_maps>', `vec3 nM=inverseTransformDirection(normal,viewMatrix);irradiance+=max(shGetIrradianceAt(nM,uSH),vec3(0.))*uEk;${o.sol ? '' : 'if(material.roughness<.6)radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);'}`).replace('#include <lights_fragment_end>', `RE_IndirectDiffuse(irradiance,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);${o.sol ? '' : 'if(material.roughness<.6)RE_IndirectSpecular(radiance,iblIrradiance,clearcoatRadiance,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);'}`).replace('uniform vec3 uH,uSun;', 'uniform vec3 uSH[9];uniform float uEk;uniform vec3 uH,uSun;');
+    f = f.replace('#include <lights_fragment_maps>', `irradiance+=vI;${o.sol ? '' : 'if(vS.x<.6)radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness);'}`).replace('#include <lights_fragment_end>', `RE_IndirectDiffuse(irradiance,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);${o.sol ? '' : 'if(vS.x<.6)RE_IndirectSpecular(radiance,iblIrradiance,clearcoatRadiance,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);'}`).replace('uniform vec3 uH,uSun;', 'varying vec3 vI;uniform vec3 uH,uSun;');
+    if (!o.sol) f = f.replace('#include <lights_physical_pars_fragment>', MAT);
     // l'ombre ambiante garde un peu de la couleur de la matière : jamais grise
     f = f.replace('#include <aomap_fragment>', `${o.perso ? '' : 'AO*=solH(vW);'} vec3 aoc=pow(vec3(max(AO,.02)),1.15-diffuseColor.rgb*.75);reflectedLight.indirectDiffuse*=aoc;reflectedLight.indirectSpecular*=mix(vec3(1.),aoc,.85);`);
     // velours : un liseré très léger sur les matières mates
@@ -50,7 +56,7 @@ export function eau() {
   const m = new T3.ShaderMaterial({
     uniforms: U, vertexShader: 'varying vec3 vW;varying vec4 vR;uniform mat4 uRM;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=uRM*w;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader: `${PERSO.replace('varying vec3 vW;', '')}
-      varying vec3 vW;varying vec4 vR;uniform sampler2D uL,uR,uG;uniform vec3 uBas,uHautC,uSC;uniform float uRk;${glsl}
+      varying vec3 vW;varying vec4 vR;uniform sampler2D uL,uR,uG;uniform vec3 uBas,uHautC,uSC;uniform float uRk;uniform vec3 uCi;${glsl}
       vec2 ond(vec2 p,float t){vec2 g=vec2(0.);
         vec2 k=vec2(1.1,.7);g+=k*cos(dot(p,k)+t*.9);k=vec2(-.8,1.5);g+=k*cos(dot(p,k)-t*1.1+1.);k=vec2(2.3,1.1)*1.1;g+=k*.45*cos(dot(p,k)+t*1.5+2.);k=vec2(-1.9,2.9);g+=k*.32*cos(dot(p,k)+t*1.8+4.);k=vec2(4.1,-2.2);g+=k*.16*cos(dot(p,k)-t*2.2);return g;}
       void main(){vec2 q=vW.xz;float d=texture2D(uD,zuv(q)).r;vec3 V=cameraPosition-vW;float D=length(V);V/=D;
@@ -59,8 +65,7 @@ export function eau() {
         float pr=smoothstep(-.05,-3.6,d);vec3 col=mix(uHautC,uBas,pr);col=mix(vec3(.62,.46,.26)*(.4+uHautC),col,smoothstep(.02,-.75,d)*.92+.08);
         col*=mix(.42,1.,o);col*=1.+(g.x+g.y)*.012+(texture2D(uG,q*.045+vec2(uT*.0035,uT*.002)).r-.5)*.26*smoothstep(-.4,-2.,d);
         float F=.05+.95*pow(1.-max(dot(N,V),0.),4.2);F=mix(.17,1.,F)*.86;
-        vec2 uv=vR.xy/vR.w+N.xz*vec2(.55,1.1)*clamp(6./D,.12,1.);vec3 R=textureLod(uR,uv,1.7).rgb;
-        col=mix(col,R,F*uRk);
+        vec2 uv=vR.xy/vR.w+N.xz*vec2(.55,1.1)*clamp(6./D,.12,1.);if(uRk>.01){vec3 R=textureLod(uR,uv,1.7).rgb;col=mix(col,R,F*uRk);}else col=mix(col,uCi,F*.55);
         vec3 H=normalize(V+uSun);float s=pow(max(dot(normalize(vec3(-g.x*.05,1.,-g.y*.05)),H),0.),260.);col+=uSC*s*1.3*o;
         float vg=sin(uT*.7+q.x*.6+q.y*.35)*.5+.5;float e=smoothstep(-.17-.05*vg-px,-.17-.05*vg+px,d);float l2=-.42-.16*vg;float e2=smoothstep(.028+px,.0,abs(d-l2+.03*sin(q.x*2.+q.y*1.7)))*.38*(1.-vg*.6);
         col=mix(col,vec3(.93,.97,.95)*(uSC*.22+uHautC*.7+.12)*mix(.65,1.,o),max(e*.85,e2));
