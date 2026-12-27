@@ -4,7 +4,9 @@ import { lac } from './terrain.js';
 import { U } from './rendu.js';
 const V = THREE.Vector3;
 export const FEUILLES = [[-1.95, -.65, .34, 1], [-2.6, -.95, .27, 0], [-2.15, -1.4, .3, 0], [-3.3, -.75, .3, 1], [4.6, -1.4, .33, 1], [5.2, -1.9, .27, 0], [4.7, -2.3, .24, 0], [-3.4, -5.6, .4, 0], [-4.1, -6, .34, 1]];
-{ let g = 77; const a = () => (g = g * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 900 && FEUILLES.length < 50; i++) { const w = a() * 6.283, d = Math.sqrt(a()) * 7, x = 21 + Math.cos(w) * d, z = -15 + Math.sin(w) * d, r = .3 + a() * .32, l = lac(x, z); if (l > -.7 || l < -5 || FEUILLES.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + r + .06)) continue; FEUILLES.push([x, z, r, a() < .32 ? 1 : 0]); } }
+{ let g = 77; const a = () => (g = g * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 900 && FEUILLES.length < 50; i++) { const w = a() * 6.283, d = Math.sqrt(a()) * 7, x = 21 + Math.cos(w) * d, z = -15 + Math.sin(w) * d, r = .3 + a() * .32, l = lac(x, z); if (l > -.7 || l < -5 || FEUILLES.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + r + .06)) continue; FEUILLES.push([x, z, r, a() < .32 ? 1 : 0]); }
+  // et la mare du bois
+  for (let i = 0; i < 400 && FEUILLES.length < 66; i++) { const w = 1.9 + a() * 2.6, d = 3 + a() * 2.6, x = -27.5 + Math.cos(w) * d * 1.32, z = 12 + Math.sin(w) * d, r = .3 + a() * .3, l = lac(x, z); if (l > -.65 || FEUILLES.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + r + .06)) continue; FEUILLES.push([x, z, r, a() < .4 ? 1 : 0]); } }
 
 // matière jouet, avec de quoi faire nager : v ajoute un mouvement, uH l'éclat holographique
 export function matieres(W) {

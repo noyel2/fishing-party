@@ -5,9 +5,10 @@ const EAUX = {
   lagon: ['Lagon Paréo', 1.7], mer: ['La côte', 1.5], large: ['Le grand large', 2.2], grotte: ['Grotte Chuchote', 2.3], bizarre: ['Île Pas Normale', 2.4],
 };
 const ETAGES = ['Surface', 'Entre deux eaux', 'Au fond'];
-// les coins du lac ont chacun leurs habitués ; les autres eaux viendront avec la suite du monde
-const ICI = { lac: 'le large', etang: 'la baie aux nénuphars', marais: 'les roseaux de l’ouest', riviere: 'les rochers du nord' };
-function coin(x, z) { return Math.hypot(x - 21, z + 15) < 11 || Math.hypot(x + 3, z + 2) < 2.6 ? 'etang' : x < -11 && z < -9 ? 'marais' : z < -36 ? 'riviere' : 'lac'; }
+// chaque eau a ses habitués ; la glace, le canyon et la grotte viendront avec la suite du monde
+const ICI = { lac: 'le grand lac', etang: 'la baie aux nénuphars', marais: 'la mare du bois', riviere: 'la Zigzague', mer: 'la mer', lagon: 'le lagon', large: 'le grand large' };
+const EAU_N = { lac: 1, etang: 2, marais: 3, riviere: 4, mer: 5, lagon: 6, large: 7 }, EAU_C = { lac: 'grand lac', etang: 'nénuphars', marais: 'mare et roseaux', riviere: 'rivière', mer: 'mer', lagon: 'lagon', large: 'grand large' };
+function coin(x, z) { return x < -14 && z > 0 ? 'marais' : x > 57 ? 'large' : Math.hypot(x - 25.2, z - 33) < 11 ? 'lagon' : x > 33 && z > -4 || x > 44 ? 'mer' : x > 25.5 && z > -25 && z < 4 ? x > 30 && z > 2 ? 'mer' : 'riviere' : x > 25 && z > 0 ? 'mer' : Math.hypot(x - 21, z + 15) < 11 || Math.hypot(x + 3, z + 2) < 2.6 ? 'etang' : x < -11 && z < -9 ? 'marais' : z < -36 ? 'riviere' : 'lac'; }
 function eau(x, z) { const c = coin(x, z); return c === 'lac' && Math.hypot(x - EYE.x, z - EYE.z) < 20 ? coin(EYE.x, EYE.z) : c; } // lancé court : on pêche encore dans le coin où l'on se tient
 {
   const G = '#16213f', tache = (n, col, r, y0 = 10, y1 = 150) => (c, w) => { c.fillStyle = col; for (let i = 0; i < n; i++) { c.beginPath(); c.ellipse(130 + i * 89 % (w - 140), y0 + i * 53 % (y1 - y0), r + i % 3 * 3, r * .8 + i % 2 * 3, i, 0, 7); c.fill(); } }, bandes = (n, col, l, y = 150) => (c, w) => { c.fillStyle = col; for (let i = 0; i < n; i++) { const x = 160 + i * (w - 190) / n; c.beginPath(); c.moveTo(x - l, 0); c.lineTo(x + l, 0); c.quadraticCurveTo(x + l * .7, y * .6, x, y); c.quadraticCurveTo(x - l * .7, y * .6, x - l, 0); c.fill(); } }, trait = (col, y, e) => (c, w) => { c.strokeStyle = col; c.lineWidth = e; c.beginPath(); for (let x = 120; x <= w; x += 12) c.lineTo(x, y + Math.sin(x * .02) * 6); c.stroke(); }, tout = (...f) => (c, w, h) => f.forEach(q => q(c, w, h));

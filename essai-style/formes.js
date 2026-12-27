@@ -3,7 +3,7 @@ import * as THREE from './lib/three.module.min.js';
 import { RoundedBoxGeometry } from './lib/RoundedBoxGeometry.js';
 export { THREE };
 export const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, lisse = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-let g0 = 11; export const alea = () => (g0 = g0 * 16807 % 2147483647) / 2147483647; export const graine = n => { g0 = n; };
+let g0 = 11; export const alea = () => (g0 = g0 * 16807 % 2147483647) / 2147483647; export const graine = n => { g0 = n; }, etat = () => g0;
 export const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
 const E = new THREE.Euler(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), M = new THREE.Matrix4(), NM = new THREE.Matrix3(), v = new THREE.Vector3(), C = new THREE.Color();
 // o : { p, r, s, q:rugosité, m:métal, e:lueur la nuit, c2 + axe : dégradé du bas vers le haut }
@@ -14,7 +14,7 @@ const BOIS = new Set(['#c98b4f', '#c08045', '#d29a5e', '#7d4f30', '#96602f', '#a
 const sombre = c => { const k = new THREE.Color(c).getHSL({}, THREE.SRGBColorSpace); return k.l < .42 && k.h > .36; };
 const genre = (c, o) => o.t || (BOIS.has(c) ? [1, .62, .34] : PEINT.has(c) ? [1, .5, .13] : MUR.has(c) ? [2, c === '#f1dfbd' ? 3 : 1, .8] : (o.q || 0) >= .77 && typeof c === 'string' ? [2, sombre(c) ? 2 : 0, 1] : [0, 1, 0]);
 export class Lot {
-  constructor() { this.fin = 1; this.p = []; this.n = []; this.c = []; this.s = []; this.t = []; this.nb = 0; this.i = []; this.T = new THREE.Matrix4(); }
+  constructor() { this.fin = 1; this.p = []; this.n = []; this.c = []; this.s = []; this.t = []; this.r = []; this.nb = 0; this.i = []; this.T = new THREE.Matrix4(); }
   dans(p = [0, 0, 0], r = [0, 0, 0], s = 1, f) { const old = this.T.clone(); this.T.multiply(M.compose(P.set(...p), Q.setFromEuler(E.set(...r)), S.set(s, s, s))); f(this); this.T.copy(old); return this; }
   add(g, col, o = {}) {
     if (!g.index) g = soude(g);
@@ -29,6 +29,7 @@ export class Lot {
       if (o.use) { const N = Math.max(Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))); if (N < .97) t.lerp(new THREE.Color('#ffe9c4'), o.use); }
       v.fromBufferAttribute(p, i).applyMatrix4(M); this.p.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(NM).normalize(); this.n.push(v.x, v.y, v.z); this.c.push(t.r, t.g, t.b); this.s.push(o.q ?? .5, o.m ?? 0, o.e ?? 0, 1);
     }
+    { const k = Math.max(X * sc[0], Y * sc[1], Z * sc[2]) * Math.cbrt(Math.abs(this.T.determinant())); this.r.push(this.i.length, k); } // où commence cette pièce, et sa taille
     const f = M.determinant() < 0; if (g.index) for (let k = 0; k < g.index.count; k += 3) { const x = g.index.getX(k) + b, y = g.index.getX(k + 1) + b, w = g.index.getX(k + 2) + b; f ? this.i.push(x, w, y) : this.i.push(x, y, w); } else for (let k = 0; k < p.count; k += 3) f ? this.i.push(b + k, b + k + 2, b + k + 1) : this.i.push(b + k, b + k + 1, b + k + 2);
     return this;
   }
@@ -49,5 +50,5 @@ export class Lot {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let t = R; for (let j = 0; j < 60; j++) { const d = f(m[0] + x * t, m[1] + y * t, m[2] + z * t); if (d < .0008 * R) break; t -= d * .8; if (t < 0) { t = 0; break; } } const X = m[0] + x * t, Y = m[1] + y * t, Z = m[2] + z * t, d = f(X, Y, Z); p.setXYZ(i, X, Y, Z); v.set(f(X + e, Y, Z) - d, f(X, Y + e, Z) - d, f(X, Y, Z + e) - d).normalize(); N.setXYZ(i, v.x, v.y, v.z); }
     return this.add(g, c, o);
   }
-  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(this.s, 4)); g.setAttribute('aT', new THREE.Float32BufferAttribute(this.t, 4)); g.setIndex(this.i); return g; }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(this.s, 4)); g.setAttribute('aT', new THREE.Float32BufferAttribute(this.t, 4)); g.setIndex(this.i); g.userData.r = this.r; return g; }
 }
