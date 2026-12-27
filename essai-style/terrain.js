@@ -3,7 +3,7 @@
 import { THREE, lisse, clamp } from './formes.js';
 import { GX, SOUS, eauG, paroi, cheminG, hautG } from './souterrain.js';
 import { CITE, KX, solC, hautC, HAUTE } from './abysses.js';
-import { LARGE, EST, ZL, eauL, hautL, sableL, mondeL } from './large.js';
+import { cheminL, LARGE, EST, ZL, eauL, hautL, sableL, mondeL } from './large.js';
 export const LAC = [.4, -7], PONT = { x: 0, w: .82, z0: 2.6, z1: -3.1, y: .4 };
 const mini = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
 // la petite anse du ponton s'ouvre sur un grand lac, pour lancer loin
@@ -85,7 +85,7 @@ export const CH = [[0, 20, .4, 9], [0, 20.6, -4.6, 18.9], [0, 20.6, 4.7, 18.8], 
   [27.5, -59.4, 27.2, -67.6], [27.2, -67.6, 16.6, -70.6], [16.6, -70.6, 13.8, -80], [13.8, -80, 20, -88.6], [20, -88.6, 33, -87.6], [33, -87.6, 38.6, -78], [38.6, -78, 34.6, -69.4], [34.6, -69.4, 27.2, -67.6]];
 const BO = CH.map(([a, b, c, e]) => [Math.min(a, c) - 2.3, Math.max(a, c) + 2.3, Math.min(b, e) - 2.3, Math.max(b, e) + 2.3]);
 const CASE = new Map(), CA = 8; BO.forEach((b, n) => { for (let i = Math.floor(b[0] / CA); i <= Math.floor(b[1] / CA); i++) for (let j = Math.floor(b[2] / CA); j <= Math.floor(b[3] / CA); j++) { const k = i * 1000 + j; CASE.has(k) ? CASE.get(k).push(n) : CASE.set(k, [n]); } });
-export const chemin = (x, z) => { if (CITE(x)) return 3; if (SOUS(x)) return cheminG(x - GX, z); if (LARGE(x)) return 3; let d = 2.9; for (const i of CASE.get(Math.floor(x / CA) * 1000 + Math.floor(z / CA)) || []) { const b = BO[i]; if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue; const c = CH[i]; d = Math.min(d, seg(x, z, c[0], c[1], c[2], c[3])); } d = Math.min(d, Math.hypot(x - PLACE[0], z - PLACE[1]) - PLACE[2] + .62); return d - .62 - .1 * Math.sin(x * 2.1 + z * 1.3); };
+export const chemin = (x, z) => { if (CITE(x)) return 3; if (SOUS(x)) return cheminG(x - GX, z); if (LARGE(x)) return cheminL(x, z); let d = 2.9; for (const i of CASE.get(Math.floor(x / CA) * 1000 + Math.floor(z / CA)) || []) { const b = BO[i]; if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue; const c = CH[i]; d = Math.min(d, seg(x, z, c[0], c[1], c[2], c[3])); } d = Math.min(d, Math.hypot(x - PLACE[0], z - PLACE[1]) - PLACE[2] + .62); return d - .62 - .1 * Math.sin(x * 2.1 + z * 1.3); };
 // largeur du sable (ou de la glace), et pénombre du sous-bois ; en négatif : la neige
 export const sableux = (x, z) => CITE(x) ? 0 : SOUS(x) ? 1.25 : LARGE(x) ? sableL(x, z) : 1.25 + 2.3 * neige(x, z) + 3.3 * Math.max(lisse(17, 24, x) * lisse(-1, 5, z) * lisse(0, 9, Math.hypot(x - 12, z - 50) - 8), lisse(63, 70, z) * lisse(-42, -34, x)), bois = (x, z) => lisse(-11, -17, x) * lisse(-1, 5, z) * lisse(52, 40, z + Math.max(0, x + 30) * .7) - neige(x, z);
 // la couleur du pays : canyon, marais, mer, roche
