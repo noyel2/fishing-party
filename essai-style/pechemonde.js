@@ -90,5 +90,5 @@ export function vivre(W, R, S) {
 }
 
 // les fichiers de la pêche se lisent dans l'ordre, une fois la 3D prête
-const FICHIERS = ['outils', 'fish', 'betes', 'especes', 'nouveaux', 'fers', 'materiel', 'sound', 'vivant', 'coins', 'bestiaire', 'partie', 'boutique'];
+const FICHIERS = ['outils', 'fish', 'betes', 'especes', 'nouveaux', 'fers', 'marins', 'materiel', 'sound', 'vivant', 'coins', 'bestiaire', 'partie', 'boutique'];
 export const charge = () => { window.THREE = THREE; return Promise.all(FICHIERS.map(f => new Promise((ok, non) => { const s = document.createElement('script'); s.src = 'peche/' + f + '.js'; s.async = false; s.onload = ok; s.onerror = () => non(new Error('peche/' + f)); document.head.append(s); }))); };

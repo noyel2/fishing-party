@@ -3,6 +3,7 @@ import { THREE, Lot, TAU, clamp, lerp, lisse } from './formes.js';
 import { matiere, U } from './rendu.js';
 import { autour, DOUX } from './decor.js';
 import { lac, PONT, PLANCHES } from './terrain.js';
+import { EST } from './large.js';
 import { ressort } from './voiture.js';
 export const PRIXB = 14000, QUAI = [-1.62, -1.05, Math.PI], VB = 9.5;
 const T_ = '#2f8f94', K = '#fff1d6', R_ = '#e8513f', B = '#c28748', CR = '#e9e4da', PO = .17, tour = d => Math.atan2(Math.sin(d), Math.cos(d));
@@ -49,7 +50,7 @@ export function bateau(S) {
       if (lac(X, Z) > -2.6) for (const d of JO) rond(d[0], d[1], r + .1);
       const px = clamp(X, -PONT.w - .06, PONT.w + .06), pz = Math.max(Z, PONT.z1 - .1), dx = X - px, dz = Z - pz, d = Math.hypot(dx, dz); if (d < r && d > .001) pousse(dx / d, dz / d, r - d); else if (d <= .001) pousse(Math.sign(X) || 1, 0, .2);
       for (const p of PLANCHES) { if (p.pont) continue; const u = (X - p.x) * p.ax + (Z - p.z) * p.az, w = (Z - p.z) * p.ax - (X - p.x) * p.az, du = u - clamp(u, 0, p.l), dw = w - clamp(w, -p.w, p.w), d = Math.hypot(du, dw); if (d < r) { if (d > .001) pousse((du * p.ax - dw * p.az) / d, (du * p.az + dw * p.ax) / d, r - d); else { const s = Math.sign(w) || 1; pousse(-p.az * s, p.ax * s, .2); } } }
-      for (const [v, a, b, x, z] of [[X, -108, 97, 1, 0], [Z, -114, 92, 0, 1]]) { if (v > b) pousse(-x, -z, Math.min(v - b, .3)); if (v < a) pousse(x, z, Math.min(a - v, .3)); }
+      for (const [v, a, b, x, z] of [[X, -108, A.coque ? EST : 97, 1, 0], [Z, X > 98 ? -100 : -114, X > 98 ? 96 : 92, 0, 1]]) { if (v > b) pousse(-x, -z, Math.min(v - b, .3)); if (v < a) pousse(x, z, Math.min(a - v, .3)); }
       const e = .15, L = lac(X, Z), b = -.42; if (L > b) { const gx = lac(X + e, Z) - lac(X - e, Z), gz = lac(X, Z + e) - lac(X, Z - e), g = Math.hypot(gx, gz) || 1; pousse(-gx / g, -gz / g, Math.min(L - b, .2)); } } return fort; };
   // distance d'un point au bord de la coque
   A.bord = (x, z) => { const s = Math.sin(A.c), c = Math.cos(A.c), X = x - A.x, Z = z - A.z, a = Math.abs(X * c - Z * s) - .7, b = Math.abs(X * s + Z * c) - 1.45; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(0, Math.max(a, b)); };
@@ -57,7 +58,7 @@ export function bateau(S) {
   A.maj = (dt, pilote, mx, mz, l, bruit) => {
     const E = r => 1 - Math.exp(-dt * r); A.t += dt; uT.value = A.t; let coup = 0; const v0 = A.v, d = pilote && l ? tour(Math.atan2(mx, mz) - A.c) : 0, a = Math.abs(d);
     // il tourne court et garde juste ce qu'il faut de glisse : la vitesse rejoint vite le nez
-    let w = 0; if (pilote && l) { w = clamp(d * 5.5, -1, 1) * clamp(2.4 + Math.abs(A.v) * .25, 2.4, 4); const but = l * VB * (1 - .62 * lisse(.35, 1.9, a)); A.v += (but - A.v) * E(but > A.v ? 2.7 : 3.4); } else { A.v += -A.v * E(2.5); if (A.v < .05) A.v = 0; if (A.vise !== null) { const q = tour(A.vise - A.c); w = clamp(q * 4, -2.6, 2.6); } }
+    let w = 0; if (pilote && l) { w = clamp(d * 5.5, -1, 1) * clamp(2.4 + Math.abs(A.v) * .25, 2.4, 4); const but = l * VB * (A.coque ? 1.22 : 1) * (1 - .62 * lisse(.35, 1.9, a)); A.v += (but - A.v) * E(but > A.v ? 2.7 : 3.4); } else { A.v += -A.v * E(2.5); if (A.v < .05) A.v = 0; if (A.vise !== null) { const q = tour(A.vise - A.c); w = clamp(q * 4, -2.6, 2.6); } }
     A.w += (w - A.w) * E(10); if (!pilote && A.vise === null) A.w *= 1 - E(6); A.c += A.w * dt; A.vir += (clamp(A.w / 3.4, -1, 1) - A.vir) * E(10); const s = Math.sin(A.c), c = Math.cos(A.c), gl = E(A.v > .3 ? 7.5 : 4); A.vx += (s * A.v - A.vx) * gl; A.vz += (c * A.v - A.vz) * gl; let q = Math.hypot(A.vx, A.vz);
     if (q > .01 || Math.abs(A.w) > .02) { A.x += A.vx * dt; A.z += A.vz * dt; const f = touche(); if (f > .05) { A.v = Math.max(0, Math.min(A.v, Math.max(s * A.vx + c * A.vz, l > .1 ? 1.2 : 0))); if (f > 3 && A.t > A.coupT) { A.coupT = A.t + .5; coup = 1; A.choc = 1; } } q = Math.hypot(A.vx, A.vz); }
     const r = clamp(q / VB, 0, 1), acc = dt > .002 ? clamp((A.v - v0) / dt, -16, 16) : 0, H = 1 + A.houle * 1.6;
@@ -66,7 +67,7 @@ export function bateau(S) {
     else if (Math.random() < dt * (A.houle > .1 ? .9 : .35)) { const o = Math.random() < .5 ? 1 : -1; ecume(A.x + c * o * .66, A.z - s * o * .66, .26, c * o * .25, -s * o * .25, 1.6, 1); }
     ec.visible = A.t - der < 2; hal.visible = U.uN.value > .02 && !!A.moi;
     // il danse sur l'eau, lève le nez en accélérant et se penche dans les virages
-    A.choc = Math.max(0, A.choc - dt * 2.8); ressort(A.rl, -A.vir * r * .26, dt); ressort(A.tg, -acc * .008 - r * .075, dt); ressort(A.bo, 0, dt); G.position.set(A.x, .035 + Math.sin(A.t * 1.7) * .014 * H + r * .045 + Math.abs(Math.sin(A.t * 7)) * r * .02, A.z); G.rotation.order = 'YXZ'; G.rotation.set(0, A.c, 0); C.position.y = A.bo.x; C.rotation.x = A.tg.x + Math.sin(A.t * 1.3 + 1) * .012 * H; C.rotation.z = A.rl.x + Math.sin(A.t * 1.05) * .02 * H + Math.sin(A.t * 34) * A.choc * .03;
+    A.choc = Math.max(0, A.choc - dt * 2.8); ressort(A.rl, -A.vir * r * .26, dt); ressort(A.tg, -acc * .008 - r * .075, dt); ressort(A.bo, 0, dt); G.position.set(A.x, .035 + Math.sin(A.t * 1.7) * .014 * H + r * .045 + Math.abs(Math.sin(A.t * 7)) * r * .02 + (A.hop || 0), A.z); G.rotation.order = 'YXZ'; G.rotation.set(0, A.c, 0); C.position.y = A.bo.x; C.rotation.x = A.tg.x + (A.pente || 0) + Math.sin(A.t * 1.3 + 1) * .012 * H; C.rotation.z = A.rl.x + Math.sin(A.t * 1.05) * .02 * H + Math.sin(A.t * 34) * A.choc * .03;
     vol.rotation.z = -A.vir * 1.3; fan.rotation.y = Math.sin(A.t * (3 + r * 9)) * (.22 + .1 * r) - A.vir * .4; if (bruit && pilote) bruit.ronron(r * .62 - .3, l > 0, 0); return coup; };
   A.neuve(true); A.place(...QUAI); A.maj(.001, 0, 0, 0, 0); return A;
 }

@@ -1,7 +1,7 @@
 // La chambre de la cabane : une petite maison de poupée où l'on dort.
 import { THREE, Lot, TAU } from './formes.js';
 import { matiere, U } from './rendu.js';
-export const CX = 200, LIT = { x: CX + 1.42, z: .02 }, ENTREE = { x: CX - .9, z: 1.35 };
+export const CX = 900, LIT = { x: CX + 1.42, z: .02 }, ENTREE = { x: CX - .9, z: 1.35 };
 const B = ['#c98b4f', '#c08045', '#d29a5e'], MURS = [[-2.3, -1.95, 2.3, 1.95]], OBST = [[1.42, -.85, .78], [1.42, -.1, .72], [.52, -1.6, .34], [-1.95, -1.25, .62], [-1.95, -.7, .5], [-.55, -1.75, .4], [2.05, 1.35, .42]];
 export const libreCh = (x, z) => { x -= CX; return x > -2.05 && x < 2.05 && z > -1.65 && z < 1.65 && !OBST.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + .16); };
 export function chambre(S) {
