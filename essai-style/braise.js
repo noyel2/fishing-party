@@ -51,10 +51,13 @@ export const hautV = (x, z) => { if (x < -60) return hautB(x + KV - KB, z);
 export const BAIESV = { grenadine: 1, orgues: 1, rive: 1, ventre: 1 };
 export const baieV = (x, z) => x < -60 ? 'ventre' : bassV(x, z) < 1.2 ? 'orgues' : laveV(x, z) < Math.min(1.2, terreV(x, z)) ? 'grenadine' : 'rive';
 // ---------- le ventre de la baleine : une salle ronde, une langue de sable, de l'eau tout autour ----------
-export const RB = 9.4; const langue = (x, z) => galet(x, z, .4, 4.2, 5.2, 3.7, 2, .06);
+// une grande plage au sud, et un bras de sable qui suit la paroi jusqu'à la gorge ; au milieu, le lagon
+export const RB = 13, LUETTE = [1.5, -9.3], BOUT = [4.35, -7.9];
+const arc = (x, z) => { let a = Math.atan2(z, x); if (a < -2.5) a += Math.PI * 2; const c = clamp(a, -1.06, 1.25), R = 9.1; return 1.45 + .28 * Math.sin(a * 5 + 1) + .5 * lisse(.2, 1.2, a) - Math.hypot(x - Math.cos(c) * R, z - Math.sin(c) * R); };
+export const langue = (x, z) => { const a = galet(x, z, -.7, 6.6, 8.2, 4.3, 2, .06), b = arc(x, z); return -mini(-a, -b, 1.6); };
 export function eauB(x, z) { return Math.max(langue(x, z), Math.hypot(x, z) - RB + .4); }
-export function mondeB(x, z) { return Math.min(langue(x, z) - .35, RB - .9 - Math.hypot(x, z)); }
-export function hautB(x, z) { const l = langue(x, z); return l < 0 ? .1 * Math.max(l, -1) - .7 * lisse(-.3, -3, l) : .22 * lisse(0, 1.6, l) + .06 * Math.sin(x * 1.3) * Math.sin(z * 1.1); }
+export function mondeB(x, z) { return Math.min(langue(x, z) - .4, RB - 1.1 - Math.hypot(x, z)); }
+export function hautB(x, z) { const l = langue(x, z); return l < 0 ? .16 * Math.max(l, -1) - .8 * lisse(-.3, -3, l) : .17 * lisse(-.05, .7, l) + .2 * lisse(.5, 3, l) + .05 * lisse(.6, 1.6, l) * Math.sin(x * 1.1) * Math.sin(z * .9); }
 for (const p of PONTS) { const f = s => [p.x + p.ax * s, p.z + p.az * s], a = hautV(...f(0)), b = hautV(...f(p.l)), H = p.id === 'coulee' ? .75 : .85; p.y = s => { const t = clamp(s / p.l, 0, 1); return a + (b - a) * t + H * Math.sin(Math.PI * t) ** .85; }; }
 JETEE.y = (s, h) => h + (.5 - h) * lisse(-.1, .6, s); QUAIV.y = (s, h) => h + (.5 - h) * lisse(-.1, .8, s);
 export const PLANCHES_V = [...PONTS, JETEE, QUAIV].map(p => ({ ...p, x: p.x + KV }));

@@ -138,14 +138,14 @@ export function eauHoule(T) {
   rem('float F=.05+.95*', `float H_=vS.x,on_=smoothstep(.02,.22,H_);{vec3 Nh=normalize(vH);float av=smoothstep(-.25,.55,-Nh.x),lu=max(dot(Nh,uSun),0.)/max(uSun.y,.2);
     col*=mix(1.,clamp(.50+.52*lu,.45,1.35),smoothstep(0.,.1,vX));col=mix(col,uHautC*vec3(.42,1.02,1.04),smoothstep(.16,.85,H_)*(.38+.34*av));}
     N=normalize(N+vec3(vH.x,0.,vH.z)*.5);float F=.05+.95*`);
-  rem('if(uGr>.5)col=mix(col,vec3(.004', `{float n1=sin(q.y*1.7+sin(q.x*1.1+uT*.4)*1.6)*.5+.5,n2=sin(q.y*4.3-q.x*2.1+uT*.7)*.5+.5,n3=sin(q.y*8.1+q.x*3.7-uT*1.1)*.5+.5,ds=.10*n1+.07*n2+.04*n3;
+  rem('if(uGr>.5)col=mix(col,vec3(', `{float n1=sin(q.y*1.7+sin(q.x*1.1+uT*.4)*1.6)*.5+.5,n2=sin(q.y*4.3-q.x*2.1+uT*.7)*.5+.5,n3=sin(q.y*8.1+q.x*3.7-uT*1.1)*.5+.5,ds=.10*n1+.07*n2+.04*n3;
       float am=max(vX,.28),Hn=H_/am,gr=smoothstep(.25,.75,vX);float ar=smoothstep(.12,-.45,vS.y);
       float L1=abs(sin(q.x*2.1+1.3*sin(q.y*1.3+uT*.3))+sin(q.y*2.6+1.1*sin(q.x*1.7-uT*.25))),L2=abs(sin(q.x*4.4+1.2*sin(q.y*3.1-uT*.4)+1.)+sin(q.y*4.9+1.3*sin(q.x*3.3+uT*.3)));
       float cr2=smoothstep(.80+ds*.9,.84+ds*.9+px*.3,Hn+min(0.,vS.y+.18)*.9-max(0.,vS.y)*(.55+.5*n1+.5*min(L2,1.)))*smoothstep(.3,.42,H_);
       float dos=(1.-ar)*smoothstep(.08,.3,H_);float tr=smoothstep(.36,.16,L1)*dos*.66;float t2=smoothstep(.62,.40,L2+(1.-Hn)*1.1)*dos*gr*.9;
       float bv=smoothstep(.045+px,.0,abs(Hn-.5-.07*n1))*.42*ar*smoothstep(.1,.25,H_);
       vec3 ec2=vec3(.94,.98,.97)*(uSC*.24+uHautC*.66+.13);col*=1.-.30*ar*smoothstep(.10,.45,Hn)*smoothstep(.86,.6,Hn)*smoothstep(.08,.3,H_);col=mix(col,ec2*mix(vec3(.66,.88,.96),vec3(1.),max(cr2,.35)),clamp(max(cr2*.97,max(max(tr,t2),bv)),0.,1.));}
-    if(uGr>.5)col=mix(col,vec3(.004`);
+    if(uGr>.5)col=mix(col,vec3(`);
   m.fragmentShader = F; return m;
 }
 export function eau() {

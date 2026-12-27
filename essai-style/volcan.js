@@ -3,11 +3,12 @@
 import { THREE, Lot, clamp, lerp, lisse, TAU, graine, etat } from './formes.js';
 import { HEURTE, heurte } from './decor.js';
 import { U, OMBRE_, decorLeger } from './rendu.js';
-import { KV, KB, ZV, cartesV, solV, hautV, orgue, HAUTO, VENTRE } from './braise.js';
+import { KV, KB, ZV, cartesV, solV, hautV, orgue, HAUTO, VENTRE, BOUT } from './braise.js';
 import { laves, mers } from './lave.js';
 import { mauves } from './mauves.js';
 import { vies } from './vies.js';
-import { baleine, ventre, ATTEND } from './baleine.js';
+import { baleine, ATTEND } from './baleine.js';
+import { ventre } from './ventre.js';
 import { matNuage } from './nuages.js';
 const PI = Math.PI;
 
@@ -27,7 +28,7 @@ export function solMauve(carte, zone = ZV) {
 export function volcanZone(S, moi) {
   const st = () => moi.S(); let R = null, gen = null, prom = null; 
   const LUET = { mot: 'Chatouiller la luette', fait: () => moi.eternue() }, DOS = { mot: 'Monter sur la baleine', fait: () => moi.dos() };
-  const act = P => { if (!R) return null; if (VENTRE(P.x)) return Math.hypot(P.x - KB - .4, P.z - 1.6) < 1.9 ? LUET : null; if (Math.hypot(P.x - KV - 4, P.z - 22.4) < 1.5) return DOS; return R.VI.act(P); };
+  const act = P => { if (!R) return null; if (VENTRE(P.x)) return Math.hypot(P.x - KB - BOUT[0], P.z - BOUT[1]) < 1.9 ? LUET : null; if (Math.hypot(P.x - KV - 4, P.z - 22.4) < 1.5) return DOS; return R.VI.act(P); };
   function* monte() {
     const g0 = etat(); let g1 = 4711; const pause = function* () { g1 = etat(); graine(g0); yield; graine(g1); }; graine(g1);
     const C = new THREE.Group(), anim = []; C.visible = false; S.add(C); const carte = yield* cartesV(); yield* pause();
