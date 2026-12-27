@@ -1,7 +1,7 @@
 // La Coquille : un petit bateau à moteur tout rond. Il file sur l'eau, laisse son écume, et on pêche debout à l'avant.
 import { THREE, Lot, TAU, clamp, lerp, lisse } from './formes.js';
 import { matiere, U } from './rendu.js';
-import { HEURTE, DOUX } from './decor.js';
+import { autour, DOUX } from './decor.js';
 import { lac, PONT, PLANCHES } from './terrain.js';
 import { ressort } from './voiture.js';
 export const PRIXB = 50000, QUAI = [-1.62, -1.05, Math.PI], VB = 9.5;
@@ -45,11 +45,11 @@ export function bateau(S) {
   // trois ronds sous la coque : la rive, le ponton, la barque et les rochers le repoussent
   let JO = null; const touche = () => { JO ||= DOUX.filter(d => lac(...d) < .1); let fort = 0; for (let n = 0; n < 3; n++) for (const o of [.95, 0, -.95]) { const s = Math.sin(A.c), c = Math.cos(A.c), X = A.x + s * o, Z = A.z + c * o, r = o > 0 ? .5 : .66, pousse = (nx, nz, p) => { A.x += nx * p; A.z += nz * p; if (o) A.c += clamp((nx * c - nz * s) * Math.sign(o) * p * .8, -.1, .1); const w = A.vx * nx + A.vz * nz; if (w < 0) { fort = Math.max(fort, -w); A.vx -= nx * w; A.vz -= nz * w; } };
       const rond = (x, z, R) => { const dx = X - x, dz = Z - z; if (Math.abs(dx) > R || Math.abs(dz) > R) return; const d = Math.hypot(dx, dz) || .01; if (d < R) pousse(dx / d, dz / d, R - d); };
-      for (const h of BARQUE) rond(h[0], h[1], h[2] + r - .08); if (Math.abs(X) < 14 ? Z < 1 && lac(X, Z) > -3 : X > 34 || lac(X, Z) > -1.2) for (const h of HEURTE) if (!h.gens && !h.m && !h.pont && Math.abs(h[0] - X) < 3) rond(h[0], h[1], h[2] + r);
+      for (const h of BARQUE) rond(h[0], h[1], h[2] + r - .08); if (Math.abs(X) < 14 && Math.abs(Z) < 14 ? Z < 1 && lac(X, Z) > -3 : 1) for (const h of autour(X, Z)) if (!h.m && !h.pont && Math.abs(h[0] - X) < 3) rond(h[0], h[1], h[2] + r);
       if (lac(X, Z) > -2.6) for (const d of JO) rond(d[0], d[1], r + .1);
       const px = clamp(X, -PONT.w - .06, PONT.w + .06), pz = Math.max(Z, PONT.z1 - .1), dx = X - px, dz = Z - pz, d = Math.hypot(dx, dz); if (d < r && d > .001) pousse(dx / d, dz / d, r - d); else if (d <= .001) pousse(Math.sign(X) || 1, 0, .2);
-      for (const p of PLANCHES) { if (p.id === 'pont') continue; const u = (X - p.x) * p.ax + (Z - p.z) * p.az, w = (Z - p.z) * p.ax - (X - p.x) * p.az, du = u - clamp(u, 0, p.l), dw = w - clamp(w, -p.w, p.w), d = Math.hypot(du, dw); if (d < r) { if (d > .001) pousse((du * p.ax - dw * p.az) / d, (du * p.az + dw * p.ax) / d, r - d); else { const s = Math.sign(w) || 1; pousse(-p.az * s, p.ax * s, .2); } } }
-      if (X > 93) pousse(-1, 0, Math.min(X - 93, .3)); if (Math.abs(Z - 5) > 47 && X > 40) pousse(0, -Math.sign(Z - 5), Math.min(Math.abs(Z - 5) - 47, .3));
+      for (const p of PLANCHES) { if (p.pont) continue; const u = (X - p.x) * p.ax + (Z - p.z) * p.az, w = (Z - p.z) * p.ax - (X - p.x) * p.az, du = u - clamp(u, 0, p.l), dw = w - clamp(w, -p.w, p.w), d = Math.hypot(du, dw); if (d < r) { if (d > .001) pousse((du * p.ax - dw * p.az) / d, (du * p.az + dw * p.ax) / d, r - d); else { const s = Math.sign(w) || 1; pousse(-p.az * s, p.ax * s, .2); } } }
+      for (const [v, a, b, x, z] of [[X, -108, 97, 1, 0], [Z, -114, 92, 0, 1]]) { if (v > b) pousse(-x, -z, Math.min(v - b, .3)); if (v < a) pousse(x, z, Math.min(a - v, .3)); }
       const e = .15, L = lac(X, Z), b = -.42; if (L > b) { const gx = lac(X + e, Z) - lac(X - e, Z), gz = lac(X, Z + e) - lac(X, Z - e), g = Math.hypot(gx, gz) || 1; pousse(-gx / g, -gz / g, Math.min(L - b, .2)); } } return fort; };
   // distance d'un point au bord de la coque
   A.bord = (x, z) => { const s = Math.sin(A.c), c = Math.cos(A.c), X = x - A.x, Z = z - A.z, a = Math.abs(X * c - Z * s) - .7, b = Math.abs(X * s + Z * c) - 1.45; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(0, Math.max(a, b)); };

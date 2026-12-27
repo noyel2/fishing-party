@@ -227,10 +227,4 @@ export function* large() {
   return L;
 }
 // tout autour, une forêt très simple qu'on ne voit que du ciel : la carte n'a pas de vide
-export function* horizon() {
-  graine(81); const L = new Lot(), D = []; L.ciel = 1; const V = ['#2c7a4c', '#358a4d', '#27704f', '#4f9a3a', '#3f8a3c'];
-  yield* seme(560, -72, -96, 52, 78, (x, z) => { const m = monde(x, z); return m < (neige(x, z) > .3 ? -7 : -8) && lac(x, z) > 3.4 && (lac(x, z) > 17 || z > 6) && !D.some(d => Math.hypot(d[0] - x, d[1] - z) < 2.3) && (Math.sin(x * .13 + 1) + Math.sin(z * .11 + x * .05) > -.75); }, (x, z, k) => { D.push([x, z]); const s = 1.2 + alea() * .8, y = haut(x, z), ne = neige(x, z) > .4, c = ne ? '#3a7a68' : V[k % 5]; if (ne) for (const [r, a, h] of [[.95, .3, 1.5], [.7, 1.2, 1.4]]) L.tour([[0, h], [r * .5, h * .42], [r, .1], [0, 0]], c, { p: [x, y + a * s, z], s, n: 8, doux: 0, q: .8, c2: '#ffffff' }); else if (alea() < .55) for (const [r, a, h] of [[.95, .3, 1.5], [.7, 1.2, 1.4]]) L.tour([[0, h], [r * .5, h * .42], [r, .1], [0, 0]], c, { p: [x, y + a * s, z], s, n: 8, doux: 0, q: .8 }); else L.sph(1.15, alea() > .9 ? '#d9873a' : c, [x, y + 1.7 * s, z], { s: [s, s * .92, s], n: 9, q: .8, c2: '#9cc24a' }); });
-  for (const [x, z, r] of [[-74, -34, 11], [-50, -66, 12], [10, -78, 13], [34, -60, 9], [-56, 58, 11], [2, 62, 12]]) { L.sph(r, neige(x, z) > .4 ? '#a9c6e0' : '#5aa04a', [x, haut(x, z) - r * .5, z], { n: 26, q: .9, s: [1.3, .8, 1], c2: neige(x, z) > .4 ? '#ffffff' : '#a5cf6a' }); yield; }
-  return L;
-}
-export const LIEUX = [banquise, foret, lisiereO, prairie, lisiereE, cap, plage, lagon, large, horizon];
+export { pose, libre, seme, champi, fougere, souche, rondin, quai, lanterne, panneau, torche, etoileMer, coquille, parasol, serviette, cabine, caisse, tonneau, congere, bloc, cristaux, igloo, bonhomme, DESSIN };

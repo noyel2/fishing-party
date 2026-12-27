@@ -107,7 +107,7 @@ const creeGear = ((W, Mains) => {
     const pose = k => { if (cur) cur.visible = false; cur = fait(k); cur.visible = true; };
     // le poignet ne se casse jamais : l'avant-bras reste proche de l'axe de la main
     const at = (M, elbow, bend = .6) => { holder.matrix.copy(M); holder.matrixWorldNeedsUpdate = true; nf.copy(cur.userData.mid).transformDirection(M); arm.position.copy(cur.userData.W).applyMatrix4(M); w.copy(elbow).sub(arm.position).normalize(); const an = Math.acos(clamp(w.dot(nf), -1, 1)); if (an > bend) w.addScaledVector(nf, -w.dot(nf)).normalize().multiplyScalar(Math.sin(bend)).addScaledVector(nf, Math.cos(bend)); arm.quaternion.setFromUnitVectors(UP, w); };
-    return { holder, pose, at, F, fait };
+    return { holder, arm, pose, at, F, fait };
   }
   // canne : l'index et le majeur devant le pied du moulinet, les deux autres derrière, le pouce couché dessus vers la pointe
   const PR = { R: GR, q0: 2.55, sl: 0, zs: [-.002, -.0605, -.0945], dq: [0, 0, -.04], dos: [.02, .45, -.86], pouce: [[-.034, .034, -.082], [-.022, .049, -.058], [-.004, .049, -.03], [.006, .0385, .002]] };

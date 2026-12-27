@@ -1,14 +1,14 @@
 // La Citronnette : un petit cabriolet qui dérape, saute, klaxonne, et fait le tour du lac.
 import { THREE, Lot, TAU, clamp, lerp, lisse } from './formes.js';
 import { matiere, U } from './rendu.js';
-import { HEURTE } from './decor.js';
+import { HEURTE, autour } from './decor.js';
 import { haut, lac, monde, planche, hautP, PLANCHES } from './terrain.js';
 export const PRIX = 100000, EXPO = [1.45, 8.5, -.5], RAY = .48, LX = .56, LZ = 1.06;
 const tour = d => Math.atan2(Math.sin(d), Math.cos(d)), J = '#ffc21f', K = '#fff1d6', N = '#3b3540', CR = '#e9e4da';
 export const VMAX = 9, ressort = (o, b, dt) => { const n = Math.min(dt, .04); o.v += ((b - o.x) * 190 - o.v * 15) * n; o.x += o.v * n; };
 // le pont aide un peu : si on roule vers lui, la voiture se recentre toute seule
 const PO = PLANCHES.find(p => p.id === 'pont');
-export const roulable = (x, z) => { const p = planche(x, z, .1); return p ? p.id === 'pont' : lac(x, z) > .5 && monde(x, z) > .25; }, solV = (x, z) => { const p = planche(x, z, -.3); return p && p.id === 'pont' ? hautP(p, x, z) : haut(x, z); };
+export const roulable = (x, z) => { const p = planche(x, z, .1); return p ? !!p.pont : lac(x, z) > .5 && monde(x, z) > .25; }, solV = (x, z) => { const p = planche(x, z, -.3); return p && p.pont ? hautP(p, x, z) : haut(x, z); };
 export function voiture(S, muret) {
   const G = new THREE.Group(), C = new THREE.Group(), m = matiere({ perso: 1 }), pc = (f, par, p = [0, 0, 0]) => { const L = new Lot(); f(L); const o = new THREE.Mesh(L.geo(), m); o.receiveShadow = true; o.position.set(...p); par.add(o); return o; }; G.add(C); S.add(G);
   // carrosserie toute ronde, bandes crème, intérieur cuir
@@ -39,8 +39,8 @@ export function voiture(S, muret) {
   // toute la caisse compte : un rond à l'avant, un à l'arrière. Ce qui touche repousse, et fait pivoter
     const guide = dt => { const dx = A.x - PO.x, dz = A.z - PO.z, s = dx * PO.ax + dz * PO.az, q = dz * PO.ax - dx * PO.az, v = Math.hypot(A.vx, A.vz), f = A.vx * PO.ax + A.vz * PO.az; if (s < -3.6 || s > PO.l + 3.6 || Math.abs(q) > 2.7 || v < .5 || Math.abs(f) < v * .55 || (s < 0 && f < 0) || (s > PO.l && f > 0)) return; const d = clamp(-q, -1, 1) * Math.min(v, 7) * .75 * dt; A.x -= PO.az * d; A.z += PO.ax * d; };
   const touche = () => { let fort = 0; for (let n = 0; n < 3; n++) for (const o of [.56, -.56]) { const s = Math.sin(A.c), c = Math.cos(A.c), X = A.x + s * o, Z = A.z + c * o, pousse = (nx, nz, p) => { A.x += nx * p; A.z += nz * p; A.m += clamp((nx * c - nz * s) * Math.sign(o) * p * .9, -.12, .12); A.c = A.m + A.sl; const w = A.vx * nx + A.vz * nz; if (w < 0) { fort = Math.max(fort, -w); A.vx -= nx * w; A.vz -= nz * w; } };
-      for (const h of HEURTE) { if (h.gens || h.m) continue; const dx = X - h[0], dz = Z - h[1], R = h[2] + RAY; if (Math.abs(dx) > R || Math.abs(dz) > R) continue; const d = Math.hypot(dx, dz) || .01; if (d < R) pousse(dx / d, dz / d, R - d); }
-      const e = .15, L = lac(X, Z); if (L < .4 && planche(X, Z, -.2)?.id !== 'pont') { const gx = lac(X + e, Z) - lac(X - e, Z), gz = lac(X, Z + e) - lac(X, Z - e), g = Math.hypot(gx, gz) || 1; pousse(gx / g, gz / g, Math.min(.4 - L, .2)); } } return fort; };
+      for (const h of autour(X, Z)) { if (h.m) continue; const dx = X - h[0], dz = Z - h[1], R = h[2] + RAY; if (Math.abs(dx) > R || Math.abs(dz) > R) continue; const d = Math.hypot(dx, dz) || .01; if (d < R) pousse(dx / d, dz / d, R - d); }
+      const e = .15, L = lac(X, Z); if (L < .4 && !planche(X, Z, -.2)?.pont) { const gx = lac(X + e, Z) - lac(X - e, Z), gz = lac(X, Z + e) - lac(X, Z - e), g = Math.hypot(gx, gz) || 1; pousse(gx / g, gz / g, Math.min(.4 - L, .2)); } } return fort; };
   // distance d'un point à la carrosserie, pour que personne ne marche dedans
   A.bord = (x, z) => { const s = Math.sin(A.c), c = Math.cos(A.c), X = x - A.x, Z = z - A.z, a = Math.abs(X * c - Z * s) - LX, b = Math.abs(X * s + Z * c) - LZ; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(0, Math.max(a, b)); };
   // les traces de pneus : elles s'effacent toutes seules
@@ -64,7 +64,7 @@ if (pilote && l) { // sur le pont, on suit le pont : reste à choisir le bout
       if (fort > .05) { const u = Math.sin(A.m) * A.vx + Math.cos(A.m) * A.vz; A.v = Math.max(u, Math.min(A.v, 2.4)); if (l < .1) A.v = Math.max(0, u); if (fort > 3) { A.dr = 0; A.elan = 0; } } if (fort > 4.2 && !A.choc) { coup = 1; A.choc = 1; } }
     if (A.dr && A.v > 2) traces();
     // les buissons : on passe à travers, les feuilles volent. Les petits objets : hop, par-dessus
-    let saut = 0; if (q > .3 || A.lev > .01) for (const h of HEURTE) { if (!h.m) continue; const d = Math.hypot(h[0] - A.x, h[1] - A.z); if (d > h[2] + 1.1) continue; if (h.m === 2) saut = Math.max(saut, h.haut * lisse(h[2] + 1.05, h[2] + .3, d)); else if (d < h[2] + .55) { saut = Math.max(saut, .1 * lisse(h[2] + .6, h[2], d)); if (q > 1 && A.t > A.fr) { A.fr = A.t + .13; feuilles(A.x + s * .7, G.position.y + .4, A.z + c * .7); bruit?.frou?.(clamp(q / 9, .3, 1)); } } }
+    let saut = 0; if (q > .3 || A.lev > .01) for (const h of autour(A.x, A.z)) { if (!h.m) continue; const d = Math.hypot(h[0] - A.x, h[1] - A.z); if (d > h[2] + 1.1) continue; if (h.m === 2) saut = Math.max(saut, h.haut * lisse(h[2] + 1.05, h[2] + .3, d)); else if (d < h[2] + .55) { saut = Math.max(saut, .1 * lisse(h[2] + .6, h[2], d)); if (q > 1 && A.t > A.fr) { A.fr = A.t + .13; feuilles(A.x + s * .7, G.position.y + .4, A.z + c * .7); bruit?.frou?.(clamp(q / 9, .3, 1)); } } }
     if (saut > .2 && !(A.hop > 0) && bruit) { A.hop = .5; bruit.hop?.(); } A.hop -= dt; A.lev += (saut - A.lev) * E(saut > A.lev ? 24 : 11);
     // la caisse vit sur ses ressorts : elle penche dans les virages, se cabre, plonge au freinage
     const ha = solV, h = ha(A.x, A.z), av = ha(A.x + s * .62, A.z + c * .62), ar = ha(A.x - s * .62, A.z - c * .62), ga = ha(A.x + c * .5, A.z - s * .5), dr = ha(A.x - c * .5, A.z + s * .5), y = (h + av + ar) / 3 + .012; A.y = A.y === undefined || Math.abs(A.y - y) > .5 ? y : A.y + (y - A.y) * E(18); A.pi += (Math.atan2(ar - av, 1.24) - A.pi) * E(12); A.li += (Math.atan2(ga - dr, 1) - A.li) * E(12);
@@ -81,5 +81,5 @@ if (pilote && l) { // sur le pont, on suit le pont : reste à choisir le bout
 export function fantome(...G) {
   const m = new THREE.ShaderMaterial({ depthFunc: THREE.GreaterDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -400, uniforms: { b: { value: 0 }, r: { value: 2 }, uN: U.uN }, vertexShader: 'attribute vec3 color;varying vec3 c,w;void main(){c=color;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: 'varying vec3 c,w;uniform float b,r,uN;void main(){if(w.y<b)discard;vec2 q=gl_FragCoord.xy/(r*3.);q=mat2(.7071,-.7071,.7071,.7071)*q;if(length(fract(q)-.5)>.4)discard;gl_FragColor=vec4(mix(c,vec3(1.,.9,.7),.25)*(1.-uN*.35),1.);\n#include <colorspace_fragment>\n}' }), L = [];
   for (const g of G) g.traverse(o => { if (o.isMesh && o.geometry.attributes.color) L.push(o); }); const F = L.map(o => { const f = new THREE.Mesh(o.geometry, m); f.renderOrder = 1; f.visible = false; f.frustumCulled = false; o.renderOrder = 2; o.add(f); return [o, f]; }); let vu = false;
-  return (x, y, z, r, on, voit = () => true) => { on = on && HEURTE.some(h => !h.gens && h[1] > z + .1 && h[1] < z + 5.5 && Math.abs(h[0] - x) < h[2] + 2.2); if (on || vu) for (const [o, f] of F) { f.visible = on && voit(o); f.geometry = o.geometry; } vu = on; m.uniforms.b.value = y + .14; m.uniforms.r.value = r; };
+  return (x, y, z, r, on, voit = () => true) => { on = on && [autour(x, z + 1), autour(x, z + 4), autour(x - 2, z + 2.5), autour(x + 2, z + 2.5)].some(l => l.some(h => h[1] > z + .1 && h[1] < z + 5.5 && Math.abs(h[0] - x) < h[2] + 2.2)); if (on || vu) for (const [o, f] of F) { f.visible = on && voit(o); f.geometry = o.geometry; } vu = on; m.uniforms.b.value = y + .14; m.uniforms.r.value = r; };
 }

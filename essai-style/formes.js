@@ -38,6 +38,8 @@ export class Lot {
     const f = M.determinant() < 0; if (g.index) for (let k = 0; k < g.index.count; k += 3) { const x = g.index.getX(k) + b, y = g.index.getX(k + 1) + b, w = g.index.getX(k + 2) + b; f ? this.i.push(x, w, y) : this.i.push(x, y, w); } else for (let k = 0; k < p.count; k += 3) f ? this.i.push(b + k, b + k + 2, b + k + 1) : this.i.push(b + k, b + k + 1, b + k + 2);
     return this;
   }
+  // recopie un modèle déjà construit : un arbre se calcule une fois, puis se plante partout
+  colle(T, x, y, z, a = 0, s = 1, t = null) { const b = this.p.length / 3, c = Math.cos(a), n = Math.sin(a), P = T.p, N = T.n, C = T.c, I = T.i, i0 = this.i.length; for (let i = 0; i < P.length; i += 3) { const X = P[i], Z = P[i + 2]; this.p.push(x + (X * c + Z * n) * s, y + P[i + 1] * s, z + (Z * c - X * n) * s); this.n.push(N[i] * c + N[i + 2] * n, N[i + 1], N[i + 2] * c - N[i] * n); t ? this.c.push(C[i] * t[0], C[i + 1] * t[1], C[i + 2] * t[2]) : this.c.push(C[i], C[i + 1], C[i + 2]); } for (const v of T.s) this.s.push(v); for (const v of T.t) this.t.push(v); for (const v of I) this.i.push(b + v); for (let k = 0; k < T.r.length; k += 2) this.r.push(T.r[k] + i0, T.r[k + 1] * s); return this; }
   bte(w, h, d, c, p, o = {}) { const r = Math.min(o.rr ?? .06, w / 2.01, h / 2.01, d / 2.01); return this.add(new RoundedBoxGeometry(w, h, d, o.seg || (Math.min(w, h, d) < .16 ? 1 : 2), r), c, { use: BOIS.has(c) ? .2 : PEINT.has(c) ? .13 : 0, ...o, p }); }
   // moins de facettes pour ce qu'on voit toujours de loin (fin < 1)
   f(n) { return this.fin === 1 ? n : Math.max(Math.min(n, 7), Math.round(n * this.fin)); }

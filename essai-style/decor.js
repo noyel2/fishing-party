@@ -3,6 +3,9 @@ import { THREE, Lot, alea, graine, TAU, lisse } from './formes.js';
 import { haut, lac, chemin, monde, PONT, neige } from './terrain.js';
 export const BOIS = ['#c98b4f', '#c08045', '#d29a5e'], TRONC = '#7d4f30', VERT = ['#4f9a3a', '#3f8a3c', '#66a83c', '#2f7d45'];
 export const HEURTE = []; // [x, z, rayon]
+// ce qui est tout près d'un point : rangé par cases de 4 pas, sinon il faudrait relire toute l'île à chaque pas
+const CS = new Map(), GENS = [], RIEN = []; let rg = 0; const range = () => { for (; rg < HEURTE.length; rg++) { const h = HEURTE[rg]; if (h.gens) { GENS.push(h); continue; } const r = h[2] + 1.9; for (let i = Math.floor((h[0] - r) / 4); i <= Math.floor((h[0] + r) / 4); i++) for (let j = Math.floor((h[1] - r) / 4); j <= Math.floor((h[1] + r) / 4); j++) { const k = i * 1000 + j, l = CS.get(k); l ? l.push(h) : CS.set(k, [h]); } } };
+export const autour = (x, z) => { if (rg !== HEURTE.length) range(); return CS.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)) || RIEN; }, gens = () => { if (rg !== HEURTE.length) range(); return GENS; };
 export const heurte = (x, z, r, m = 0, haut = 0) => HEURTE.push(Object.assign([x, z, r], { m, haut })); // m, pour la voiture : 0 dur, 1 feuillage qu'on traverse, 2 petit objet qu'on saute
 export function feuillu(L, x, z, s, c, t = 0, n = 32) {
   if (neige(x, z) > .4) return sapin(L, x, z, s, '#2f6f62');
@@ -160,7 +163,10 @@ function village(L) {
 // le lointain : collines et nuages en pâte à modeler
 export function lointain() {
   graine(5); const L = new Lot();
-  for (const [x, z, r, h, c, c2] of [[-34, -62, 26, .5, '#4f9a5c', '#86bf62'], [18, -70, 30, .48, '#5aa070', '#92c471'], [58, -58, 26, .5, '#4f9a5c', '#86bf62'], [-70, -40, 26, .5, '#5aa070', '#92c471'], [-6, -100, 44, .62, '#5fa3a4', '#93c7b0'], [62, -100, 46, .6, '#67a8ad', '#9dcdb8'], [-72, -96, 46, .58, '#67a8ad', '#9dcdb8']]) L.sph(r, c, [x, -r * .1, z], { s: [1.25, h, .8], n: 40, q: .95, c2, t: [2, 0, 1] });
+  for (const [x, z, r, h, c, c2] of [[-34, -62, 26, .5, '#4f9a5c', '#86bf62'], [18, -70, 30, .48, '#5aa070', '#92c471'], [58, -58, 26, .5, '#4f9a5c', '#86bf62'], [-92, -46, 26, .5, '#5aa070', '#92c471'], [-6, -100, 44, .62, '#5fa3a4', '#93c7b0'], [62, -100, 46, .6, '#67a8ad', '#9dcdb8'], [-72, -96, 46, .58, '#67a8ad', '#9dcdb8']]) L.sph(r, c, [x, -r * .1, z], { s: [1.25, h, .8], n: 40, q: .95, c2, t: [2, 0, 1] });
+  // là-bas, au sud-est : une île qui fume, et son anneau de brume
+  { const V = [74, 0, 72]; L.tour([[15, -1], [11.4, 1.6], [7, 6.4], [4.1, 11.2], [3, 13.8], [2.3, 14.1], [1.5, 13], [0, 12.8]], (X, Y) => Y > 12.5 && Math.abs(X) < 2.4 ? '#ff8a3a' : Y > 10.5 ? '#8a5a62' : Y > 5 ? '#6f6f86' : '#4f8a72', { p: V, n: 48, k: 4, q: .95, def: (a, R, y) => [R * (1 + .07 * Math.cos(a * 5) + .04 * Math.cos(a * 9 + 1)), y] }); L.sph(6, '#4f9a5c', [V[0] + 13, -1, V[2] + 7], { s: [1.4, .45, 1], n: 24, q: .95 }); const N = [[0, 0, 0, 1], [1.05, -.18, .1, .78], [-1.1, -.2, 0, .74], [1.95, -.4, 0, .48], [-1.95, -.42, .1, .46], [.4, .45, -.1, .7]];
+    for (const [x, y, z, s] of [[.4, 16, 0, 1.5], [2.2, 18.6, -.6, 2.1], [5, 21.6, -1, 2.7]]) L.boules(N, .35, '#ffece2', { p: [V[0] + x, y, V[2] + z], s, n: 34, q: .95, t: [0, 1, 0], o: [0, -.2, 0] }); for (const [a, s, y] of [[2.5, 2.6, 5], [3.3, 3, 4.6], [4.1, 2.5, 5.2], [4.8, 2.9, 4.5]]) L.dans([V[0] + Math.cos(a) * 10.6, y, V[2] + Math.sin(a) * 10.6], [0, Math.PI / 2 - a, 0], 1, L => L.boules(N, .35, '#ffffff', { s: [s * 1.1, s * .5, s * .6], n: 34, q: .95, t: [0, 1, 0], o: [0, -.2, 0] })); }
   for (const [x, y, z, s] of [[-26, 27, -90, 5], [22, 36, -95, 6.2], [60, 25, -90, 5.5], [-66, 40, -90, 7], [2, 52, -100, 5]]) L.boules([[0, 0, 0, 1], [1.05, -.18, .1, .78], [-1.1, -.2, 0, .74], [1.95, -.4, 0, .48], [-1.95, -.42, .1, .46], [.4, .45, -.1, .7]], .35, '#ffffff', { p: [x, y, z], s, n: 52, q: .95, t: [0, 1, 0], o: [0, -.2, 0] });
   return L;
 }

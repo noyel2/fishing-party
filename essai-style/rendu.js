@@ -1,13 +1,13 @@
 // La lumière : un grand soleil chaud, un ciel qui enveloppe tout, des ombres douces calculées d'avance.
 import { THREE, clamp } from './formes.js';
-import { glsl, ZONE, LAC, GLACE } from './terrain.js';
+import { glsl, ZONE } from './terrain.js';
 // la neige, et la glace bleue parcourue de fines fêlures
 const NEI = `herbe=mix(herbe,mix(vec3(.50,.65,.86),vec3(.66,.79,.94),ton),ne);float f1=abs(sin(q.x*.55+1.4*sin(q.y*.42)+.25*sin(q.y*2.9))),f2=abs(sin(q.y*.6-1.3*sin(q.x*.5)+.22*sin(q.x*3.3)));vec3 gla=mix(vec3(.17,.47,.70),vec3(.33,.65,.84),smoothstep(-.1,2.9,d))*(.95+.1*ton);gla=mix(gla,vec3(.74,.90,.98),max(1.-smoothstep(.012,.03+px,f1),1.-smoothstep(.01,.026+px,f2))*.75+.55*smoothstep(.35,.0,d));sable=mix(sable,gla,ne);`;
 // coordonnées de la trame : face à la caméra vue du dessus, donc toujours régulière à l'écran, mais collée au monde
 const TRM = 'uniform sampler2D uMo;uniform vec3 uPj;vec2 trm(vec3 p,float s){return (uPj.x<.5?vec2(p.x,p.y*.697-p.z*.717):vec2(p.x,mix(p.y,p.z,s)))*uPj.z;}';
 const T3 = THREE, f1 = x => x.toFixed(4);
 export const SOLEIL = new T3.Vector3(-.52, .80, .46).normalize();
-export const U = { uSi: { value: null }, uSc: { value: new T3.Vector2(0, -8) }, uSk: { value: 0 }, uSH: { value: Array.from({ length: 9 }, () => new T3.Vector3()) }, uEk: { value: 1 }, uH: { value: new T3.Vector3(0, -9, 0) }, uHk: { value: 1 }, uN: { value: 0 }, uLt: { value: new T3.Vector3(1.2, 1.2, 1.2) }, uNu: { value: 1.9 }, uT: { value: 0 }, uL: { value: null }, uD: { value: null }, uG: { value: null }, uLg: { value: 0 }, uMo: { value: null }, uPj: { value: new T3.Vector3(0, 1, .89) }, uSM: { value: null }, uSMx: { value: new T3.Matrix4() }, uLp: { value: [new T3.Vector3(), new T3.Vector3()] }, uSun: { value: SOLEIL }, uR: { value: null }, uRM: { value: new T3.Matrix4() }, uBas: { value: new T3.Color() }, uHautC: { value: new T3.Color() }, uSC: { value: new T3.Color() }, uRk: { value: 1 }, uCi: { value: new T3.Color() }, uBr: { value: 0 }, uBz: { value: 1 }, uBc: { value: new T3.Color() }, uPl: { value: 0 } };
+export const U = { uSi: { value: null }, uSc: { value: new T3.Vector2(0, -8) }, uSk: { value: 0 }, uSH: { value: Array.from({ length: 9 }, () => new T3.Vector3()) }, uEk: { value: 1 }, uH: { value: new T3.Vector3(0, -9, 0) }, uHk: { value: 1 }, uN: { value: 0 }, uLt: { value: new T3.Vector3(1.2, 1.2, 1.2) }, uNu: { value: 1.9 }, uT: { value: 0 }, uL: { value: null }, uD: { value: null }, uB: { value: null }, uG: { value: null }, uLg: { value: 0 }, uMo: { value: null }, uPj: { value: new T3.Vector3(0, 1, .89) }, uSM: { value: null }, uSMx: { value: new T3.Matrix4() }, uLp: { value: [new T3.Vector3(), new T3.Vector3()] }, uSun: { value: SOLEIL }, uR: { value: null }, uRM: { value: new T3.Matrix4() }, uBas: { value: new T3.Color() }, uHautC: { value: new T3.Color() }, uSC: { value: new T3.Color() }, uRk: { value: 1 }, uCi: { value: new T3.Color() }, uBr: { value: 0 }, uBz: { value: 1 }, uBc: { value: new T3.Color() }, uPl: { value: 0 } };
 // la brume : elle s'épaissit en s'éloignant de lui, et glisse au ras du sol
 const BROU = 'uniform float uBr,uBz;uniform vec3 uBc;float brou(vec3 p){float d=length(p.xz-uH.xz)/uBz,w=.5+.25*sin(p.x*.35+uT*.25+sin(p.z*.27))+.25*sin(p.z*.5-uT*.2);return uBr*smoothstep(1.,23.,d+w*6.-2.)*(1.-smoothstep(4.,26.,p.y))*.74;}';
 
@@ -35,7 +35,7 @@ export function matiere(o = {}) {
     let f = s.fragmentShader.replace('#include <common>', `#include <common>\n${PERSO}\n${BROU}\n${o.sol ? glsl + 'uniform sampler2D uL,uG;vec4 LM;' : 'varying vec4 vS,vT;uniform sampler2D uG;'}\n${TRM}\nfloat AO;`);
     if (!o.sol && !o.loin) f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#ifdef USE_SHADOWMAP\n' + OMB4 + '\n#endif');
     if (o.sol) f = f.replace('#include <color_fragment>', `
-      vec2 q=vW.xz;vec4 dc=texture2D(uD,zuv(q));float d=iles(q,dc.r),c=dc.g,px=length(fwidth(q))*.6+.012;
+      vec2 q=vW.xz;vec4 dc=texture2D(uD,zuv(q));float d=dc.r,c=dc.g,px=length(fwidth(q))*.6+.012;
       LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});{vec2 zb=abs((q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])}-.5)*2.;LM=mix(LM,vec4(1.),smoothstep(.95,.995,max(zb.x,zb.y)));}
       vec4 M=vec4(0.);float pl=smoothstep(1.6,4.2,dc.b),bd=dc.b+.16*sin(q.x*1.3+q.y*.9)+.05*sin(q.x*4.7+sin(q.y*3.9)*1.4);c+=.035*sin(q.y*5.3+sin(q.x*4.1)*1.5);float g=smoothstep(bd-px,bd+px,d);
       float ton=.5+.25*sin(q.x*.42+1.3*sin(q.y*.31))+.25*sin(q.y*.55+q.x*.2);
@@ -60,6 +60,7 @@ AO=vS.w;if(vT.w>.01){vec4 g=texture2D(uG,vT.xy);float k=vT.z<1.5?g.g:vT.z<3.5?g.
   m.customProgramCacheKey = () => 'fp' + JSON.stringify(o); return m;
 }
 // ---------- décor léger : même lumière, presque tout est calculé par sommet ----------
+export const OT = [2560, 2048]; // la carte des ombres portées
 const PAR = `uniform vec3 uH,uSun,uSC,uLt;uniform float uHk,uN,uT,uLg,uNu;varying vec3 vW;varying mediump vec3 vN,vA;${TRM}`;
 const OMBRE = PERSO.slice(PERSO.indexOf('float ombreH'));
 export function decorLeger(o = {}) {
@@ -74,13 +75,14 @@ export function decorLeger(o = {}) {
       ${OMB4.replace('uniform float uLg;', '')}`}
       void main(){mediump vec3 N=normalize(vN);mediump float nl=max(dot(N,uSun),0.);
       ${o.sol ? `vec2 q=vW.xz;vec4 LM;
-      vec4 dc=texture2D(uD,zuv(q));float d=iles(q,dc.r),c=dc.g,px=length(fwidth(q))*.6+.012;
+      vec4 dc=texture2D(uD,zuv(q));float d=dc.r,c=dc.g,px=length(fwidth(q))*.6+.012;
       LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});{vec2 zb=abs((q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])}-.5)*2.;LM=mix(LM,vec4(1.),smoothstep(.95,.995,max(zb.x,zb.y)));}
       vec4 M=texture2D(uMo,trm(vW,1.),-.6)*uPj.y;float pl=smoothstep(1.6,4.2,dc.b),bd=dc.b+.16*sin(q.x*1.3+q.y*.9)+.05*sin(q.x*4.7+sin(q.y*3.9)*1.4);c+=.035*sin(q.y*5.3+sin(q.x*4.1)*1.5);float g=smoothstep(bd-px,bd+px,d);
       float ton=.5+.25*sin(q.x*.42+1.3*sin(q.y*.31))+.25*sin(q.y*.55+q.x*.2);
       float ne=dc.a<-.01?smoothstep(.36,.6,-dc.a+.07*sin(q.x*1.7+sin(q.y*1.3)*1.3)+.05*sin(q.y*2.6-q.x*.9)):0.;dc.a=max(dc.a,0.);
       vec3 herbe=mix(vec3(.075,.25,.045),vec3(.135,.35,.055),ton);
-      vec3 sable=mix(vec3(.50,.30,.135),vec3(.80,.57,.31),smoothstep(-.05,.55,d));sable=mix(sable,mix(vec3(.60,.38,.19),vec3(.93,.69,.40),smoothstep(-.05,.9,d))*(.93+.07*sin(q.x*.9+sin(q.y*.8)*1.4)),pl);herbe=mix(herbe,mix(vec3(.036,.15,.045),vec3(.082,.225,.05),ton),dc.a);if(ne>0.){${NEI}}
+      vec3 sable=mix(vec3(.50,.30,.135),vec3(.80,.57,.31),smoothstep(-.05,.55,d));sable=mix(sable,mix(vec3(.60,.38,.19),vec3(.93,.69,.40),smoothstep(-.05,.9,d))*(.93+.07*sin(q.x*.9+sin(q.y*.8)*1.4)),pl);herbe=mix(herbe,mix(vec3(.036,.15,.045),vec3(.082,.225,.05),ton),dc.a);{vec4 bi=texture2D(uB,zuv(q));float cy=bi.r,ma=bi.g;if(cy>.004){herbe=mix(herbe,mix(vec3(.47,.165,.05),vec3(.64,.27,.085),ton),cy);sable=mix(sable,mix(vec3(.62,.30,.12),vec3(.86,.55,.27),smoothstep(-.05,.9,d)),cy);}if(ma>.004){herbe=mix(herbe,mix(vec3(.05,.115,.05),vec3(.10,.17,.06),ton),ma);sable=mix(sable,mix(vec3(.13,.11,.06),vec3(.24,.20,.10),smoothstep(-.05,.8,d)),ma);}
+      if(bi.a>.01){float rk=bi.a*smoothstep(.9,.72,N.y);if(rk>.01){float h=vW.y,st=.5+.5*sin(h*3.1+.5*sin(q.x*.6)+.4*sin(q.y*.7)),s2=smoothstep(.3,.7,st);vec3 ro=mix(vec3(.25,.25,.29),vec3(.37,.36,.39),s2);ro=mix(ro,mix(vec3(.56,.17,.05),vec3(.80,.40,.16),s2),cy);herbe=mix(herbe,ro,rk);sable=mix(sable,ro,rk);if(rk>.5)ne*=smoothstep(.55,.75,N.y);}}}if(ne>0.){${NEI}}
       float be=min(c,d-bd),som=1.-LM.r;herbe*=1.-(.2+.2*som)*M.r;herbe*=1.+.12*LM.r;sable*=1.-vec3(.11,.16,.2)*M.b;vec3 terre=mix(vec3(.55,.34,.17),vec3(.36,.52,.74),ne)*(1.-vec3(.12,.17,.2)*(1.+som*.6)*M.g);terre*=1.-.2*smoothstep(-.02,-.2,c)*0.+.0;terre=mix(terre*.8,terre,smoothstep(0.,-.16,c));herbe=mix(herbe*vec3(1.22,1.15,.95),herbe,smoothstep(0.,.13,min(c,d-bd)));
       vec3 col=mix(sable,mix(terre,herbe,smoothstep(-px,px,c)),g);
       col=mix(col,vec3(.06,.21,.19),smoothstep(-.2,-2.6,d));
@@ -89,7 +91,7 @@ export function decorLeger(o = {}) {
       float fl=0.;if(uPl>.01){float t2=.5+.27*sin(q.x*1.7+sin(q.y*1.25)*1.6)+.23*sin(q.y*2.1+q.x*.8);t2-=smoothstep(-.95,-.2,c)*.42;fl=smoothstep(.635,.655,t2+uPl*.1-.1)*g*uPl*(1.-ne);col*=1.-.24*uPl*(1.-ne);}
       mediump vec3 c3=col*.3183*(uSC*nl*LM.r*ombreH(vW)+vA*aoc);if(fl>0.)c3=mix(c3,uCi*.8*mix(.6,1.,LM.g),fl*.72);`
       : `mediump vec3 col=vC;if(vT.z>.5&&vT.z<1.5||vT.z>2.5){vec4 g=texture2D(uG,vT.xy);float k=vT.z<1.5?g.g:vT.z<3.5?g.b:g.a;col*=max(vec3(0.),1.+(k-.5)*2.*vT.w);}
-      ${o.loin ? '' : `mediump float so=nl;if(nl>0.)so*=ombre4(uSM,vec2(3584.,2688.),1.,-.0006,1.,vec4(vO,1.))*ombreH(vW);`}
+      ${o.loin ? '' : `mediump float so=nl;if(nl>0.)so*=ombre4(uSM,vec2(${OT[0]}.,${OT[1]}.),1.,-.0005,1.,vec4(vO,1.))*ombreH(vW);`}
       // la trame : ton sur ton, un peu plus marquée dans l'ombre
       {vec4 g=texture2D(uMo,trm(vW,0.)${o.loin ? '*.17' : ''},-.6)*uPj.y;float mt=vT.z>1.5&&vT.z<2.5?vT.w*(vT.x<.5?g.r:vT.x<1.5?g.g:vT.x<2.5?g.b:g.a):vT.z>.5&&vT.z<1.5?(vT.w<.2?g.g:g.r)*.6:g.a*.6;col*=max(0.,1.-(.17+.2*smoothstep(.75,.1,${o.loin ? 'nl' : 'so'}))*mt);}
       ${o.loin ? `mediump vec3 c3=col*.3183*(uSC*nl+vA);c3=mix(c3,col*(.55+.45*nl)*(uLt+uNu*smoothstep(.75,1.,col.b)),.72);`
@@ -114,13 +116,13 @@ export function eau() {
       varying vec3 vW;varying vec4 vR;uniform sampler2D uL,uR,uG,uSi;uniform vec2 uSc;uniform float uSk;uniform vec3 uBas,uHautC,uSC;uniform float uRk;uniform vec3 uCi;${TRM}${glsl}
       vec2 ond(vec2 p,float t){vec2 g=vec2(0.);
         vec2 k=vec2(1.1,.7);g+=k*cos(dot(p,k)+t*.9);k=vec2(-.8,1.5);g+=k*cos(dot(p,k)-t*1.1+1.);k=vec2(2.3,1.1)*1.1;g+=k*.45*cos(dot(p,k)+t*1.5+2.);k=vec2(-1.9,2.9);g+=k*.32*cos(dot(p,k)+t*1.8+4.);k=vec2(4.1,-2.2);g+=k*.16*cos(dot(p,k)-t*2.2);return g;}
-      void main(){vec2 q=vW.xz;float d=iles(q,texture2D(uD,zuv(q)).r);vec3 V=cameraPosition-vW;float D=length(V);V/=D;
-        vec2 g=uRk<.01?vec2(1.1,.7)*cos(dot(q,vec2(1.1,.7))+uT*.9)+vec2(-.8,1.5)*cos(dot(q,vec2(-.8,1.5))-uT*1.1+1.):ond(q,uT);vec3 N=normalize(vec3(-g.x*.02,1.,-g.y*.02));
+      void main(){vec2 q=vW.xz;vec4 dz=texture2D(uD,zuv(q));float d=dz.r;vec3 V=cameraPosition-vW;float D=length(V);V/=D;
+        vec2 g=uRk<.01?vec2(1.1,.7)*cos(dot(q,vec2(1.1,.7))+uT*.9)+vec2(-.8,1.5)*cos(dot(q,vec2(-.8,1.5))-uT*1.1+1.):ond(q,uT);g*=smoothstep(210.,45.,D);vec3 N=normalize(vec3(-g.x*.02,1.,-g.y*.02));
         float ec=0.,cr=0.,dk=0.;if(uSk>.01){vec2 u=(q-uSc)/20.+.5;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){const float e=1./256.;vec4 s=texture2D(uSi,u);float a=texture2D(uSi,u+vec2(e,0.)).r,b=texture2D(uSi,u-vec2(e,0.)).r,c=texture2D(uSi,u+vec2(0.,e)).r,w=texture2D(uSi,u-vec2(0.,e)).r;vec2 bd=smoothstep(vec2(0.),vec2(.2),u)*smoothstep(vec2(0.),vec2(.2),1.-u);float bk=bd.x*bd.y*uSk;vec2 gg=clamp(vec2(a-b,c-w)*1.3,-1.,1.)*bk;N=normalize(N-vec3(gg.x,0.,gg.y)*.6);float hp=(s.r-.25*(texture2D(uSi,u+vec2(e*4.,0.)).r+texture2D(uSi,u-vec2(e*4.,0.)).r+texture2D(uSi,u+vec2(0.,e*4.)).r+texture2D(uSi,u-vec2(0.,e*4.)).r))*bk;cr=smoothstep(.02,.07,hp);dk=smoothstep(-.01,-.05,hp);ec=smoothstep(.78,1.5,s.b*bk*1.4+.3*sin(q.x*7.+sin(q.y*5.+uT))*sin(q.y*6.3-uT*.7));}}
         float px=length(fwidth(q))*.6+.01;vec4 LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});{vec2 zb=abs((q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])}-.5)*2.;LM=mix(LM,vec4(1.),smoothstep(.95,.995,max(zb.x,zb.y)));}float o=LM.b*LM.b*ombreH(vW);
         float pr=smoothstep(-.05,-3.6,d);vec3 col=mix(uHautC,uBas,pr);
         // chaque eau a sa couleur : la mare est sombre et verte, la mer bleue, le lagon turquoise
-        float gl;{float mr=1.-smoothstep(9.,12.5,length((q-vec2(-27.5,12.))*vec2(.8,1.))),me=smoothstep(29.,37.,q.x-15.*smoothstep(-1.,-14.,q.y)),lg=1.-smoothstep(5.5,13.,length(q-vec2(25.2,33.)));gl=1.-smoothstep(12.,15.,length(q-vec2(${f1(GLACE[0])},${f1(GLACE[1])})));col=mix(col,mix(uHautC*vec3(.55,.92,1.12),uBas*vec3(.5,.72,1.25),pr),gl);col*=mix(vec3(1.),vec3(.62,.80,.52),mr);col*=mix(vec3(1.),vec3(.62,.92,1.16),me*(1.-lg));col=mix(col,uHautC*mix(vec3(.92,1.22,1.12),vec3(.42,1.06,1.02),pr),lg);}col=mix(mix(vec3(.62,.46,.26),vec3(.42,.80,.92),gl)*(.4+uHautC),col,smoothstep(.02,-.75,d)*.92+.08);
+        float gl;{vec4 bi=texture2D(uB,zuv(q));float mr=max(1.-smoothstep(9.,12.5,length((q-vec2(-27.5,12.))*vec2(.8,1.))),1.-smoothstep(9.,13.,length((q-vec2(-66.,12.))*vec2(.8,1.)))),me=bi.b,lg=1.-smoothstep(5.5,13.,length(q-vec2(25.2,33.)));gl=smoothstep(.25,.75,-dz.a);col=mix(col,mix(uHautC*vec3(.55,.92,1.12),uBas*vec3(.5,.72,1.25),pr),gl);col*=mix(vec3(1.),vec3(.62,.80,.52),mr);col=mix(col,mix(uHautC*vec3(.50,.60,.34),uBas*vec3(.62,.55,.42),pr),bi.g);col=mix(col,mix(uHautC*vec3(1.25,1.12,.80),uBas*vec3(.75,1.45,1.05),pr),bi.r*(1.-me));col*=mix(vec3(1.),vec3(.62,.92,1.16),me*(1.-lg));col=mix(col,uHautC*mix(vec3(.92,1.22,1.12),vec3(.42,1.06,1.02),pr),lg);}col=mix(mix(vec3(.62,.46,.26),vec3(.42,.80,.92),gl)*(.4+uHautC),col,smoothstep(.02,-.75,d)*.92+.08);
         col*=mix(.42,1.,o);col*=1.+(g.x+g.y)*.012;col=mix(col,min(col*1.4+.06,vec3(1.)),min(.9,.5*texture2D(uMo,trm(vec3(vW.x,0.,vW.z),1.),-.6).b*uPj.y*mix(.42,1.,smoothstep(-2.6,-.4,d))));
         float F=.05+.95*pow(1.-max(dot(N,V),0.),4.2);F=mix(.17,1.,F)*.86;
         vec2 uv=vR.xy/vR.w+N.xz*vec2(.55,1.1)*clamp(6./D,.12,1.);if(uRk>.01){vec3 R=textureLod(uR,uv,1.7).rgb;col=mix(col,R,F*uRk);}else col=mix(col,uCi,F*.55);
@@ -156,23 +158,23 @@ export function studio(R, f) { // f : 0 en plein jour, 1 au soleil couchant
 export async function cuisson(R, deco, sol, nS = 90, nC = 220, gens = null) {
   const sc = new T3.Scene(), dm = new T3.ShaderMaterial({ side: T3.DoubleSide, vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(gl_FragCoord.z,0.,0.,1.);}' });
   sc.add(new T3.Mesh(deco, dm), new T3.Mesh(sol, dm)); if (gens) sc.add(new T3.Mesh(gens, dm)); sc.background = new T3.Color(1, 1, 1); sc.children.forEach(o => o.frustumCulled = false);
-  const NZ = 4096, zt = new T3.WebGLRenderTarget(NZ, NZ, { type: T3.FloatType, format: T3.RedFormat, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter }), cam = new T3.OrthographicCamera(-80, 80, 80, -80, 1, 220), VP = new T3.Matrix4();
-  const u = { uD: { value: zt.texture }, uVP: { value: VP }, uW: { value: new T3.Vector4() }, uDir: { value: new T3.Vector3() }, uI: { value: 0 } }, vis = 'uniform sampler2D uD;uniform mat4 uVP;uniform vec4 uW;uniform vec3 uDir;float vis(vec3 p,float b){vec4 q=uVP*vec4(p,1.);vec3 s=q.xyz/q.w*.5+.5;vec2 px=vec2(1./4096.);float v=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5);v+=step(s.z-b/219.,texture2D(uD,s.xy+o*px).r);}return v*.25;}';
+  const NZ = 4096, zt = new T3.WebGLRenderTarget(NZ, NZ, { type: T3.FloatType, format: T3.RedFormat, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter }), cam = new T3.OrthographicCamera(-132, 132, 132, -132, 1, 330), VP = new T3.Matrix4();
+  const u = { uD: { value: zt.texture }, uVP: { value: VP }, uW: { value: new T3.Vector4() }, uDir: { value: new T3.Vector3() }, uI: { value: 0 } }, vis = 'uniform sampler2D uD;uniform mat4 uVP;uniform vec4 uW;uniform vec3 uDir;float vis(vec3 p,float b){vec4 q=uVP*vec4(p,1.);vec3 s=q.xyz/q.w*.5+.5;vec2 px=vec2(1./4096.);float v=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5);v+=step(s.z-b/329.,texture2D(uD,s.xy+o*px).r);}return v*.25;}';
   const add = { blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneFactor, blendEquation: T3.AddEquation, depthTest: false, depthWrite: false };
   // carte vue du ciel : sol (soleil, ciel) et surface de l'eau
-  const NM = 2048, mt = new T3.WebGLRenderTarget(NM, NM, { type: T3.FloatType }), Z = ZONE, top = new T3.OrthographicCamera(Z[0], Z[0] + Z[2], -Z[1], -(Z[1] + Z[2]), -50, 50);
+  const NM = 2560, mt = new T3.WebGLRenderTarget(NM, NM, { type: T3.FloatType }), Z = ZONE, top = new T3.OrthographicCamera(Z[0], Z[0] + Z[2], -Z[1], -(Z[1] + Z[2]), -50, 50);
   const mk = (g, b) => { const s = new T3.Scene(), m = new T3.Mesh(g, new T3.ShaderMaterial({ ...add, uniforms: u, side: T3.DoubleSide, vertexShader: `varying vec3 w;void main(){w=position;vec2 k=(position.xz-vec2(${f1(Z[0])},${f1(Z[1])}))/${f1(Z[2])};gl_Position=vec4(k*2.-1.,0.,1.);}`, fragmentShader: `${vis}varying vec3 w;void main(){float v=vis(w+vec3(0.,.02,0.),.05);${b ? 'gl_FragColor=vec4(0.,0.,v*(uW.x*.62+uW.y*.38),0.);' : 'gl_FragColor=vec4(v*uW.x,v*uW.y,0.,0.);'}}` })); m.frustumCulled = false; s.add(m); return s; };
   const wq = new T3.PlaneGeometry(Z[2], Z[2]).rotateX(-Math.PI / 2).translate(Z[0] + Z[2] / 2, .03, Z[1] + Z[2] / 2), gs = mk(sol), gw = mk(wq, 1);
   // sommets du décor
   const nv = deco.attributes.position.count, NV = Math.ceil(Math.sqrt(nv)), vt = new T3.WebGLRenderTarget(NV, NV, { type: T3.FloatType }), pg = deco.clone(); pg.setIndex(null); pg.setAttribute('id', new T3.Float32BufferAttribute(Float32Array.from({ length: nv }, (_, i) => i), 1));
   const ps = new T3.Scene(), pm = new T3.Points(pg, new T3.ShaderMaterial({ ...add, uniforms: u, vertexShader: `${vis}attribute float id;varying vec2 r;void main(){float w=max(dot(normal,uDir),0.)*uW.z;r=vec2(w*vis(position+normal*.03,.03),w);float y=floor(id/${NV}.),x=id-y*${NV}.;gl_Position=vec4((vec2(x,y)+.5)/${NV}.*2.-1.,0.,1.);gl_PointSize=1.;}`, fragmentShader: 'varying vec2 r;void main(){gl_FragColor=vec4(r,0.,0.);}' })); pm.frustumCulled = false; ps.add(pm);
   R.autoClear = false; const cc = R.getClearColor(new T3.Color()), ca = R.getClearAlpha(); R.setClearColor(0, 0); for (const t of [mt, vt]) { R.setRenderTarget(t); R.clear(); }
-  const passe = (d, w) => { cam.position.copy(d).multiplyScalar(100).add(new T3.Vector3(-3, 0, -7)); cam.up.set(0, 1, 0); if (Math.abs(d.y) > .98) cam.up.set(0, 0, 1); cam.lookAt(-3, 0, -7); cam.updateMatrixWorld(); VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.uW.value.copy(w); u.uDir.value.copy(d); R.setRenderTarget(zt); R.clear(); R.render(sc, cam); R.setRenderTarget(mt); R.render(gs, top); R.render(gw, top); if (w.z) { R.setRenderTarget(vt); R.render(ps, top); } };
+  const passe = (d, w) => { cam.position.copy(d).multiplyScalar(150).add(new T3.Vector3(-6, 0, -8)); cam.up.set(0, 1, 0); if (Math.abs(d.y) > .98) cam.up.set(0, 0, 1); cam.lookAt(-6, 0, -8); cam.updateMatrixWorld(); VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.uW.value.copy(w); u.uDir.value.copy(d); R.setRenderTarget(zt); R.clear(); R.render(sc, cam); R.setRenderTarget(mt); R.render(gs, top); R.render(gw, top); if (w.z) { R.setRenderTarget(vt); R.render(ps, top); } };
   const a = new T3.Vector3(1, 0, 0).cross(SOLEIL).normalize(), b = SOLEIL.clone().cross(a), d = new T3.Vector3(), ga = 2.399963;
   for (let i = 0; i < nS; i++) { const r = Math.sqrt((i + .5) / nS) * .085, t = i * ga; d.copy(SOLEIL).addScaledVector(a, Math.cos(t) * r).addScaledVector(b, Math.sin(t) * r).normalize(); passe(d, new T3.Vector4(1 / nS, 0, 0, 0)); if (i % 10 === 9) await new Promise(r => setTimeout(r)); }
   for (let i = 0; i < nC; i++) { const y = Math.sqrt((i + .5) / nC), t = i * ga, r = Math.sqrt(1 - y * y); d.set(Math.cos(t) * r, Math.max(y, .06), Math.sin(t) * r).normalize(); passe(d, new T3.Vector4(0, 1 / nC, 1 / Math.max(y, .15), 0)); if (i % 10 === 9) await new Promise(r => setTimeout(r)); }
   const F = new Float32Array(NM * NM * 4); R.readRenderTargetPixels(mt, 0, 0, NM, NM, F); const G = new Float32Array(NV * NV * 4); R.readRenderTargetPixels(vt, 0, 0, NV, NV, G); R.setRenderTarget(null); R.autoClear = true; R.setClearColor(cc, ca);
   const c = document.createElement('canvas'); c.width = c.height = NM; const x = c.getContext('2d'), I = x.createImageData(NM, NM); for (let i = 0; i < NM * NM; i++) { for (let k = 0; k < 3; k++) I.data[i * 4 + k] = 255 * Math.sqrt(clamp(F[i * 4 + k], 0, 1)); I.data[i * 4 + 3] = 255; } x.putImageData(I, 0, 0);
   const V = new Uint8Array(nv); for (let i = 0; i < nv; i++) { const w = G[i * 4 + 1]; V[i] = 255 * clamp(w > nC * .08 ? G[i * 4] / w : .5 * (1 - w / (nC * .08)) + G[i * 4] / (nC * .08), 0, 1); }
-  let s = ''; for (let i = 0; i < nv; i += 8192) s += String.fromCharCode(...V.subarray(i, i + 8192)); return { image: c.toDataURL('image/webp', .92), sommets: btoa(s), n: nv };
+  let s = ''; for (let i = 0; i < nv; i += 8192) s += String.fromCharCode(...V.subarray(i, i + 8192)); return { image: c.toDataURL('image/webp', .86), sommets: btoa(s), n: nv };
 }

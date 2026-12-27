@@ -10,4 +10,6 @@ Le jeu se reconstruit ici, petit à petit : formes simples et rondes, lumière d
 - `pechemonde.js` : le pont entre le monde et la pêche (matières, ondes, gouttes, seau, nénuphars, canards, leurres).
 - `peche/` : la pêche elle-même, reprise de l'ancien jeu. `partie.js` : lancer, touche, combat, prise. `especes.js` : qui vit dans quel coin du lac. `fish.js`, `betes.js`, `fers.js` : les modèles. `peche.css` : l'affichage.
 - `grain.js` : la petite image peinte qui donne la matière (pinceau, bois, tricot, écailles).
-- `ombres.js` est fabriqué : ouvrir la page avec `?cuit`, puis `cuit()`. À refaire dès qu'une forme du décor change (la console affiche « ombres à refaire »).
+- `terres.js` : tout ce que l’agrandissement a ajouté (pied du Vieux Pic, canyon, marais, étangs, îlots, relief au loin). `terrain.js` fixe la forme de l’île entière.
+- `detecteur.js` : le détecteur de métaux (trésors tirés au sort chaque jour, balayage au doigt, pelle, fiche de la trouvaille). `tresors.js` : la liste des trésors et leurs dessins, gonflés en 3D. `dessous.js` : le Grille-Pain à ramasser au phare, monsieur Taupin et son troc, les boîtes de Papi, les lumières sous le lac, le rond dans l’herbe.
+- `ombres.js` et `ombres2.js` sont fabriqués (un caractère par sommet : le décor du départ d’abord, le reste ensuite) : ouvrir la page avec `?cuit`, puis `cuit()`. À refaire dès qu'une forme du décor change (la console affiche « ombres à refaire »).
