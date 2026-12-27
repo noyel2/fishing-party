@@ -84,7 +84,7 @@ function pas(dt) {
     pris.position.copy(hp); pris.rotation.set(Math.sin(t * 1.7) * .04, rx - 1.42 + Math.sin(t * .8) * .16, Math.sin(t * 2.3) * .05); pris.scale.setScalar(1.02); pris.userData.maj(t); v1.copy(hp); v1.y += .355; bou.position.set(lp.x, lp.y + .01, lp.z); bou.rotation.set(Math.sin(t * 1.4) * .07, 0, Math.sin(t * 1.8) * .07); bou.scale.setScalar(1.9); bou.visible = f && mk < .5; if (mk < .5) { v1.copy(lp); v1.y += .55; } G.thread(v1, G.S.tip.distanceTo(v1) * (mk < .5 ? 1.02 : 1), dt, 0); }
   $('peche').hidden = !(prox && k < .05 && !vue); $('retour').hidden = $('prise').hidden = !(but && k > .95 && !vue); $('heure').hidden = !!vue; const tx = montre ? 'Relâcher' : 'Voir une prise'; if ($('prise').textContent !== tx) $('prise').textContent = tx;
 }
-const CR = [2, 1.7, 1.45, 1.25, 1.1, 1]; let cr = 0, att = 2, bas = 0, essai = null, bloque = 0; const pose = i => { cr = clamp(i, 0, CR.length); qual = Math.min(devicePixelRatio || 1, CR[Math.min(cr, CR.length - 1)]); U.uLg.value = cr >= CR.length ? 1 : 0; };
+const CR = [2, 1.7, 1.45, 1.25, 1.1, 1]; let cr = 0, att = 2, bas = 0; const pose = i => { cr = clamp(i, 0, CR.length); qual = Math.min(devicePixelRatio || 1, CR[Math.min(cr, CR.length - 1)]); U.uLg.value = cr >= CR.length ? 1 : 0; };
 let vue = Q.has('photo') ? 1 : 0; // le reflet n'est calculé qu'au bord de l'eau, et seulement quand la vue bouge
 var rq = new THREE.Quaternion(), rp = new V(9, 99, 9), rn = 0; function image() { taille(); U.uRk.value = lisse(.12, .75, k); if (k > .12 && (cam.position.distanceToSquared(rp) > 1e-3 || 1 - Math.abs(cam.quaternion.dot(rq)) > 2e-6 || rn++ > (U.uLg.value ? 60 : 20))) { rn = 0; rp.copy(cam.position); rq.copy(cam.quaternion); reflet(); } R.render(S, cam); }
 if (Q.has('cuit')) window.cuit = n => cuisson(R, geo, maille(1), 90 * n | 0, 220 * n | 0);
@@ -92,16 +92,17 @@ else {
   // tout est préparé avant de lever le rideau : aucune saccade au premier passage
   R.shadowMap.needsUpdate = true; taille(); R.render(S, cam); U.uSM.value = jour.shadow.map.texture; U.uSMx.value.copy(jour.shadow.matrix); for (const z of ['soir', 'matin']) { regle(z); image(); } regle(Q.get('h') || 'matin'); k = 1; but = 1; mk = 1; montre = 1; pas(.016); G.LH.fait('tourne'); image(); k = but = mk = montre = 0; P.x = .1; P.z = 5.1; P.cap = -.12; cible.set(-.05, .75, 3.6); pas(.016); image();
   { const g = R.getContext(), x = new Uint8Array(4), lit = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); lit(); const t = performance.now(); let n = 0; do { pas(.016); image(); lit(); n++; } while (n < 8 && performance.now() - t < 350); const ms = (performance.now() - t) / n; pose(ms < 9 ? 0 : ms < 13 ? 1 : ms < 18 ? 2 : ms < 25 ? 3 : 4); } // puissance du téléphone, mesurée avant de lever le rideau
-  await document.fonts.load('20px Titre'); $('voile').classList.add('fini'); setTimeout(() => $('voile')?.remove(), 900);
+  await document.fonts.load('20px Titre'); $('voile').classList.add('pret'); $('voile').innerHTML = '<button id="jouer">Jouer</button>'; $('jouer').onclick = () => { $('voile').classList.add('fini'); setTimeout(() => $('voile')?.remove(), 900); }; // un vrai appui : sans lui, Safari limite une page intégrée à 30 images/s
+ 
 }
 let av = 0; let nb0 = 0, dl = 1 / 60, cs = 0, ct = 0; let repos = 0, saut = 0, vf = 0, trav = 0, sonde = 1.5, attS = 1.5;
 // vrai temps de dessin d'une image : dit si le téléphone peine, ou s'il est bridé à 30 images/s
 function mesure() { const g = R.getContext(), x = new Uint8Array(4), lit = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); lit(); const t = performance.now(); image(); lit(); trav = performance.now() - t; }
  const boucle = t => { requestAnimationFrame(boucle); if (doigt || but || k > 0 || vit > .02 || mk > 0) repos = 0; if (repos > 240 && vf > 50 && (saut ^= 1)) return; repos++; // immobile : une image sur deux, le téléphone refroidit
   const d = (t - av) / 1000; av = t; if (window.fige) return; const e = Math.min(d, .05); dl += (e - dl) * (nb0++ < 20 ? .4 : .08); pas(dl); if ((sonde -= e) < 0) { attS = Math.min(12, attS * 1.7); sonde = attS; mesure(); } else image(); // pas de temps lissé : mouvement régulier
-  if (d < .25) { cs++; ct += d; } if (repos > 236) cs = ct = 0; if (ct > .5) { const f = cs / ct; vf = f; $('ips').textContent = Math.round(f) + ' images/s' + (trav ? ', ' + Math.round(trav) + ' ms' : ''); adapte(f, trav); cs = ct = 0; } };
-// s'adapte au téléphone : moins de points, puis dessin allégé. Si baisser ne change rien (mode économie : 30 images/s au plus), on remet la belle qualité.
-function adapte(f, ms = 99) { if (f > 25 && f < 34 && ms < 20) { bas = 0; essai = null; return; } if (att > 0) { att--; return; } if (essai) { if (f < essai.f * 1.07) { if (++essai.n > 1) { pose(essai.cr); bloque = 240; essai = null; bas = 0; att = 2; return; } } else essai = null; }
-  if (bloque > 0) { bloque--; return; } if (f < 50) bas++; else bas = 0; if (bas > 1 && cr < CR.length) { if (!essai) essai = { f, cr, n: 0 }; pose(cr + (f < 32 ? 2 : 1)); bas = 0; att = 1; } }
+  if (d < .25) { cs++; ct += d; } if (repos > 236) cs = ct = 0; if (ct > .5) { const f = cs / ct; vf = f; $('ips').textContent = Math.round(f) + ' images/s' + (trav ? ', ' + Math.round(trav) + ' ms' : '') + (f < 45 && trav && trav < 11 && !att ? ', bridé par le téléphone' : ''); adapte(f, trav); cs = ct = 0; } };
+// s'adapte au téléphone d'après le vrai temps de dessin : l'écran saute de 30 à 60 d'un coup, le nombre d'images seul ne dit pas si on s'approche.
+// sous 11 ms le jeu tient 60 : s'il reste à 30, c'est le téléphone qui se bride, inutile d'enlaidir.
+function adapte(f, ms) { if (!ms) return; if (att > 0) { att--; return; } if (f >= 52 || ms < 11) { bas = 0; return; } attS = Math.min(attS, 2); if (++bas > 1 && cr < CR.length) { pose(cr + (ms > 22 ? 2 : 1)); bas = 0; att = 2; trav = 0; sonde = .15; } }
 window.ES = { adapte, pose, etat: () => [cr, qual, U.uLg.value], pas, image, R, S, P, U, H, regle, cam, va(o) { if (o.x !== undefined) { P.x = o.x; P.z = o.z; bouge = 1; P.cap = o.cap ?? 0; cible.set(P.x, .75, P.z - 1.5); } if (o.but !== undefined) { but = o.but; k = o.but; montre = mk = o.montre || 0; } if (o.rx !== undefined) { regardX = rx = o.rx; } vue = o.vue ?? vue; } };
 if (!Q.has('cuit')) requestAnimationFrame(boucle); window.pret = 1; document.body.dataset.ok = 1;
