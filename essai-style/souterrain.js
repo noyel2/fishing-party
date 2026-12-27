@@ -30,8 +30,9 @@ export const baieG = (x, z) => { let b = 'gouffre', m = 1e9; for (const k in BAI
 // les couleurs de l'eau, mélangées doucement d'une baie à l'autre
 const TON = { cristal: [.62, .22, .86], jardin: [.10, .70, .46], cascade: [.20, .74, .92], gouffre: [.10, .24, .74], mine: [.16, .42, .74] };
 export const tonG = (x, z) => { const o = [0, 0, 0]; let s = 0; for (const k in BAIES) { const [a, c] = BAIES[k], w = 1 / (.02 + ((x - a) ** 2 / (k === 'mine' ? 3 : 1) + (z - c) ** 2) / 60) ** 2; s += w; for (let i = 0; i < 3; i++) o[i] += TON[k][i] * w; } return o.map(v => v / s); };
-export function cartesG() {
-  const N = 256, D = new Uint16Array(N * N * 4), h = THREE.DataUtils.toHalfFloat, t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat, THREE.HalfFloatType); for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k += 4) { D[k] = h(eauG(-52 + (i + .5) / N * 104, -52 + (j + .5) / N * 104)); D[k + 1] = D[k + 2] = h(3); }
-  const M = 104, B = new Uint8Array(M * M * 4), b = new THREE.DataTexture(B, M, M, THREE.RGBAFormat); for (let j = 0, k = 0; j < M; j++) for (let i = 0; i < M; i++) { const c = tonG(-51.5 + i, -51.5 + j); for (let q = 0; q < 3; q++) B[k++] = c[q] * 255; B[k++] = 255; }
+export function cartesG() { const g = cartesGl(); let r; do r = g.next(); while (!r.done); return r.value; }
+export function* cartesGl() {
+  const N = 256, D = new Uint16Array(N * N * 4), h = THREE.DataUtils.toHalfFloat, t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat, THREE.HalfFloatType); for (let j = 0, k = 0; j < N; j++) { if (j % 8 === 7) yield; for (let i = 0; i < N; i++, k += 4) { const x = -52 + (i + .5) / N * 104, z = -52 + (j + .5) / N * 104, e = eauG(x, z); D[k] = h(e); D[k + 1] = h(e > -1.5 && e < 14 ? cheminG(x, z) : 3); D[k + 2] = h(3); } }
+  const M = 104, B = new Uint8Array(M * M * 4), b = new THREE.DataTexture(B, M, M, THREE.RGBAFormat); for (let j = 0, k = 0; j < M; j++) { if (j % 20 === 19) yield; for (let i = 0; i < M; i++) { const c = tonG(-51.5 + i, -51.5 + j); for (let q = 0; q < 3; q++) B[k++] = c[q] * 255; B[k++] = 255; } }
   for (const q of [t, b]) { q.minFilter = q.magFilter = THREE.LinearFilter; q.needsUpdate = true; } return [t, b];
 }

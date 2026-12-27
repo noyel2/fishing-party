@@ -227,4 +227,4 @@ export function* large() {
   return L;
 }
 // tout autour, une forêt très simple qu'on ne voit que du ciel : la carte n'a pas de vide
-export { pose, libre, seme, champi, fougere, souche, rondin, quai, lanterne, panneau, torche, etoileMer, coquille, parasol, serviette, cabine, caisse, tonneau, congere, bloc, cristaux, igloo, bonhomme, DESSIN };
+export { FOUG, pose, libre, seme, champi, fougere, souche, rondin, quai, lanterne, panneau, torche, etoileMer, coquille, parasol, serviette, cabine, caisse, tonneau, congere, bloc, cristaux, igloo, bonhomme, DESSIN };
