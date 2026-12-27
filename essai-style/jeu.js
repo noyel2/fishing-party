@@ -1,7 +1,7 @@
 import { THREE, clamp, lerp, lisse } from './formes.js';
 import { haut, lac, PONT, maille, distances } from './terrain.js';
 import { decor, lointain, HEURTE } from './decor.js';
-import { PERSOS } from './persos.js';
+import { PERSOS, VISAGES } from './persos.js';
 import { matiere, decorLeger, eau, ciel, studio, cuisson, U, SOLEIL } from './rendu.js';
 import { grain, trame } from './grain.js';
 import { heros, poisson } from './heros.js';
@@ -33,8 +33,8 @@ const envs = { matin: studio(R, 0), soir: studio(R, 1) }; let heure = Q.get('h')
 function regle(k) { heure = k; const h = H[k]; jour.color.copy(h.s); jour.intensity = h.i; S.environment = envs[k]; S.environmentIntensity = h.e; U.uSH.value = envs[k].userData.sh; U.uEk.value = h.e; R.toneMappingExposure = h.x; U.uN.value = h.n; const u = dome.material.uniforms; u.a.value.set(h.ciel[0]); u.b.value.set(h.ciel[1]); u.c.value.set(h.ciel[2]); U.uCi.value.set(h.ciel[1]); rp && rp.set(9, 99, 9); U.uBas.value.set(h.b); U.uHautC.value.set(h.h); U.uSC.value.copy(h.s).multiplyScalar(h.i); lampes.forEach(l => { l.intensity = l.userData.i; l.visible = !!h.n; }); halo.forEach(o => o.visible = !!h.n); $('heure').textContent = k === 'matin' ? 'Le soir' : 'Le matin'; }
 regle(heure);
 // ---------- pêcheur, canne, prise ----------
-let nPerso = 0; try { nPerso = clamp(+localStorage.getItem('essai-perso') || 0, 0, PERSOS.length - 1); } catch (e) { }
-const P = heros(nPerso); P.x = .1; P.z = 5.1; P.cap = -.15; S.add(P.g);
+let nPerso = 0, nVis = 0; try { nVis = clamp(+(localStorage.getItem('essai-visage') ?? 0) || 0, 0, VISAGES.length - 1); nPerso = clamp(+localStorage.getItem('essai-perso') || 0, 0, PERSOS.length - 1); } catch (e) { }
+const P = heros(nPerso, nVis); P.x = .1; P.z = 5.1; P.cap = -.15; S.add(P.g);
 const maillesT = ([a, b]) => { const c = document.createElement('canvas'), n = 256; c.width = c.height = n; const x = c.getContext('2d'), I = x.createImageData(n, n), d = U.uG.value.image.data; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 4, v = 150 + d[(j * 2 * 512 + i * 2) * 4 + 2] * .53; I.data[k] = I.data[k + 1] = I.data[k + 2] = Math.min(255, v); I.data[k + 3] = 255; } x.putImageData(I, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(a, b); t.anisotropy = 4; return t; };
 const T = U.uT, mains = new THREE.Group(); S.add(mains);
 const W = { hands: mains, scene: S, cam, vcam: cam, w: 1, h: 1, time: T, ramp: null, ink() { }, air: x => x, laine: null, std: ({ rug, laine, ..._ }) => W.std0({ rug, ..._, ...(laine ? { map: maillesT(laine) } : {}) }), std0: ({ rug, shininess, specular, ...o }) => new THREE.MeshStandardMaterial({ roughness: rug ?? .32, ...o }), lam: o => new THREE.MeshStandardMaterial({ roughness: .3, ...o }),
@@ -89,7 +89,7 @@ function pas(dt) {
   if (f) { const s = lisse(.72, 1, k), wd = A > 1 ? 1 : 0; base.set(wd ? .2 : .1, (wd ? -.2 : -.235) - (1 - s) * .5 + Math.sin(t * 1.3) * .003, -.7).applyQuaternion(cam.quaternion).add(cam.position); const p = lerp(.82, 1.28, mz2), y = rx - .04 + mz2 * .1; dir.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)); if (!montre) lp.y = Math.sin(t * 2.1) * .012;
     hp.set(-.15, .06 + (1 - mz2) * -.9, -1.22).applyQuaternion(cam.quaternion).add(cam.position); pull.copy(mk > .3 ? hp : lp).sub(G.S.tip0).normalize().multiplyScalar(lerp(.1, .5, mz2)); if (mk > 0 && mk < 1) G.S.crank += dt * 9; else G.S.crank += (Math.ceil(G.S.crank / 6.28319 - .02) * 6.28319 - G.S.crank) * E(6); G.S.rotor += dt * (mk > 0 && mk < 1 ? 26 : 0); G.step(dt, base, dir, pull); G.draw(cam, dt);
     pris.position.copy(hp); pris.rotation.set(Math.sin(t * 1.7) * .04, rx - 1.42 + Math.sin(t * .8) * .16, Math.sin(t * 2.3) * .05); pris.scale.setScalar(1.02); pris.userData.maj(t); v1.copy(hp); v1.y += .355; bou.position.set(lp.x, lp.y + .01, lp.z); bou.rotation.set(Math.sin(t * 1.4) * .07, 0, Math.sin(t * 1.8) * .07); bou.scale.setScalar(1.9); bou.visible = f && mk < .5; if (mk < .5) { v1.copy(lp); v1.y += .55; } G.thread(v1, G.S.tip.distanceTo(v1) * (mk < .5 ? 1.02 : 1), dt, 0); }
-  $('peche').hidden = !(prox && !choix && k < .05 && !vue); $('retour').hidden = $('prise').hidden = !(but && k > .95 && !vue); $('heure').hidden = !!vue; $('perso').hidden = $('motif').hidden = !!vue || !!choix || k > .05; $('choix').hidden = !!vue || !choix; const tx = montre ? 'Relâcher' : 'Voir une prise'; if ($('prise').textContent !== tx) $('prise').textContent = tx;
+  $('peche').hidden = !(prox && !choix && k < .05 && !vue); $('retour').hidden = $('prise').hidden = !(but && k > .95 && !vue); $('heure').hidden = !!vue; $('perso').hidden = $('motif').hidden = !!vue || !!choix || k > .05; $('choix').hidden = $('visage').hidden = !!vue || !choix; $('ips').hidden = !!choix; const tx = montre ? 'Relâcher' : 'Voir une prise'; if ($('prise').textContent !== tx) $('prise').textContent = tx;
 }
 const CR = [2, 1.7, 1.45, 1.25, 1.1, 1]; let cr = 0, att = 2, bas = 0; const pose = i => { cr = clamp(i, 0, CR.length); qual = Math.min(devicePixelRatio || 1, CR[Math.min(cr, CR.length - 1)]); U.uLg.value = cr >= CR.length ? 1 : 0; };
 let vue = Q.has('photo') ? 1 : 0; // le reflet n'est calculé qu'au bord de l'eau, et seulement quand la vue bouge
@@ -101,6 +101,7 @@ else {
   { const g = R.getContext(), x = new Uint8Array(4), lit = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); lit(); const t = performance.now(); let n = 0; do { pas(.016); image(); lit(); n++; } while (n < 8 && performance.now() - t < 350); const ms = (performance.now() - t) / n; pose(ms < 9 ? 0 : ms < 13 ? 1 : ms < 18 ? 2 : ms < 25 ? 3 : 4); } // puissance du téléphone, mesurée avant de lever le rideau
   await document.fonts.load('20px Titre'); $('voile').classList.add('fini'); setTimeout(() => $('voile')?.remove(), 900); change(nPerso);
   $('jouer').onclick = () => { choix = 0; tourne = 0; }; // un vrai appui : sans lui, Safari limite une page intégrée à 30 images/s
+  const nomme = () => { $('visage').textContent = 'Visage : ' + VISAGES[nVis].nom; }; nomme(); $('visage').onclick = () => { nVis = (nVis + 1) % VISAGES.length; P.tetes(nVis); nomme(); try { localStorage.setItem('essai-visage', nVis); } catch (e) { } };
   $('avant').onclick = () => change(nPerso - 1); $('apres').onclick = () => change(nPerso + 1); $('perso').onclick = () => { choix = 1; };
   $('motif').onclick = () => { nT = (nT + 1) % 3; U.uMo.value = TRAMES[nT][1]; $('motif').textContent = 'Motif : ' + TRAMES[nT][0]; };
  
