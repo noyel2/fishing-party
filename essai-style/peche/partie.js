@@ -99,7 +99,7 @@
   }
   // le bouchon : ce qui mord dépend de l'eau, de l'étage et de ce qu'il y a au bout
   function bou() { return S.rig === 'bouchon'; } function aim() { return S.rig === 'aimant'; } function mou() { return S.rig === 'mouche'; }
-  const contexte = (p, rare) => ({ amb: Look.id, far: metres(p), rec: S.rec, rare: rare * ST.rare * (bou() && Mat.eq('appats').rare || 1), holo: ST.holo, eau: eau(p.x, p.z), etage: bou() ? S.etg : 0, surf: !bou(), fer: aim(), mou: mou(), app: Mat.eq('appats').k });
+  const contexte = (p, rare) => ({ amb: Look.id, far: metres(p), rec: S.rec, rare: rare * ST.rare * (bou() && Mat.eq('appats').rare || 1), holo: ST.holo, eau: eau(p.x, p.z), baie: W.baie(p.x, p.z), etage: bou() ? S.etg : 0, surf: !bou(), fer: aim(), mou: mou(), app: Mat.eq('appats').k });
   const mange = () => { const k = S.eq.appats; if (k === 'pain') return; S.app[k] = Math.max(0, (S.app[k] || 0) - 1); if (!S.app[k]) { delete S.app[k]; S.eq.appats = 'pain'; say('Plus de ' + Mat.APPATS[k].n.toLowerCase() + ' !', 1600, 'Te voilà à la mie de pain'); } save(); peintRig(); };
   // l'aimant : quelque chose dort au fond, sur le chemin du retour. Plus on en est près, plus ça bipe et plus les ronds virent au rouge
   const enfoui = () => { const D = flat(lp, EYE), q = Math.sqrt(gz), dx = (EYE.x - lp.x) / D, dz = (EYE.z - lp.z) / D; let x = lp.x, z = lp.z; for (let i = 0; i < 24; i++) { const r = clamp(rnd(3, 7) * q, 1.5, Math.max(2, D - 7)), w = rnd(1, 3.2) * q * (i % 2 ? 1 : -1) * (1 - i / 30); x = lp.x + dx * r - dz * w; z = lp.z + dz * r + dx * w; if (lake(x, z) > 1) break; } return [x, z]; };
