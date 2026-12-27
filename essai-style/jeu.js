@@ -3,7 +3,7 @@ import { haut, lac, PONT, maille, distances } from './terrain.js';
 import { decor, lointain, HEURTE } from './decor.js';
 import { PERSOS } from './persos.js';
 import { matiere, decorLeger, eau, ciel, studio, cuisson, U, SOLEIL } from './rendu.js';
-import { grain } from './grain.js';
+import { grain, trame } from './grain.js';
 import { heros, poisson } from './heros.js';
 import { creeGear, creeMains } from './canne.js';
 const $ = i => document.getElementById(i), V = THREE.Vector3, Q = new URLSearchParams(location.search), CALME = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -14,7 +14,7 @@ const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .05, 700);
 const L = decor(), geo = L.geo(), sol = maille();
 const ombres = Q.has('cuit') ? null : (await import('./ombres.js')).default;
 if (ombres) { const b = atob(ombres.sommets), a = geo.attributes.aS; if (b.length !== a.count) console.error('ombres à refaire', b.length, a.count); for (let i = 0; i < a.count; i++) a.setW(i, b.charCodeAt(i) / 255); }
-const carte = new THREE.Texture(); carte.flipY = false; carte.minFilter = carte.magFilter = THREE.LinearFilter; carte.generateMipmaps = false; U.uL.value = carte; U.uD.value = distances(); U.uG.value = grain();
+const carte = new THREE.Texture(); carte.flipY = false; carte.minFilter = carte.magFilter = THREE.LinearFilter; carte.generateMipmaps = false; U.uL.value = carte; U.uD.value = distances(); U.uG.value = grain(); const TRAMES = [['Mélange', trame(0)], ['Points', trame(1)], ['Lignes', trame(2)]]; let nT = 0; U.uMo.value = TRAMES[0][1];
 if (ombres) { const i = new Image(); i.src = ombres.image; await i.decode(); carte.image = i; carte.needsUpdate = true; }
 // découpé en carrés : seul ce qui est à l'écran est dessiné
 function carres(g, m, t, omb) { const p = g.attributes.position, I = g.index.array, B = new Map(), G = new THREE.Group(); for (let i = 0; i < I.length; i += 3) { const x = Math.floor((p.getX(I[i]) + 3) / t), z = Math.floor((p.getZ(I[i]) + 3) / t), k = x + ',' + z; let l = B.get(k); if (!l) B.set(k, l = []); l.push(I[i], I[i + 1], I[i + 2]); } for (const l of B.values()) { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(l); const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of l) b.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingBox = b; q.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(q, m); o.castShadow = o.receiveShadow = !!omb; o.matrixAutoUpdate = false; G.add(o); } S.add(G); return G; }
@@ -89,11 +89,11 @@ function pas(dt) {
   if (f) { const s = lisse(.72, 1, k), wd = A > 1 ? 1 : 0; base.set(wd ? .2 : .1, (wd ? -.2 : -.235) - (1 - s) * .5 + Math.sin(t * 1.3) * .003, -.7).applyQuaternion(cam.quaternion).add(cam.position); const p = lerp(.82, 1.28, mz2), y = rx - .04 + mz2 * .1; dir.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)); if (!montre) lp.y = Math.sin(t * 2.1) * .012;
     hp.set(-.15, .06 + (1 - mz2) * -.9, -1.22).applyQuaternion(cam.quaternion).add(cam.position); pull.copy(mk > .3 ? hp : lp).sub(G.S.tip0).normalize().multiplyScalar(lerp(.1, .5, mz2)); if (mk > 0 && mk < 1) G.S.crank += dt * 9; else G.S.crank += (Math.ceil(G.S.crank / 6.28319 - .02) * 6.28319 - G.S.crank) * E(6); G.S.rotor += dt * (mk > 0 && mk < 1 ? 26 : 0); G.step(dt, base, dir, pull); G.draw(cam, dt);
     pris.position.copy(hp); pris.rotation.set(Math.sin(t * 1.7) * .04, rx - 1.42 + Math.sin(t * .8) * .16, Math.sin(t * 2.3) * .05); pris.scale.setScalar(1.02); pris.userData.maj(t); v1.copy(hp); v1.y += .355; bou.position.set(lp.x, lp.y + .01, lp.z); bou.rotation.set(Math.sin(t * 1.4) * .07, 0, Math.sin(t * 1.8) * .07); bou.scale.setScalar(1.9); bou.visible = f && mk < .5; if (mk < .5) { v1.copy(lp); v1.y += .55; } G.thread(v1, G.S.tip.distanceTo(v1) * (mk < .5 ? 1.02 : 1), dt, 0); }
-  $('peche').hidden = !(prox && !choix && k < .05 && !vue); $('retour').hidden = $('prise').hidden = !(but && k > .95 && !vue); $('heure').hidden = !!vue; $('perso').hidden = !!vue || !!choix || k > .05; $('choix').hidden = !!vue || !choix; const tx = montre ? 'Relâcher' : 'Voir une prise'; if ($('prise').textContent !== tx) $('prise').textContent = tx;
+  $('peche').hidden = !(prox && !choix && k < .05 && !vue); $('retour').hidden = $('prise').hidden = !(but && k > .95 && !vue); $('heure').hidden = !!vue; $('perso').hidden = $('motif').hidden = !!vue || !!choix || k > .05; $('choix').hidden = !!vue || !choix; const tx = montre ? 'Relâcher' : 'Voir une prise'; if ($('prise').textContent !== tx) $('prise').textContent = tx;
 }
 const CR = [2, 1.7, 1.45, 1.25, 1.1, 1]; let cr = 0, att = 2, bas = 0; const pose = i => { cr = clamp(i, 0, CR.length); qual = Math.min(devicePixelRatio || 1, CR[Math.min(cr, CR.length - 1)]); U.uLg.value = cr >= CR.length ? 1 : 0; };
 let vue = Q.has('photo') ? 1 : 0; // le reflet n'est calculé qu'au bord de l'eau, et seulement quand la vue bouge
-var rq = new THREE.Quaternion(), rp = new V(9, 99, 9), rn = 0; function image() { taille(); U.uPx.value = 2 * Math.tan(cam.fov * Math.PI / 360) / (innerHeight * qual); /* taille d'un point d'écran à un mètre */ U.uRk.value = lisse(.12, .75, k); if (k > .12 && (cam.position.distanceToSquared(rp) > 1e-3 || 1 - Math.abs(cam.quaternion.dot(rq)) > 2e-6 || rn++ > (U.uLg.value ? 60 : 20))) { rn = 0; rp.copy(cam.position); rq.copy(cam.quaternion); reflet(); } R.render(S, cam); }
+var rq = new THREE.Quaternion(), rp = new V(9, 99, 9), rn = 0; function image() { taille(); { const c = ch * ch * (3 - 2 * ch), f = Math.max(c, lisse(0, 1, k)); U.uPj.value.set(f > .5 ? 1 : 0, lisse(.02, .4, Math.abs(f - .5)), c > .5 ? 2.67 : .89); } /* la trame s'efface pendant le mouvement de caméra */ U.uRk.value = lisse(.12, .75, k); if (k > .12 && (cam.position.distanceToSquared(rp) > 1e-3 || 1 - Math.abs(cam.quaternion.dot(rq)) > 2e-6 || rn++ > (U.uLg.value ? 60 : 20))) { rn = 0; rp.copy(cam.position); rq.copy(cam.quaternion); reflet(); } R.render(S, cam); }
 if (Q.has('cuit')) window.cuit = n => cuisson(R, geo, maille(1), 90 * n | 0, 220 * n | 0);
 else {
   // tout est préparé avant de lever le rideau : aucune saccade au premier passage
@@ -102,6 +102,7 @@ else {
   await document.fonts.load('20px Titre'); $('voile').classList.add('fini'); setTimeout(() => $('voile')?.remove(), 900); change(nPerso);
   $('jouer').onclick = () => { choix = 0; tourne = 0; }; // un vrai appui : sans lui, Safari limite une page intégrée à 30 images/s
   $('avant').onclick = () => change(nPerso - 1); $('apres').onclick = () => change(nPerso + 1); $('perso').onclick = () => { choix = 1; };
+  $('motif').onclick = () => { nT = (nT + 1) % 3; U.uMo.value = TRAMES[nT][1]; $('motif').textContent = 'Motif : ' + TRAMES[nT][0]; };
  
 }
 let av = 0; let nb0 = 0, dl = 1 / 60, cs = 0, ct = 0; let repos = 0, saut = 0, vf = 0, trav = 0, sonde = 1.5, attS = 1.5;
