@@ -22,14 +22,15 @@ export function heros() {
   // la course : petits pas très vifs, buste penché, bras qui pompent, tête souple, freinage en glissade
   let ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, x: 0, y: 0, z: 0, cap: 0, pied: 0,
     maj(dt, v, t, vir = 0) {
-      const E = r => 1 - Math.exp(-dt * r); al += (v - al) * E(v > al ? 16 : 11); if (al < .004) al = 0; const p0 = Math.floor(ph / Math.PI); ph += dt * (al > .02 ? 10 + 14 * al : 0); H.pied = al > .35 && Math.floor(ph / Math.PI) !== p0 ? (p0 % 2 ? 1 : -1) : 0;
+      const E = r => 1 - Math.exp(-dt * r); al += (v - al) * E(v > al ? 16 : 11); if (al < .004) al = 0; const p0 = Math.floor(ph / Math.PI); const cad = 19 - 4 * Math.max(0, Math.min(1, (dt - .018) / .012)); ph += dt * (al > .02 ? 7 + (cad - 7) * al : 0); // pas moins serrés quand il y a peu d'images : chaque pas reste lisible
+      H.pied = al > .35 && Math.floor(ph / Math.PI) !== p0 ? (p0 % 2 ? 1 : -1) : 0;
       const acc = (v - va) / Math.max(dt, .001); va = v; frein += (Math.max(0, Math.min(1, -acc * .06)) - frein) * E(v < .1 ? 9 : 14); // élan de la tête et du buste : un ressort
       const but = al * .4 - frein * .45; vp += ((but - pen) * 190 - vp * 15) * dt; pen += vp * dt; rou += (Math.max(-.32, Math.min(.32, -vir * .045 * al)) - rou) * E(12); tw = Math.sin(ph) * al;
-      const r = Math.sin(t * 1.9) * (1 - al), haut = Math.abs(Math.sin(ph)) * .085 * al, ecr = (Math.cos(ph * 2) * .05 + .0) * al;
-      jambes.forEach((j, i) => { const f = ph + (i ? Math.PI : 0), s = Math.sin(f), c = Math.cos(f); j.rotation.set(-s * 1.05 * al - pen * .55, 0, 0); j.position.set((i ? -1 : 1) * .1, .37 + Math.max(0, c) * .1 * al + haut * .35, -s * .03 * al); });
+      const r = Math.sin(t * 1.9) * (1 - al), haut = (.5 - .5 * Math.cos(ph * 2)) * .07 * al, ecr = Math.cos(ph * 2) * .028 * al;
+      jambes.forEach((j, i) => { const f = ph + (i ? Math.PI : 0), s = Math.sin(f), c = Math.cos(f); j.rotation.set(-s * 1.05 * al - pen * .55, 0, 0); j.position.set((i ? -1 : 1) * .1, .37 + (.5 + .5 * c) ** 2 * .11 * al + haut * .35, -s * .03 * al); });
       bras.forEach((b, i) => { const k = i ? 1 : -1, s = Math.sin(ph) * k; b.rotation.set(-s * 1.15 * al - al * .35 - frein * .5, 0, (i ? -1 : 1) * (.24 + al * .16 + frein * .5 + r * .025)); b.position.y = .7 + haut; });
       corps.position.y = haut; corps.rotation.set(0, tw * .16, 0); corps.scale.set(1 + ecr * .6 - r * .008, 1 - ecr + r * .012, 1 + ecr * .6 - r * .008);
-      tete.position.set(0, .75 + haut * 1.25 - ecr * .5 + r * .008, 0); tete.rotation.set(-pen * .55 + Math.cos(ph * 2) * .035 * al, Math.sin(t * .7) * .1 * (1 - al) - tw * .06, -rou * .5 + tw * .05);
+      tete.position.set(0, .75 + haut * 1.25 - ecr * .5 + r * .008, 0); tete.rotation.set(-pen * .55 + Math.cos(ph * 2) * .015 * al, Math.sin(t * .7) * .1 * (1 - al) - tw * .06, -rou * .5 + tw * .05);
       G.rotation.set(0, H.cap, 0); G.rotateX(pen); G.rotateZ(rou); G.position.set(H.x, H.y, H.z); } }; return H;
 }
 // une perche : tout en douceur, gros yeux, rayures franches
