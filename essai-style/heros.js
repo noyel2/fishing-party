@@ -2,7 +2,7 @@
 import { THREE, Lot, TAU, lisse, lerp } from './formes.js';
 import { matiere } from './rendu.js';
 import { PERSOS as JOUEURS, VISAGES } from './persos.js';
-const V = THREE.Vector2;
+const V = THREE.Vector2, axe = new THREE.Vector3(), pv = new THREE.Vector3(), qs = new THREE.Quaternion();
 export function heros(n0 = 0, PERSOS = JOUEURS, fin = 1) {
   const m = matiere({ perso: 1 }), G = new THREE.Group(), pc = (f, par = G, p = [0, 0, 0]) => { const L = new Lot(); f(L); const o = new THREE.Mesh(L.geo(), m); o.receiveShadow = true; o.position.set(...p); par.add(o); return o; };
   const ombre = o => { const s = o.geometry.attributes.aS, n = o.geometry.attributes.normal; for (let i = 0; i < s.count; i++) s.setW(i, .62 + .38 * lisse(-1, .5, n.getY(i))); return o; };
@@ -35,7 +35,7 @@ export function heros(n0 = 0, PERSOS = JOUEURS, fin = 1) {
       G.scale.set(1 + H.tasse * .55, 1 - H.tasse, 1 + H.tasse * .55);
       corps.position.y = haut; corps.rotation.set(0, tw * .16, 0); corps.scale.set(1 + ecr * .6 - r * .008, 1 - ecr + r * .012, 1 + ecr * .6 - r * .008);
       tete.position.set(0, os.te - .05 + haut * 1.25 - ecr * .5 + r * .008, 0); tete.rotation.set(-pen * .55 + Math.cos(ph * 2) * .015 * al, Math.sin(t * .7) * .1 * (1 - al) - tw * .06, -rou * .5 + tw * .05);
-      G.rotation.set(0, H.cap, 0); G.rotateX(pen); G.rotateZ(rou); G.position.set(H.x, H.y, H.z); } }; habille(n0); return H;
+      G.rotation.set(0, H.cap, 0); G.rotateX(pen); G.rotateZ(rou); G.position.set(H.x, H.y, H.z); if (H.saut && H.saut.a) { const q = H.saut; axe.set(q.dz, 0, -q.dx); qs.setFromAxisAngle(axe, q.a); G.quaternion.premultiply(qs); pv.set(0, .5, 0); G.position.add(pv).sub(pv.applyQuaternion(qs)); } } }; habille(n0); return H;
 }
 // une perche : tout en douceur, gros yeux, rayures franches
 export function poisson() {
