@@ -4,23 +4,23 @@ import { haut, lac, chemin, PONT } from './terrain.js';
 const BOIS = ['#c98b4f', '#c08045', '#d29a5e'], TRONC = '#7d4f30', VERT = ['#4f9a3a', '#3f8a3c', '#66a83c', '#2f7d45'];
 export const HEURTE = []; // [x, z, rayon]
 const heurte = (x, z, r) => HEURTE.push([x, z, r]);
-function feuillu(L, x, z, s, c, t = 0, n = 36) {
+function feuillu(L, x, z, s, c, t = 0, n = 32) {
   heurte(x, z, .34 * s); L.dans([x, haut(x, z) - .05, z], [0, t, 0], s, L => {
     L.tour([[.34, 0], [.22, .12], [.17, .5], [.16, 1.1], [.2, 1.5], [0, 1.6]], TRONC, { q: .7, n: 12, k: 2, c2: '#95613a' });
     L.boules([[0, 2.2, 0, .95], [.72, 1.95, .2, .62], [-.68, 2.0, .25, .66], [.1, 1.9, .75, .6], [.05, 2.0, -.7, .62], [.25, 2.85, -.05, .66], [-.3, 2.7, .1, .55]], .3, c, { q: .78, n, c2: '#' + new THREE.Color(c).lerp(new THREE.Color('#c9d94a'), .3).getHexString() });
   });
 }
-function sapin(L, x, z, s, c = '#2c7a4c', n = 24) {
+function sapin(L, x, z, s, c = '#2c7a4c', n = 22) {
   heurte(x, z, .3 * s); L.dans([x, haut(x, z) - .05, z], [0, alea() * 6, 0], s, L => {
     L.cyl(.13, .2, .6, TRONC, [0, .28, 0], { q: .7, n: 14 }); const c2 = '#' + new THREE.Color(c).lerp(new THREE.Color('#9fce5a'), .28).getHexString();
-    for (const [y, r, h] of [[.45, .95, 1.05], [1.12, .76, .95], [1.72, .55, .9]]) L.tour([[0, .1], [r * .75, .04], [r, .06], [r * .97, .17], [r * .62, h * .52], [r * .24, h * .88], [0, h]].map(q => [q[0], q[1] + y]), c, { q: .78, n, k: n > 20 ? 3 : 2, c2 });
+    for (const [y, r, h] of [[.45, .95, 1.05], [1.12, .76, .95], [1.72, .55, .9]]) L.tour([[0, .1], [r * .75, .04], [r, .06], [r * .97, .17], [r * .62, h * .52], [r * .24, h * .88], [0, h]].map(q => [q[0], q[1] + y]), c, { q: .78, n, k: n > 20 ? 2 : 1, c2 });
   });
 }
 function rocher(L, x, z, s, c = '#8f8a86') { if (lac(x, z) > 0) heurte(x, z, .5 * s); L.dans([x, haut(x, z), z], [0, alea() * 6, 0], s, L => L.boules([[0, .16, 0, .42, .8], [.34, .1, .12, .28, .8], [-.26, .08, .2, .26, .8]], .16, c, { q: .62, n: 26, c2: '#b9b2a6' })); }
-function touffe(L, x, z, s = 1, c = '#5fa53a') { L.dans([x, haut(x, z) - .02, z], [0, alea() * 6, 0], s, L => { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + alea() * .5, r = i ? .07 : 0; L.tour([[.035, 0], [.05, .08], [.034, .2], [0, .3]].map(q => [q[0], q[1] * (i ? .85 : 1.15)]), c, { p: [Math.cos(a) * r, 0, Math.sin(a) * r], r: [Math.sin(a) * .5 * !!i, 0, -Math.cos(a) * .5 * !!i], q: .78, n: 8, c2: '#a5cf57' }); } }); }
+function touffe(L, x, z, s = 1, c = '#5fa53a') { L.dans([x, haut(x, z) - .02, z], [0, alea() * 6, 0], s, L => { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + alea() * .5, r = i ? .07 : 0; L.tour([[.035, 0], [.05, .08], [.034, .2], [0, .3]].map(q => [q[0], q[1] * (i ? .85 : 1.15)]), c, { p: [Math.cos(a) * r, 0, Math.sin(a) * r], r: [Math.sin(a) * .5 * !!i, 0, -Math.cos(a) * .5 * !!i], q: .78, n: 6, k: 2, c2: '#a5cf57' }); } }); }
 function fleur(L, x, z, c, s = 1) { L.dans([x, haut(x, z), z], [.12, alea() * 6, 0], s, L => { L.cyl(.014, .018, .22, '#4c9138', [0, .1, 0], { n: 7 }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; L.sph(.055, c, [Math.cos(a) * .062, .225, Math.sin(a) * .062], { s: [1, .5, 1], n: 10, q: .6 }); } L.sph(.045, '#ffc83a', [0, .24, 0], { s: [1, .7, 1], n: 10 }); }); }
 function roseau(L, x, z, s = 1) { L.dans([x, Math.min(haut(x, z), 0) - .05, z], [0, alea() * 6, 0], s, L => { for (const [a, b, h, t] of [[0, 0, 1.25, .05], [.14, .06, 1, -.1], [-.1, .1, .85, .14]]) { L.dans([a, 0, b], [t, 0, t * .7], 1, L => { L.cyl(.014, .02, h, '#6f9d3f', [0, h / 2, 0], { n: 8 }); L.cap(.045, .17, '#8a5230', [0, h, 0], { q: .75, n: 10 }); }); } for (const [a, r] of [[.08, .3], [-.12, -.35]]) L.tour([[.03, 0], [.04, .3], [.02, .7], [0, .85]], '#5c9a3c', { p: [a, 0, 0], r: [0, 0, -r], s: [1, 1, .4], n: 8, q: .7, c2: '#9cc656' }); }); }
-function nenuphar(L, x, z, r, f) { const g = new THREE.LatheGeometry([[0, 0], [r * .8, 0], [r * .97, .018], [r, .045], [r * .95, .05], [r * .8, .028], [0, .022]].reverse().map(q => new THREE.Vector2(...q)), 26, .28, TAU - .56); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (n.getY(i) < 0 && g.attributes.position.getY(i) > .021) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); L.add(g, '#4f9d45', { p: [x, .012, z], r: [0, alea() * 6, 0], q: .45, c2: '#7dbd52' }); if (f) for (const [k, h, c] of [[7, .1, '#f59bb8'], [5, .15, '#ffd3de']]) for (let i = 0; i < k; i++) { const a = i / k * TAU + h; L.add(new THREE.SphereGeometry(.075, 10, 8), c, { p: [x + Math.cos(a) * (.2 - h) * .8, h, z + Math.sin(a) * (.2 - h) * .8], s: [.6, 1.25, .6], q: .5 }); } }
+function nenuphar(L, x, z, r, f) { const g = new THREE.LatheGeometry([[0, 0], [r * .8, 0], [r * .97, .018], [r, .045], [r * .95, .05], [r * .8, .028], [0, .022]].reverse().map(q => new THREE.Vector2(...q)), 18, .28, TAU - .56); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (n.getY(i) < 0 && g.attributes.position.getY(i) > .021) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); L.add(g, '#4f9d45', { p: [x, .012, z], r: [0, alea() * 6, 0], q: .45, c2: '#7dbd52' }); if (f) for (const [k, h, c] of [[7, .1, '#f59bb8'], [5, .15, '#ffd3de']]) for (let i = 0; i < k; i++) { const a = i / k * TAU + h; L.add(new THREE.SphereGeometry(.075, 10, 8), c, { p: [x + Math.cos(a) * (.2 - h) * .8, h, z + Math.sin(a) * (.2 - h) * .8], s: [.6, 1.25, .6], q: .5 }); } }
 
 export function decor() {
   graine(11); HEURTE.length = 0; const L = new Lot(), { x: px, w, z0, z1, y } = PONT;
@@ -58,7 +58,7 @@ export function decor() {
   // arbres : un grand à droite, un bois derrière la cabane, l'autre rive au loin
   feuillu(L, 4.35, 5.1, 1.12, VERT[0], .5); feuillu(L, -5.9, 2.55, 1.05, VERT[2], 2); sapin(L, -6.6, 5.2, 1.25); sapin(L, -5.1, 7.1, 1.0, '#358a4d'); feuillu(L, 5.9, 2.9, .95, '#e2943a', 1.2);
   for (const [x, z, s, k] of [[-4.2, 9.7, 1.1, 1], [3.6, 9.4, 1, 0], [6.4, 7.4, 1.25, 1], [-8.2, 8.4, 1.2, 0], [8.6, 4.8, 1.2, 0], [9.2, 9.6, 1.2, 1], [-9.6, 4.2, 1.3, 1], [-2.6, 13, 1.2, 0], [3.2, 13.2, 1.15, 1], [-7, 12.6, 1.3, 1], [7, 12.8, 1.2, 0]]) k ? sapin(L, x, z, s) : feuillu(L, x, z, s, VERT[(x * 3 + 60 | 0) % 4], x);
-  for (let i = 0, n = 0; i < 400 && n < 44; i++) { const a = -Math.PI * alea() * 1.16 + .25, r = 11.6 + alea() * 6.5, x = .4 + Math.cos(a) * r * 1.2, z = -7 + Math.sin(a) * r, d = lac(x, z); if (d < 2.6 || z > 1.5 || HEURTE.some(h => Math.hypot(h[0] - x, h[1] - z) < 1.75)) continue; n++; const s = .95 + alea() * .55, k = alea(); k < .5 ? sapin(L, x, z, s, ['#2c7a4c', '#358a4d', '#27704f'][n % 3], 16) : feuillu(L, x, z, s, k > .9 ? '#e2943a' : k > .84 ? '#d9583b' : VERT[n % 4], n, 24); }
+  for (let i = 0, n = 0; i < 400 && n < 44; i++) { const a = -Math.PI * alea() * 1.16 + .25, r = 11.6 + alea() * 6.5, x = .4 + Math.cos(a) * r * 1.2, z = -7 + Math.sin(a) * r, d = lac(x, z); if (d < 2.6 || z > 1.5 || HEURTE.some(h => Math.hypot(h[0] - x, h[1] - z) < 1.75)) continue; n++; const s = .95 + alea() * .55, k = alea(); k < .5 ? sapin(L, x, z, s, ['#2c7a4c', '#358a4d', '#27704f'][n % 3], 14) : feuillu(L, x, z, s, k > .9 ? '#e2943a' : k > .84 ? '#d9583b' : VERT[n % 4], n, 20); }
   // buissons, rochers, fleurs, roseaux, nénuphars
   for (const [x, z, s, c] of [[-1.75, 2.2, .55, VERT[1]], [3.1, 4.1, .6, VERT[2]], [-5.3, 5.6, .8, VERT[1]], [2.6, 7.6, .75, VERT[0]], [-2.5, 8.2, .7, VERT[2]], [5.2, 8.6, .8, VERT[1]]]) { heurte(x, z, .55 * s); L.dans([x, haut(x, z) - .06, z], [0, x, 0], s, L => L.boules([[0, .4, 0, .5], [.45, .3, .1, .36], [-.42, .32, .05, .38], [.05, .32, .38, .36]], .2, c, { q: .78, n: 30, c2: '#8fbd4a' })); }
   for (const [x, z, s] of [[1.75, 1.95, .85], [2.2, 2.35, .5], [-1.55, 1.35, .7], [-4.6, .55, .95], [5.1, .7, .9], [-1.2, 6.9, .4], [1.5, 6.6, .32], [6.4, -.9, .6]]) rocher(L, x, z, s);
@@ -72,6 +72,6 @@ export function decor() {
 export function lointain() {
   graine(5); const L = new Lot();
   for (const [x, z, r, h, c, c2] of [[-34, -62, 26, .5, '#4f9a5c', '#86bf62'], [18, -70, 30, .48, '#5aa070', '#92c471'], [58, -58, 26, .5, '#4f9a5c', '#86bf62'], [-70, -40, 26, .5, '#5aa070', '#92c471'], [-6, -100, 44, .62, '#5fa3a4', '#93c7b0'], [62, -100, 46, .6, '#67a8ad', '#9dcdb8'], [-72, -96, 46, .58, '#67a8ad', '#9dcdb8']]) L.sph(r, c, [x, -r * .1, z], { s: [1.25, h, .8], n: 40, q: .95, c2, t: [2, .022, .13] });
-  for (const [x, y, z, s] of [[-26, 27, -90, 5], [22, 36, -95, 6.2], [60, 25, -90, 5.5], [-66, 40, -90, 7], [2, 52, -100, 5]]) L.boules([[0, 0, 0, 1], [1.05, -.18, .1, .78], [-1.1, -.2, 0, .74], [1.95, -.4, 0, .48], [-1.95, -.42, .1, .46], [.4, .45, -.1, .7]], .35, '#ffffff', { p: [x, y, z], s, n: 64, q: .95, t: [0, 1, 0], o: [0, -.2, 0] });
+  for (const [x, y, z, s] of [[-26, 27, -90, 5], [22, 36, -95, 6.2], [60, 25, -90, 5.5], [-66, 40, -90, 7], [2, 52, -100, 5]]) L.boules([[0, 0, 0, 1], [1.05, -.18, .1, .78], [-1.1, -.2, 0, .74], [1.95, -.4, 0, .48], [-1.95, -.42, .1, .46], [.4, .45, -.1, .7]], .35, '#ffffff', { p: [x, y, z], s, n: 52, q: .95, t: [0, 1, 0], o: [0, -.2, 0] });
   return L;
 }

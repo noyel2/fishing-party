@@ -1,7 +1,7 @@
 import { THREE, clamp, lerp, lisse } from './formes.js';
 import { haut, lac, PONT, maille, distances } from './terrain.js';
 import { decor, lointain, HEURTE } from './decor.js';
-import { matiere, eau, ciel, studio, cuisson, U, SOLEIL } from './rendu.js';
+import { matiere, decorLeger, eau, ciel, studio, cuisson, U, SOLEIL } from './rendu.js';
 import { grain } from './grain.js';
 import { heros, poisson } from './heros.js';
 import { creeGear, creeMains } from './canne.js';
@@ -17,12 +17,12 @@ const carte = new THREE.Texture(); carte.flipY = false; carte.minFilter = carte.
 if (ombres) { const i = new Image(); i.src = ombres.image; await i.decode(); carte.image = i; carte.needsUpdate = true; }
 // découpé en carrés : seul ce qui est à l'écran est dessiné
 function carres(g, m, t, omb) { const p = g.attributes.position, I = g.index.array, B = new Map(), G = new THREE.Group(); for (let i = 0; i < I.length; i += 3) { const x = Math.floor((p.getX(I[i]) + 3) / t), z = Math.floor((p.getZ(I[i]) + 3) / t), k = x + ',' + z; let l = B.get(k); if (!l) B.set(k, l = []); l.push(I[i], I[i + 1], I[i + 2]); } for (const l of B.values()) { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(l); const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of l) b.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingBox = b; q.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(q, m); o.castShadow = o.receiveShadow = !!omb; o.matrixAutoUpdate = false; G.add(o); } S.add(G); return G; }
-const deco = carres(geo, matiere(), 6, 1), terre = carres(sol, matiere({ sol: 1 }), 9, 0);
+const deco = carres(geo, decorLeger(), 6, 1), terre = carres(sol, decorLeger({ sol: 1 }), 9, 0);
 terre.children.forEach(o => o.renderOrder = 1); // les objets d'abord, le sol caché derrière n'est pas calculé
 const mer = new THREE.Mesh(new THREE.PlaneGeometry(26, 21).rotateX(-Math.PI / 2).translate(.4, 0, -7), eau()); mer.renderOrder = 2; S.add(mer);
-const loin = new THREE.Mesh(lointain().geo(), matiere({ loin: 1 })); loin.frustumCulled = false; S.add(loin); const dome = ciel(); dome.renderOrder = 3; S.add(dome);
+const loin = new THREE.Mesh(lointain().geo(), decorLeger({ loin: 1 })); loin.frustumCulled = false; S.add(loin); const dome = ciel(); dome.renderOrder = 3; S.add(dome);
 const jour = new THREE.DirectionalLight('#fff', 3); jour.position.copy(SOLEIL).multiplyScalar(40).add(new V(0, 0, -2)); jour.target.position.set(0, 0, -2); jour.castShadow = true; Object.assign(jour.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 5, far: 80 }); jour.shadow.mapSize.set(2048, 2048); jour.shadow.bias = -.0006; jour.shadow.normalBias = .075; S.add(jour, jour.target);
-const lampes = [[-PONT.w + .02, PONT.y + 1.1, PONT.z1 + .12, 5], [-3.2, 1.5, 6.0, 7]].map(([x, y, z, i]) => { const l = new THREE.PointLight('#ffb45c', 0, 7, 1.7); l.position.set(x, y, z); l.userData.i = i; S.add(l); return l; });
+const lampes = [[-PONT.w + .02, PONT.y + 1.1, PONT.z1 + .12, 5], [-3.2, 1.5, 6.0, 7]].map(([x, y, z, i]) => { const l = new THREE.PointLight('#ffb45c', 0, 7, 1.7); l.position.set(x, y, z); l.userData.i = i; U.uLp.value[i === 5 ? 0 : 1].copy(l.position); S.add(l); return l; });
 const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, .75], [.12, .42], [.35, .13], [.7, .03], [1, 0]].forEach(([a, o]) => d.addColorStop(a, `rgba(255,186,96,${o})`)); g.fillStyle = d; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return [[-PONT.w + .02, PONT.y + 1.05, PONT.z1 + .12, 1.7]].map(([x, y, z, s]) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, depthWrite: false })); o.position.set(x, y, z); o.scale.setScalar(s); S.add(o); return o; }); })();
 // ---------- heures ----------
 const C = c => new THREE.Color(c), H = {
@@ -76,7 +76,7 @@ function pas(dt) {
   k = CALME ? but : clamp(k + (but ? 1 : -1) * dt / 1.25, 0, 1); const z = k * k * (3 - 2 * k), A = cam.aspect, fv = 26, larg = A < .8 ? 8.3 : 12.5, D = Math.max(larg / 2 / Math.tan(Math.atan(Math.tan(fv * Math.PI / 360) * A)), 24), pi = .80;
   avx += ((but ? 0 : sx * vit * .75) - avx) * E(2.6); avz += ((but ? 0 : sz * vit * .9) - avz) * E(2.6); cible.x += (clamp(P.x, -6, 6) * .94 + avx - cible.x) * E(7); cible.z += (P.z + avz - (A < .8 ? 1.55 : .8) - cible.z) * E(7); cible.y = .75; pa.set(cible.x, cible.y + Math.sin(pi) * D, cible.z + Math.cos(pi) * D); m4.lookAt(pa, cible, UP); qa.setFromRotationMatrix(m4);
   rx += (regardX - rx) * E(10); ry += (regardY - ry) * E(10); pb.set(0, PONT.y + 1.55 + Math.sin(t * 1.1) * .006, -2.05); e4.set(-.075 + ry + Math.sin(t * .9) * .002, rx, 0); qb.setFromEuler(e4); const zp = lisse(0, .9, k); cam.position.lerpVectors(pa, pb, 1 - (1 - zp) ** 2.4); cam.quaternion.slerpQuaternions(qa, qb, lisse(.25, 1, k)); cam.fov = lerp(fv, A < .8 ? 64 : 52, z); cam.near = lerp(2, .06, lisse(0, .8, k)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  P.g.visible = k < .8; U.uH.value.set(P.x, P.y, P.z); U.uHk.value = 1;
+  P.g.visible = k < .8; loin.visible = dome.visible = k > .02; U.uH.value.set(P.x, P.y, P.z); U.uHk.value = 1;
   // canne
   const f = k > .72; mains.visible = f; G.line.visible = bou.visible = f; pris.visible = f && mk > .01; mk = clamp(mk + (montre && k > .9 ? 1 : -1) * dt * 1.9, 0, 1); const mz2 = mk * mk * (3 - 2 * mk);
   if (f) { const s = lisse(.72, 1, k), wd = A > 1 ? 1 : 0; base.set(wd ? .2 : .1, (wd ? -.2 : -.235) - (1 - s) * .5 + Math.sin(t * 1.3) * .003, -.7).applyQuaternion(cam.quaternion).add(cam.position); const p = lerp(.82, 1.28, mz2), y = rx - .04 + mz2 * .1; dir.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)); if (!montre) lp.y = Math.sin(t * 2.1) * .012;
@@ -90,7 +90,7 @@ var rq = new THREE.Quaternion(), rp = new V(9, 99, 9), rn = 0; function image() 
 if (Q.has('cuit')) window.cuit = n => cuisson(R, geo, maille(1), 90 * n | 0, 220 * n | 0);
 else {
   // tout est préparé avant de lever le rideau : aucune saccade au premier passage
-  R.shadowMap.needsUpdate = true; taille(); for (const z of ['soir', 'matin']) { regle(z); image(); } regle(Q.get('h') || 'matin'); k = 1; but = 1; mk = 1; montre = 1; pas(.016); G.LH.fait('tourne'); image(); k = but = mk = montre = 0; P.x = .1; P.z = 5.1; P.cap = -.12; cible.set(-.05, .75, 3.6); pas(.016); image();
+  R.shadowMap.needsUpdate = true; taille(); R.render(S, cam); U.uSM.value = jour.shadow.map.texture; U.uSMx.value.copy(jour.shadow.matrix); for (const z of ['soir', 'matin']) { regle(z); image(); } regle(Q.get('h') || 'matin'); k = 1; but = 1; mk = 1; montre = 1; pas(.016); G.LH.fait('tourne'); image(); k = but = mk = montre = 0; P.x = .1; P.z = 5.1; P.cap = -.12; cible.set(-.05, .75, 3.6); pas(.016); image();
   { const g = R.getContext(), x = new Uint8Array(4), lit = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); lit(); const t = performance.now(); let n = 0; do { pas(.016); image(); lit(); n++; } while (n < 8 && performance.now() - t < 350); const ms = (performance.now() - t) / n; pose(ms < 9 ? 0 : ms < 13 ? 1 : ms < 18 ? 2 : ms < 25 ? 3 : 4); } // puissance du téléphone, mesurée avant de lever le rideau
   await document.fonts.load('20px Titre'); $('voile').classList.add('fini'); setTimeout(() => $('voile')?.remove(), 900);
 }

@@ -3,7 +3,7 @@ import { THREE, clamp } from './formes.js';
 import { glsl, ZONE, LAC } from './terrain.js';
 const T3 = THREE, f1 = x => x.toFixed(4);
 export const SOLEIL = new T3.Vector3(-.52, .80, .46).normalize();
-export const U = { uSH: { value: Array.from({ length: 9 }, () => new T3.Vector3()) }, uEk: { value: 1 }, uH: { value: new T3.Vector3(0, -9, 0) }, uHk: { value: 1 }, uN: { value: 0 }, uT: { value: 0 }, uL: { value: null }, uD: { value: null }, uG: { value: null }, uLg: { value: 0 }, uSun: { value: SOLEIL }, uR: { value: null }, uRM: { value: new T3.Matrix4() }, uBas: { value: new T3.Color() }, uHautC: { value: new T3.Color() }, uSC: { value: new T3.Color() }, uRk: { value: 1 }, uCi: { value: new T3.Color() } };
+export const U = { uSH: { value: Array.from({ length: 9 }, () => new T3.Vector3()) }, uEk: { value: 1 }, uH: { value: new T3.Vector3(0, -9, 0) }, uHk: { value: 1 }, uN: { value: 0 }, uT: { value: 0 }, uL: { value: null }, uD: { value: null }, uG: { value: null }, uLg: { value: 0 }, uSM: { value: null }, uSMx: { value: new T3.Matrix4() }, uLp: { value: [new T3.Vector3(), new T3.Vector3()] }, uSun: { value: SOLEIL }, uR: { value: null }, uRM: { value: new T3.Matrix4() }, uBas: { value: new T3.Color() }, uHautC: { value: new T3.Color() }, uSC: { value: new T3.Color() }, uRk: { value: 1 }, uCi: { value: new T3.Color() } };
 // ombre du personnage : une capsule, calculée directement, toujours douce
 const PERSO = `uniform vec3 uH,uSun;uniform float uHk,uN,uT;varying vec3 vW;
 float ombreH(vec3 p){vec3 o=p-uH;if(dot(o.xz,o.xz)>9.||uHk<.01)return 1.;vec3 d=uSun;float t=clamp((.62-o.y)/d.y,0.,3.);float m=9.;for(int i=0;i<4;i++){float h=.3+.33*float(i);vec3 c=vec3(0.,h,0.)-o;float s=max(dot(c,d),0.);float r=i==3?.33:.24;m=min(m,length(c-d*s)-r-s*.02+smoothstep(.12,0.,s)*.5);}return 1.-uHk*(1.-smoothstep(-.13,.13,m));}
@@ -51,16 +51,58 @@ AO=vS.w;if(vT.w>.01){vec4 g=texture2D(uG,vT.xy);float k=vT.z<1.5?g.g:vT.z<2.5?g.
   };
   m.customProgramCacheKey = () => 'fp' + JSON.stringify(o); return m;
 }
+// ---------- décor léger : même lumière, presque tout est calculé par sommet ----------
+const PAR = `uniform vec3 uH,uSun,uSC;uniform float uHk,uN,uT,uLg;varying vec3 vW;varying mediump vec3 vN,vA;`;
+const OMBRE = PERSO.slice(PERSO.indexOf('float ombreH'));
+export function decorLeger(o = {}) {
+  const m = new T3.ShaderMaterial({ uniforms: U, vertexShader: `uniform vec3 uSH[9],uSun,uLp[2];uniform float uEk,uN;uniform mat4 uSMx;varying vec3 vW;varying mediump vec3 vN,vA;${o.sol ? '' : 'attribute vec3 color;attribute vec4 aS,aT;varying mediump vec3 vC;varying vec4 vT;varying mediump vec3 vM;varying highp vec3 vO;'}${AMB}
+    void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;vA=max(ambSH(normal),vec3(0.))*uEk;
+      if(uN>.5)for(int i=0;i<2;i++){vec3 l=uLp[i]-w.xyz;float d=length(l);float f=max(1.-pow(d/7.,4.),0.);vA+=vec3(1.,.456,.107)*(i==0?5.:7.)*3.14159*f*f/pow(max(d,.3),1.7)*max(dot(normal,l/d),0.);}
+      ${o.sol ? '' : 'vC=color;vT=aT;vM=aS.xyz;vA*=pow(vec3(max(aS.w,.02)),1.15-color*.75);vO=(uSMx*vec4(w.xyz+normal*.075,1.)).xyz;'}
+      gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `#include <packing>
+      ${PAR}${OMBRE}${o.sol ? glsl + 'uniform sampler2D uL,uG;' : `uniform sampler2D uG,uSM;uniform vec3 uSH[9];uniform float uEk;varying mediump vec3 vC;varying vec4 vT;varying mediump vec3 vM;varying highp vec3 vO;${o.loin ? '' : AMB}
+      float texture2DCompare(sampler2D t,vec2 u,float z){return step(z,unpackRGBAToDepth(texture2D(t,u)));}
+      ${OMB4.replace('uniform float uLg;', '')}`}
+      void main(){mediump vec3 N=normalize(vN);mediump float nl=max(dot(N,uSun),0.);
+      ${o.sol ? `vec2 q=vW.xz;vec4 LM;
+      vec2 dc=texture2D(uD,zuv(q)).rg;float d=dc.r,c=dc.g,px=length(fwidth(q))*.6+.012;
+      LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});
+      vec4 G1=texture2D(uG,q*.21),G2=texture2D(uG,vec2(q.y,-q.x)*.083+.3);float pin=G1.r-.5,gros=G2.r-.5;float bd=1.25+.16*sin(q.x*1.3+q.y*.9)+pin*.16;c+=pin*.13;float g=smoothstep(bd-px,bd+px,d);
+      float ton=.5+.25*sin(q.x*.42+1.3*sin(q.y*.31))+.25*sin(q.y*.55+q.x*.2);
+      vec3 herbe=mix(vec3(.075,.25,.045),vec3(.135,.35,.055),ton);
+      vec3 sable=mix(vec3(.50,.30,.135),vec3(.80,.57,.31),smoothstep(-.05,.55,d));
+      herbe*=1.+vec3(.62,.5,.3)*pin+vec3(.55,.34,.1)*gros;sable*=1.+pin*.16+.05*sin(d*17.+gros*9.+q.x*.8)*smoothstep(.1,.5,d);vec3 terre=vec3(.55,.34,.17)*(1.+pin*.34+gros*.22);terre*=1.-.2*smoothstep(-.02,-.2,c)*0.+.0;terre=mix(terre*.8,terre,smoothstep(0.,-.16,c));herbe=mix(herbe*vec3(1.22,1.15,.95),herbe,smoothstep(0.,.13,min(c,d-bd)));
+      vec3 col=mix(sable,mix(terre,herbe,smoothstep(-px,px,c)),g);
+      col=mix(col,vec3(.06,.21,.19),smoothstep(-.2,-2.6,d));
+      
+      LM.rg*=LM.rg;mediump vec3 aoc=mix(vec3(LM.g),vec3(sqrt(LM.g)),min(col*1.3,vec3(.8)))*solH(vW);
+      mediump vec3 c3=col*.3183*(uSC*nl*LM.r*ombreH(vW)+vA*aoc);`
+      : `mediump vec3 col=vC;if(vT.w>.01){vec4 g=texture2D(uG,vT.xy);float k=vT.z<1.5?g.g:vT.z<2.5?g.r:vT.z<3.5?g.b:g.a;k=(k-.5)*2.*vT.w;col*=max(vec3(0.),1.+k*(vT.z<2.5?vec3(1.25,1.,.7):vec3(1.)));}
+      ${o.loin ? `mediump vec3 c3=col*.3183*(uSC*nl+vA);c3=mix(c3,col*(.55+.45*nl)*mix(vec3(1.2+1.9*smoothstep(.75,1.,col.b)),vec3(1.15,.6,.55),uN),.72);`
+      : `mediump float so=nl;if(nl>0.)so*=ombre4(uSM,vec2(2048.),1.,-.0006,1.,vec4(vO,1.))*ombreH(vW);
+      mediump vec3 E=uSC*so*.3183,A3=vA*.3183*solH(vW);vec3 V=normalize(cameraPosition-vW);mediump float nv=max(dot(N,V),0.);
+      mediump vec3 c3=col*(1.-vM.y)*(E+A3);
+      if(vM.x<.65){mediump float r=max(vM.x,.12),a=r*r;vec3 F0=mix(vec3(.04),col,vM.y);if(so>0.){vec3 H=normalize(V+uSun);float nh=max(dot(N,H),0.),lh=max(dot(uSun,H),0.),d=nh*nh*(a*a-1.)+1.00001;c3+=F0*min(a*a/(d*d*max(.1,lh*lh)*(a*4.+2.)),30.)*E;}
+        vec3 rf=reflect(-V,N);float f=1.-nv;f*=f;f*=f;c3+=max(ambSH(rf),vec3(0.))*uEk*.3183*(F0+(1.-r)*f*.5)*.85*min(1.,dot(vA,vec3(.5)));}
+      else c3+=col*pow(1.-nv,2.5)*.3*(1.-uN*.7)*min(1.,dot(vA,vec3(.3)));
+      c3+=col*vM.z*uN*1.15;`}`}
+      gl_FragColor=vec4(c3,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }` });
+  return m;
+}
 // l'eau : un dégradé, un bord d'écume, le reflet doux de ce qui l'entoure
 export function eau() {
   const m = new T3.ShaderMaterial({
     uniforms: U, vertexShader: 'varying vec3 vW;varying vec4 vR;uniform mat4 uRM;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=uRM*w;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader: `${PERSO.replace('varying vec3 vW;', '')}
+    fragmentShader: `${PERSO.replace('varying vec3 vW;', '').replace('varying vec3 vI;', '')}
       varying vec3 vW;varying vec4 vR;uniform sampler2D uL,uR,uG;uniform vec3 uBas,uHautC,uSC;uniform float uRk;uniform vec3 uCi;${glsl}
       vec2 ond(vec2 p,float t){vec2 g=vec2(0.);
         vec2 k=vec2(1.1,.7);g+=k*cos(dot(p,k)+t*.9);k=vec2(-.8,1.5);g+=k*cos(dot(p,k)-t*1.1+1.);k=vec2(2.3,1.1)*1.1;g+=k*.45*cos(dot(p,k)+t*1.5+2.);k=vec2(-1.9,2.9);g+=k*.32*cos(dot(p,k)+t*1.8+4.);k=vec2(4.1,-2.2);g+=k*.16*cos(dot(p,k)-t*2.2);return g;}
       void main(){vec2 q=vW.xz;float d=texture2D(uD,zuv(q)).r;vec3 V=cameraPosition-vW;float D=length(V);V/=D;
-        vec2 g=ond(q,uT)*exp(-D*.012);vec3 N=normalize(vec3(-g.x*.02,1.,-g.y*.02));
+        vec2 g=uRk<.01?vec2(1.1,.7)*cos(dot(q,vec2(1.1,.7))+uT*.9)+vec2(-.8,1.5)*cos(dot(q,vec2(-.8,1.5))-uT*1.1+1.):ond(q,uT);vec3 N=normalize(vec3(-g.x*.02,1.,-g.y*.02));
         float px=length(fwidth(q))*.6+.01;vec4 LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});float o=LM.b*LM.b*ombreH(vW);
         float pr=smoothstep(-.05,-3.6,d);vec3 col=mix(uHautC,uBas,pr);col=mix(vec3(.62,.46,.26)*(.4+uHautC),col,smoothstep(.02,-.75,d)*.92+.08);
         col*=mix(.42,1.,o);col*=1.+(g.x+g.y)*.012+(texture2D(uG,q*.045+vec2(uT*.0035,uT*.002)).r-.5)*.26*smoothstep(-.4,-2.,d);
