@@ -18,3 +18,6 @@ Le jeu se reconstruit ici, petit à petit : formes simples et rondes, lumière d
 - `detecteur.js` : le détecteur de métaux (trésors tirés au sort chaque jour, balayage au doigt, pelle, fiche de la trouvaille). `tresors.js` : la liste des trésors et leurs dessins, gonflés en 3D. `dessous.js` : le Grille-Pain à ramasser au phare, monsieur Taupin et son troc, les boîtes de Papi, les lumières sous le lac, le rond dans l’herbe.
 - `ombres.js` et `ombres2.js` sont fabriqués (un caractère par sommet : le décor du départ d’abord, le reste ensuite) : ouvrir la page avec `?cuit`, puis `cuit()`. À refaire dès qu'une forme du décor change (la console affiche « ombres à refaire »).
 - Visites d'essai : `#grotte`, `#large`, `#cite` au bout de l'adresse (ou Options, secret, « Visiter tout de suite ») arrive droit dans un lieu, avec une partie à part (`fp-visite-1`). Liste `VISITES` dans `menus.js`.
+- `rouille.js` : la vie du canyon (porte, relais, mine, bains, bivouac, village perché, plantes, âne), construite après le reste. Les plantes et objets s'y placent hors des chemins.
+- `manette.js` : la manette sur ordinateur. Bâton gauche pour marcher, conduire ou bouger la canne, gâchette droite pour mouliner, boutons reliés à ceux du jeu.
+- `ilots.js` : les îles du Grand Large ; `cavernes.js` : la grotte ; `citadins.js` et `plafond.js` : la Cité et son plafond d'eau.
