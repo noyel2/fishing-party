@@ -110,7 +110,7 @@ const creeGear = ((W, Mains) => {
     return { holder, pose, at, F, fait };
   }
   // canne : l'index et le majeur devant le pied du moulinet, les deux autres derrière, le pouce couché dessus vers la pointe
-const PR = { R: GR, q0: 2.55, sl: 0, zs: [-.002, -.0605, -.0945], dq: [0, 0, -.04], dos: [.02, .45, -.86], pouce: [[-.032, .034, -.084], [-.019, .046, -.058], [-.001, .0425, -.031], [.008, .0345, .001]] };
+  const PR = { R: GR, q0: 2.55, sl: 0, zs: [-.002, -.0605, -.0945], dq: [0, 0, -.04], dos: [.02, .45, -.86], pouce: [[-.032, .034, -.084], [-.019, .046, -.058], [-.001, .0425, -.031], [.008, .0345, .001]] };
   const rhM = new THREE.Matrix4();
   // manivelle : pincée du bout des doigts, pouce d'un côté, index et majeur de l'autre, les deux derniers repliés sans toucher
   // (x : vers nous, y : vers le haut, z : vers le moulinet, en mm)

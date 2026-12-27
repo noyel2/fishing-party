@@ -40,6 +40,7 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 | `js/ile.js` | sol découpé en parts, forêts, rochers, herbes |
 | `js/lieux.js` | maisons, pontons, ponts, portails, coffres, véhicules |
 | `js/perso.js` | personnages et leurs gestes |
+| `js/figurines.js` | les huit personnages à jouer : formes, visages, mimiques, course, couleurs des mains |
 | `js/monde.js` | balade, caméra, habitants, quêtes, véhicules, météo |
 | `js/menus.js` | dialogues, boutiques, sac, préparation de la canne, carte |
 | `js/materiel.js` | cannes, moulinets, hameçons, appâts, prix |
@@ -52,7 +53,7 @@ Ouvre `index.html` : aucune installation, aucune compilation.
 | `js/look.js` | ambiances : couleurs, lumière, météo |
 | `js/sound.js` | sons synthétisés |
 | `js/game.js` | gestes, comportement des poissons, combat, caméra |
-| `js/mains.js` | mains sculptées : prise de canne et manivelle pincée du bout des doigts |
+| `js/mains.js` | mains sculptées, trois doigts et un pouce : prise de canne et manivelle pincée |
 | `js/histoires.js` | histoire en chapitres, mystères, carnet, surprises |
 | `js/merveilles.js` | huit grands lieux où s'installer (manège, géant, source chaude…) |
 | `js/nature.js` | bêtes, oiseaux, papillons, pétales et lucioles |

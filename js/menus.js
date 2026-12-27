@@ -85,7 +85,7 @@ const Menu = (() => {
     const auto = Mat.malle(), ok = pres(); const bloc = (n, L, max, autre, aMax, txt) => { B.append(el('h3', '', `${n} ${L.length} / ${max}`)); const g = el('div', 'prs'); L.forEach((f, i) => { const b = autre ? bou(txt, () => { if (autre.length >= aMax) return; autre.push(...L.splice(i, 1)); Snd.thud(); save(); re(); }) : bou('Relâcher', () => { L.splice(i, 1); Snd.splash(.5); save(); re(); }, 'gris'); if (autre) b.disabled = autre.length >= aMax; g.append(carteP(f, b)); }); if (!L.length) g.append(el('p', 'vide', 'Rien pour l’instant.')); B.append(g); };
     bloc('Sac', S.sac, Mat.places(), ok ? S.malle : null, auto, 'Au coffre'); if (auto) { if (ok) bloc('Coffre de la voiture', S.malle, auto, S.sac, Mat.places(), 'Au sac'); else B.append(el('p', 'vide', 'Coffre de la voiture : ' + S.malle.length + ' / ' + auto + '. Approche-toi d’elle pour l’ouvrir.')); }
   }
-  const sac = (i = 0) => { menu('Mes affaires', [['Ma canne', canne], ['Mon sac', poche], ['Trouvailles', bric]], i); };
+  const sac = (i = 0) => { menu('Mes affaires', [['Ma canne', canne], ['Mon sac', poche], ['Trouvailles', bric], ['Moi', qui]], i); };
 
   // ---------- carte ----------
   let fondC = null; const CN = 300, CS = 840, CX = -58, CZ = 42, BR = '#4a3428'; // une carte routière dessinée à la main, avec les vraies formes de l'île ; peinte une seule fois
@@ -116,6 +116,12 @@ const Menu = (() => {
     for (const t of [1 / 3, 2 / 3]) for (const v of [0, 1]) { const a = t * n, q = v ? g.createLinearGradient(a - 9 * u, 0, a + 9 * u, 0) : g.createLinearGradient(0, a - 9 * u, 0, a + 9 * u); q.addColorStop(0, 'rgba(90,60,30,0)'); q.addColorStop(.49, 'rgba(90,60,30,.13)'); q.addColorStop(.51, 'rgba(255,250,230,.28)'); q.addColorStop(1, 'rgba(255,250,230,0)'); g.fillStyle = q; v ? g.fillRect(a - 9 * u, 0, 18 * u, n) : g.fillRect(0, a - 9 * u, n, 18 * u); }
     const q = g.createRadialGradient(n / 2, n / 2, n * .4, n / 2, n / 2, n * .74); q.addColorStop(0, 'rgba(150,95,40,0)'); q.addColorStop(1, 'rgba(150,95,40,.4)'); g.fillStyle = q; g.fillRect(0, 0, n, n); return c;
   }
+  // les huit personnages : on touche un portrait, on devient lui tout de suite
+  function qui(B) {
+    const g = el('div', 'quoi'), L = Figurines.PERSOS.map((p, i) => { const b = el('button'), c = el('canvas'); c.width = c.height = 280; b.append(c, el('b', '', p.nom)); b.onclick = () => { Snd.start(); Snd.clonk(); S.qui = i; Monde.incarne(i); save(); peint(); m.textContent = p.mot; }; g.append(b); return [b, c]; }), m = el('p', 'vide', Figurines.PERSOS[S.qui ?? 0].mot), peint = () => L.forEach(([b], i) => b.setAttribute('aria-pressed', i === (S.qui ?? 0))); peint(); m.setAttribute('aria-live', 'polite');
+    B.append(g, m, bou('C’est parti', () => { S.qui ??= 0; ferme(); save(); }, 'gros')); let i = 0; const pose = () => { if (i >= L.length || !g.isConnected) return; Icones.mets(L[i][1], Icones.figure(i)); i++; requestAnimationFrame(pose); }; requestAnimationFrame(pose);
+  }
+  const choisir = () => menu('Qui pêche aujourd’hui ?', [['', qui]]);
   function carte() {
     menu('L’île', [['', (B, re) => {
       const w = Math.min(W.w - 48, 620, W.h * .72), n = Math.round(w * Math.min(2, devicePixelRatio || 1)), c = el('canvas', 'cte'); c.width = c.height = n; c.style.width = c.style.height = w + 'px'; const g = c.getContext('2d'), k = n / CS, X = x => (x - CX + CS / 2) * k, Z = z => (z - CZ + CS / 2) * k, u = n / w; g.imageSmoothingEnabled = true; g.drawImage(fondCarte(n), 0, 0, n, n);
@@ -133,5 +139,5 @@ const Menu = (() => {
   $('bsac').onclick = () => { Snd.start(); sac(Monde.mode === 'marche' && S.sac.length ? 1 : 0); }; $('bcar').onclick = () => { Snd.start(); carte(); }; $('bcah').onclick = () => { Snd.start(); Histoires.carnet(); }; $('rig').onclick = () => sac(0);
   $('tor').onclick = () => Mat.gagne(1000); $('tpo').onclick = () => { for (const k in Lieux.portails) Monde.ouvre(k); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && !Bestiaire.open()) ferme(); if (e.code === 'KeyM' && !FP.actif) $('men').hidden ? carte() : ferme(); if (e.code === 'KeyI') $('men').hidden ? sac() : ferme(); });
-  or(); return { menu, dit, ouvert, ferme, dialogue, boutique, sac, carte, lieu, pas, or, objectif, OBJ };
+  or(); return { choisir, menu, dit, ouvert, ferme, dialogue, boutique, sac, carte, lieu, pas, or, objectif, OBJ };
 })();

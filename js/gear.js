@@ -29,13 +29,16 @@ const Gear = (() => {
   const rings = [.17, .33, .48, .62, .75, .87, 1].map((t, i) => { const r = .019 - i * .0019, m = new THREE.Mesh(new THREE.TorusGeometry(r, .0021, 6, 18), steel); m.userData = { t, r }; g.add(m); return m; });
 
   // ---------- mains : une forme par prise, voir mains.js ----------
-  const plaid = W.paint(256, 256, (c, w) => { c.fillStyle = '#ff5140'; c.fillRect(0, 0, w, w); c.fillStyle = 'rgba(150,20,50,.42)'; for (const o of [0, 128]) { c.fillRect(o, 0, 62, w); c.fillRect(0, o, w, 62); } c.fillStyle = 'rgba(255,226,130,.95)'; for (const o of [92, 220]) { c.fillRect(o, 0, 6, w); c.fillRect(0, o, w, 6); } }, 1); plaid.repeat.set(1, 2);
+  const tissu = W.paint(128, 128, (c, w) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, w); c.strokeStyle = '#c2c2c2'; c.lineWidth = 5; c.lineCap = 'round'; for (let i = 0; i < 4; i++) for (let j = -1; j < 5; j++) { const x = i * 32 + 16, y = j * 32; c.beginPath(); c.moveTo(x - 13, y); c.quadraticCurveTo(x - 9, y + 20, x, y + 26); c.quadraticCurveTo(x + 9, y + 20, x + 13, y); c.stroke(); } }, 1); tissu.repeat.set(5, 9);
   const mR = new THREE.Matrix4();
+  const mRev = std({ color: '#ffeecb', side: THREE.DoubleSide }), mMan = std({ map: tissu });
+  // peau, ongles, manche et revers du personnage choisi
+  const gants = ([p, o, m, r, nu]) => { Mains.teinte(p, o); mMan.color.set(m); mRev.color.set(r); const T = nu ? null : tissu; if (mMan.map !== T) { mMan.map = T; mMan.needsUpdate = true; } };
   function hand(formes) {
     const holder = new THREE.Group(); holder.matrixAutoUpdate = false; g.add(holder); const F = {}, fait = k => { if (!F[k]) { F[k] = Mains.build(formes[k]); F[k].visible = false; holder.add(F[k]); } return F[k]; };
     // avant-bras : revers retourné au ras du poignet, chemise à carreaux
     const arm = new THREE.Group(); g.add(arm); const lt = (p, m, w) => { const q = new THREE.LatheGeometry(p.map(a => new THREE.Vector2(...a)), 28), o = new THREE.Mesh(q, m); o.frustumCulled = false; if (w) W.ink(o, w); arm.add(o); return o; };
-    lt([[.034, .02], [.041, .014], [.0455, .02], [.047, .05], [.0445, .058], [.038, .059]], std({ color: '#ffeecb', side: THREE.DoubleSide }), 2.2); lt([[.03, .03], [.034, .021]], std({ color: '#b98f86', side: THREE.DoubleSide }), 0); lt([[.04, .054], [.0455, .07], [.049, .13], [.0525, .17], [.0535, .24], [.058, .28], [.063, .5], [.069, .9]], std({ map: plaid }), 2.4);
+    lt([[.0345, .012], [.0385, .004], [.0435, .003], [.0475, .01], [.0495, .03], [.0485, .05], [.0445, .058], [.038, .059]], mRev, 2.2); lt([[.03, .03], [.0345, .012]], std({ color: '#b98f86', side: THREE.DoubleSide }), 0); lt([[.04, .054], [.0455, .07], [.049, .13], [.0525, .17], [.0535, .24], [.058, .28], [.063, .5], [.069, .9]], mMan, 2.4);
     const w = new V3(), nf = new V3(), UP = new V3(0, 1, 0); let cur = null;
     const pose = k => { if (cur) cur.visible = false; cur = fait(k); cur.visible = true; };
     // le poignet ne se casse jamais : l'avant-bras reste proche de l'axe de la main
@@ -43,14 +46,14 @@ const Gear = (() => {
     return { holder, pose, at, F, fait };
   }
   // canne : l'index et le majeur devant le pied du moulinet, les deux autres derrière, le pouce couché dessus vers la pointe
-  const PR = { R: GR, q0: 2.6, sl: -.003, zs: [.0085, -.0145, -.0535, -.0745], dq: [0, 0, 0, -.05], dos: [.02, .45, -.86], pouce: [[-.016, .042, -.062], [.004, .036, -.034], [.0125, .0265, -.003], [.0135, .0245, .022]] };
+  const PR = { R: GR, q0: 2.55, sl: 0, zs: [-.002, -.0605, -.0945], dq: [0, 0, -.04], dos: [.02, .45, -.86], pouce: [[-.032, .034, -.084], [-.019, .046, -.058], [-.001, .0425, -.031], [.008, .0345, .001]] };
   const rhM = new THREE.Matrix4();
   // manivelle : pincée du bout des doigts, pouce d'un côté, index et majeur de l'autre, les deux derniers repliés sans toucher
   // (x : vers nous, y : vers le haut, z : vers le moulinet, en mm)
-  const mm = l => l.map(p => p.map(x => x / 1000)), KN = { R: .0148, dem: .014, dz: -.013, tour: [.38, .7, .55], q0: 0, zs: [0, 0, 0, 0], dos: [.88, -.2, -.4], pouce: mm([[60, 10, -55], [50, 8, -27], [37, 8, -6], [22, 8, 8]]), doigts: [
-    [[15, 45, -38], [-22, 50, -18], [-33, 30, -4], [-19, 12, 4]], [[14, 38, -58], [-28, 40, -42], [-42, 17, -30], [-22, 0, -18]], [[16, 28, -76], [-20, 20, -68], [-28, -6, -60], [-10, -16, -54]], [[22, 16, -90], [-8, 2, -88], [-10, -20, -82], [6, -29, -76]]].map(mm) }, kRel = new THREE.Matrix4().makeBasis(new V3(0, 0, -1), new V3(0, 1, 0), new V3(-1, 0, 0));
+  const mm = l => l.map(p => p.map(x => x / 1000)), KN = { R: .0148, dem: .0135, dz: -.013, tour: [.38, .7, .55], q0: 0, zs: [0, 0, 0], dos: [.88, -.2, -.4], pouce: mm([[62, 8, -50], [55, 6, -26], [42, 6, -6], [24, 6, 8]]), doigts: [
+    [[18, 46, -40], [-16, 54, -20], [-34, 36, -2], [-22, 14, 6]], [[18, 32, -68], [-24, 40, -54], [-44, 20, -36], [-26, 0, -20]], [[22, 14, -92], [-10, 16, -90], [-26, -6, -82], [-8, -20, -74]]].map(mm) }, kRel = new THREE.Matrix4().makeBasis(new V3(0, 0, -1), new V3(0, 1, 0), new V3(-1, 0, 0));
   // talon : l'autre main, en miroir, derrière la première
-  const BT = { ...PR, R: .018, zs: [.0335, .0115, -.0105, -.031], pouce: PR.pouce.map(([x, y, z]) => [x, y + .0015, z + .024]) }, btM = new THREE.Matrix4().makeScale(-1, 1, 1).setPosition(0, 0, -.2);
+  const BT = { ...PR, R: .018, zs: [.03, -.003, -.035], pouce: PR.pouce.map(([x, y, z]) => [x, y + .0015, z + .03]) }, btM = new THREE.Matrix4().makeScale(-1, 1, 1).setPosition(0, 0, -.2);
   const RH = hand({ tient: PR, lache: { ...PR, libre: [[.05, -.55, .8], [.25, -.5, .8], [.5, -.3, .8]] } }), LH = hand({ tourne: KN, talon: BT });
   S.KN = KN; RH.pose('tient'); LH.pose('tourne');
 
@@ -113,5 +116,5 @@ const Gear = (() => {
     const plume = (c, c2, l = 1) => { const a = A().s(.013, c, [0, 0, 0], [1, .9, 2.2 * l], 8).s(.013, '#16213f', [0, .002, -.034 * l], 0, 7); for (let i = 0; i < 9; i++) a.c(.0012, .003, .05, c2, [Math.cos(i * .7) * .018, Math.sin(i * .7) * .018, -.016], [0, 0, i * .7 - 1.57], 4); for (const s of [1, -1]) a.s(.03, '#fffaf0', [s * .02, .022, .012], [.42, .1, 1.1], 8); for (const s of [1, 0, -1]) a.c(.001, .002, .06, c2, [s * .008, .002, .055 * l], [1.57, 0, s * .25], 4); return a; };
     mk('seche', plume('#c98a4e', '#ff8a4a')); mk('sauterelle', plume('#6cc52a', '#2f8a34', 1.6)); mk('luciole', plume('#ffe94a', '#8ff0ff', 1.1)); }
   const tenue = k => { for (const h in habit) habit[h].visible = h === k; };
-  return { habille, tenue, S, LEN, hub, eyes, reel, rotor, spool, crank, step, draw, thread, lure, line, LH, RH, mapTip, tipW, grip, g };
+  return { gants, habille, tenue, S, LEN, hub, eyes, reel, rotor, spool, crank, step, draw, thread, lure, line, LH, RH, mapTip, tipW, grip, g };
 })();

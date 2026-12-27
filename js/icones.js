@@ -20,6 +20,8 @@ const Icones = (() => {
     return vus[id] = Bestiaire.cliche(G, FOND[t], 224, 1.1);
   }
   function tete(n) { if (vus['t' + n.id]) return vus['t' + n.id]; const g = Perso.faire(n.look); g.userData.bd.rotation.x = .1; g.userData.tete.rotation.y = .12; const G = new T3.Group(); G.add(g); g.rotation.y = Math.PI - .3; return vus['t' + n.id] = Bestiaire.cliche(G, n.fond || '#bfe3dc', 260, 1, [0, .5 + .9, 0, 1.25]); }
+  // portrait en pied d'un des personnages à jouer, en version détaillée
+  function figure(n) { if (vus['f' + n]) return vus['f' + n]; const g = Figurines.faire(n, .8), G = new T3.Group(); G.add(g); g.rotation.y = Math.PI - .35; const c = Bestiaire.cliche(G, ['#bfe3dc', '#bcd9f0', '#f6dfb4', '#cfe6b0', '#c9e4ee', '#f9d9bd', '#f4e6a6', '#bfe0ea'][n], 280, 1, [0, .93, 0, 2]); g.userData.fig.oublie(); return vus['f' + n] = c; }
   const mets = (c, s) => { c.width = c.height = s.width; c.getContext('2d').drawImage(s, 0, 0); return c; };
-  return { objet, tete, mets };
+  return { objet, tete, figure, mets };
 })();
