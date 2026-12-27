@@ -12,7 +12,7 @@ export function heros(n0 = 0, PERSOS = JOUEURS, fin = 1) {
   const tetes = (v = os.vis) => { H.v = v; const f = os.face, V = VISAGES[v]; met(yeux, L => L.dans([0, -f.y, 0], [0, 0, 0], 1, L => V.yeux(L, f)), v); clins.forEach((o, i) => { o.visible = !!V.clin && !i; if (V.clin) met(o, L => L.dans([0, -f.y, 0], [0, 0, 0], 1, L => V.clin[i](L, f)), v); }); met(visage, L => { V.reste(L, f); if (!L.nb) L.sph(.001, '#000', [0, .3, 0], { n: 4 }); }, v); };
   const habille = n => { const p = PERSOS[H.n = n]; met(corps, p.corps); met(tete, p.tete); bras.forEach((o, i) => met(o, L => p.bras(L, i ? -1 : 1), i)); jambes.forEach(o => met(o, p.jambe)); os = p; tetes();  mou.visible = !!p.mou; if (p.mou) { met(mou, p.mou.f); (p.mou.ou === 'c' ? corps : tete).add(mou); mou.position.set(...p.mou.p); } };
   // la course : petits pas très vifs, buste penché, bras qui pompent, tête souple, freinage en glissade
-  let ba = 0, ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, bras, tete, corps, n: 0, v: 0, tetes, habille, x: 0, y: 0, z: 0, cap: 0, pied: 0,
+  let ba = 0, ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, bras, tete, corps, n: 0, v: 0, tetes, habille, x: 0, y: 0, z: 0, cap: 0, pied: 0, volant: 0, vire: 0,
     maj(dt, v, t, vir = 0) {
       const E = r => 1 - Math.exp(-dt * r); al += (v - al) * E(v > al ? 16 : 11); if (al < .004) al = 0; const p0 = Math.floor(ph / Math.PI); const cad = 19 - 4 * Math.max(0, Math.min(1, (dt - .018) / .012)); ph += dt * (al > .02 ? 7 + (cad - 7) * al : 0); // pas moins serrés quand il y a peu d'images : chaque pas reste lisible
       H.pied = al > .35 && Math.floor(ph / Math.PI) !== p0 ? (p0 % 2 ? 1 : -1) : 0;
@@ -30,6 +30,7 @@ export function heros(n0 = 0, PERSOS = JOUEURS, fin = 1) {
       jambes.forEach((j, i) => { const f = ph + (i ? Math.PI : 0), s = Math.sin(f), c = Math.cos(f); j.rotation.set(-s * 1.05 * al - pen * .55, 0, 0); j.position.set((i ? -1 : 1) * .1, os.ha + (.5 + .5 * c) ** 2 * .11 * al + haut * .35, -s * .03 * al); });
       bras.forEach((b, i) => { const k = i ? 1 : -1, s = Math.sin(ph) * k; b.rotation.set(-s * 1.15 * al - al * .35 - frein * .5, 0, (i ? -1 : 1) * (.24 + al * .16 + frein * .5 + r * .025)); b.position.set((i ? -1 : 1) * os.ep[0], os.ep[1] + haut, 0); });
       if (H.assis) { jambes.forEach((j, i) => { j.rotation.x = -1.3 + Math.sin(t * 1.6 + i * 2.4) * .22; j.position.z = .06; }); bras.forEach((b, i) => { b.rotation.x = .28; b.rotation.z = (i ? -1 : 1) * .34; }); }
+      if (H.volant) bras.forEach((b, i) => { b.rotation.x = -1.15 + (i ? 1 : -1) * H.vire * .3; b.rotation.z = (i ? -1 : 1) * -.2; });
       corps.position.y = haut; corps.rotation.set(0, tw * .16, 0); corps.scale.set(1 + ecr * .6 - r * .008, 1 - ecr + r * .012, 1 + ecr * .6 - r * .008);
       tete.position.set(0, os.te - .05 + haut * 1.25 - ecr * .5 + r * .008, 0); tete.rotation.set(-pen * .55 + Math.cos(ph * 2) * .015 * al, Math.sin(t * .7) * .1 * (1 - al) - tw * .06, -rou * .5 + tw * .05);
       G.rotation.set(0, H.cap, 0); G.rotateX(pen); G.rotateZ(rou); G.position.set(H.x, H.y, H.z); } }; habille(n0); return H;
