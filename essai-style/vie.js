@@ -7,8 +7,6 @@ import { HEURTE } from './decor.js';
 export const COFFRE = [ILES[0][0] - .2, ILES[0][1] + .9];
 // les lieux : [nom, phrase, est-on dedans ?]
 export const NOMS = [['Le bois des Lucioles', 'Une mare secrète, un arbre habité, des pierres qui brillent.', (x, z) => x < -14 && z > 4], ['Le lagon Paréo', 'De l’eau turquoise et des poissons de toutes les couleurs.', (x, z) => x > 14.5 && x < 33 && z > 24.5], ['La grande plage', 'La mer ! Lance depuis la jetée, ou les pieds dans le sable.', (x, z) => x > 24.5 && x < 41 && z > 3 && z < 24], ['Le phare', 'Nora veille sur la mer. D’ici, on voit tout.', (x, z) => x > 35 && z < -4.5 && z > -20], ['La Zigzague', 'Une rivière vive, du lac jusqu’à la mer.', (x, z) => x > 24.5 && x < 35 && z < -4 && z > -24], ['Le moulin', 'Des tournesols, des citrouilles et un verger.', (x, z) => x > 11 && x < 18.5 && z > 5 && z < 23], ['L’îlot au trésor', 'Un coffre t’y attend, chaque jour.', (x, z) => Math.hypot(x - ILES[0][0], z - ILES[0][1]) < 5.5], ['Le grand large', 'Ici vivent les géants. Accroche-toi.', x => x > 57], ['Le lac gelé', 'Attention, ça glisse ! Et les pingouins sont chez eux.', (x, z) => neige(x, z) > .7 && z < -7]];
-// sur la carte, vue du ciel
-export const CARTE = [['Le village', 0, 21], ['Le grand lac', 3, -28], ['Le bois des Lucioles', -28, 24], ['Le lac gelé', -39.5, -26], ['Le moulin', 14.4, 9], ['La plage', 28, 14], ['Le lagon', 25, 34], ['Le phare', 41, -10], ['La Zigzague', 30.5, -19], ['L’îlot', 46.5, 16.5], ['Mon ponton', 0, 1]];
 export function vie(S) {
   const m = decorLeger(), G = new THREE.Group(), pc = (f, p, par = G) => { const L = new Lot(); f(L); const o = new THREE.Mesh(L.geo(), m); o.position.set(...p); par.add(o); return o; }; S.add(G);
   // les ailes du moulin
