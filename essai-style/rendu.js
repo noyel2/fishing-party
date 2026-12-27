@@ -110,6 +110,36 @@ export function decorLeger(o = {}) {
   return m;
 }
 // l'eau : un dégradé, un bord d'écume, le reflet doux de ce qui l'entoure
+// la houle du Grand Large : la même formule ici et dans la carte graphique, pour que le bateau suive vraiment l'eau
+export const CALMES = [[254, -29.4, 9, 15], [181, -41, 5, 9], [168.6, -47.6, 4, 8], [218, 6, 18, 24]];
+const mix_ = (a, b, k) => a + (b - a) * k, sm_ = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+export function vagueH(x, z, t, d, T) {
+  let m = sm_(-2.4, -8, d) * sm_(84, 92, x); if (m < .001) return 0; for (const [a, b, r, R] of CALMES) m *= sm_(r, R, Math.hypot(x - a, z - b)); m *= sm_(17, 27, Math.hypot(x - T[0], z - T[1])); m *= mix_(.62, 1.25, sm_(88, 95, x) * sm_(120, 108, x));
+  const s = x + 1.5 * Math.sin(z * .10 + 1) + .7 * Math.sin(z * .23 - .7), p = s * .66 + t * 1.45, c = .5 + .5 * Math.sin(p + .55 * Math.cos(p)), g = .22 + .78 * sm_(.12, .72, .5 + .5 * Math.sin(z * .17 + x * .05 + t * .19) * Math.sin(x * .12 - z * .07 + t * .16 + 2)), q = (x * .8 - z * .62) * 1.15 + t * 1.9, e = .5 + .5 * Math.sin(q);
+  return m * (c ** 3 * g + .13 * e * e);
+}
+const HOU = T => `float mask(vec2 q,float d){float m=smoothstep(-2.4,-8.,d)*smoothstep(84.,92.,q.x);${CALMES.map(([a, b, r, R]) => `m*=smoothstep(${f1(r)},${f1(R)},length(q-vec2(${f1(a)},${f1(b)})));`).join('')}m*=smoothstep(17.,27.,length(q-vec2(${f1(T[0])},${f1(T[1])})));return m*mix(.62,1.25,smoothstep(88.,95.,q.x)*smoothstep(120.,108.,q.x));}
+vec2 vag(vec2 q){float s=q.x+1.5*sin(q.y*.10+1.)+.7*sin(q.y*.23-.7),p=s*.66+uT*1.45,c=.5+.5*sin(p+.55*cos(p)),g=.22+.78*smoothstep(.12,.72,.5+.5*sin(q.y*.17+q.x*.05+uT*.19)*sin(q.x*.12-q.y*.07+uT*.16+2.)),w=(q.x*.8-q.y*.62)*1.15+uT*1.9,e=.5+.5*sin(w);return vec2(pow(c,3.)*g+.13*e*e,cos(p+.55*cos(p)));}`;
+// la mer qui se soulève : une nappe fine autour du bateau, posée juste au-dessus de la mer plate
+export function eauHoule(T) {
+  const m = eau(), un = { uAm: { value: 0 } }; m.uniforms = { ...U, ...un }; m.uAm = un.uAm;
+  m.vertexShader = `varying vec3 vW,vH;varying vec4 vR;uniform mat4 uRM;uniform float uT,uAm;varying vec2 vS;varying float vX;${HOU(T)}${glsl}
+    void main(){vec4 w=modelMatrix*vec4(position,1.);vec2 q=w.xz;float bo=smoothstep(1.,.8,max(abs(uv.x-.5),abs(uv.y-.5))*2.),k=mask(q,carD(q).r)*uAm*bo;vec2 h=vag(q);float a=vag(q+vec2(.3,0.)).x,b=vag(q+vec2(0.,.3)).x;w.y=.012+h.x*k;w.x-=.55*h.x*h.x*k;vS=vec2(h.x*k,h.y);vX=k;vH=normalize(vec3((h.x-a)*k/.3,1.,(h.x-b)*k/.3));vW=w.xyz;vR=uRM*vec4(w.x,0.,w.z,1.);gl_Position=projectionMatrix*viewMatrix*w;}`;
+  let F = m.fragmentShader; const rem = (a, b) => { if (!F.includes(a)) console.error('houle : ' + a.slice(0, 40)); F = F.replace(a, b); };
+  rem('varying vec3 vW;varying vec4 vR;', 'varying vec3 vW,vH;varying vec4 vR;varying vec2 vS;varying float vX;');
+  rem('float F=.05+.95*', `float H_=vS.x,on_=smoothstep(.02,.22,H_);{vec3 Nh=normalize(vH);float av=smoothstep(-.25,.55,-Nh.x),lu=max(dot(Nh,uSun),0.)/max(uSun.y,.2);
+    col*=mix(1.,clamp(.50+.52*lu,.45,1.35),smoothstep(0.,.1,vX));col=mix(col,uHautC*vec3(.42,1.02,1.04),smoothstep(.16,.85,H_)*(.38+.34*av));}
+    N=normalize(N+vec3(vH.x,0.,vH.z)*.5);float F=.05+.95*`);
+  rem('if(uGr>.5)col=mix(col,vec3(.004', `{float n1=sin(q.y*1.7+sin(q.x*1.1+uT*.4)*1.6)*.5+.5,n2=sin(q.y*4.3-q.x*2.1+uT*.7)*.5+.5,n3=sin(q.y*8.1+q.x*3.7-uT*1.1)*.5+.5,ds=.10*n1+.07*n2+.04*n3;
+      float am=max(vX,.28),Hn=H_/am,gr=smoothstep(.25,.75,vX);float ar=smoothstep(.12,-.45,vS.y);
+      float L1=abs(sin(q.x*2.1+1.3*sin(q.y*1.3+uT*.3))+sin(q.y*2.6+1.1*sin(q.x*1.7-uT*.25))),L2=abs(sin(q.x*4.4+1.2*sin(q.y*3.1-uT*.4)+1.)+sin(q.y*4.9+1.3*sin(q.x*3.3+uT*.3)));
+      float cr2=smoothstep(.80+ds*.9,.84+ds*.9+px*.3,Hn+min(0.,vS.y+.18)*.9-max(0.,vS.y)*(.55+.5*n1+.5*min(L2,1.)))*smoothstep(.3,.42,H_);
+      float dos=(1.-ar)*smoothstep(.08,.3,H_);float tr=smoothstep(.36,.16,L1)*dos*.66;float t2=smoothstep(.62,.40,L2+(1.-Hn)*1.1)*dos*gr*.9;
+      float bv=smoothstep(.045+px,.0,abs(Hn-.5-.07*n1))*.42*ar*smoothstep(.1,.25,H_);
+      vec3 ec2=vec3(.94,.98,.97)*(uSC*.24+uHautC*.66+.13);col*=1.-.30*ar*smoothstep(.10,.45,Hn)*smoothstep(.86,.6,Hn)*smoothstep(.08,.3,H_);col=mix(col,ec2*mix(vec3(.66,.88,.96),vec3(1.),max(cr2,.35)),clamp(max(cr2*.97,max(max(tr,t2),bv)),0.,1.));}
+    if(uGr>.5)col=mix(col,vec3(.004`);
+  m.fragmentShader = F; return m;
+}
 export function eau() {
   const m = new T3.ShaderMaterial({
     uniforms: U, vertexShader: 'varying vec3 vW;varying vec4 vR;uniform mat4 uRM;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=uRM*w;gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -123,7 +153,7 @@ export function eau() {
         float px=length(fwidth(q))*.6+.01;vec4 LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});{vec2 zb=abs((q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])}-.5)*2.;LM=mix(LM,vec4(1.),smoothstep(.95,.995,max(zb.x,zb.y)));}float o=LM.b*LM.b*ombreH(vW);
         float pr=smoothstep(-.05,-3.6,d);vec3 col=mix(uHautC,uBas,pr);
         // chaque eau a sa couleur : la mare est sombre et verte, la mer bleue, le lagon turquoise
-        float gl;{vec4 bi=carB(q),b2=vec4(0.);if(q.x>98.){b2=bi;bi=vec4(0.,0.,1.,0.);}float mr=max(1.-smoothstep(9.,12.5,length((q-vec2(-27.5,12.))*vec2(.8,1.))),1.-smoothstep(9.,13.,length((q-vec2(-66.,12.))*vec2(.8,1.)))),me=bi.b,lg=max(b2.r,1.-smoothstep(5.5,13.,length(q-vec2(25.2,33.))));gl=smoothstep(.25,.75,-dz.a);col=mix(col,mix(uHautC*vec3(.55,.92,1.12),uBas*vec3(.5,.72,1.25),pr),gl);col*=mix(vec3(1.),vec3(.62,.80,.52),mr);col=mix(col,mix(uHautC*vec3(.50,.60,.34),uBas*vec3(.62,.55,.42),pr),bi.g);col=mix(col,mix(uHautC*vec3(1.25,1.12,.80),uBas*vec3(.75,1.45,1.05),pr),bi.r*(1.-me));col*=mix(vec3(1.),vec3(.62,.92,1.16),me*(1.-lg));col=mix(col,uHautC*mix(vec3(.92,1.22,1.12),vec3(.42,1.06,1.02),pr),lg);if(q.x>98.){col=mix(col,uBas*vec3(.24,.5,1.02),b2.g);col*=mix(vec3(1.),vec3(.5,.52,.72),b2.a);}if(uGr>.5){col=bi.rgb*bi.rgb*mix(.86,.13,smoothstep(.0,.85,pr));gl=0.;}}if(uGr<.5)col=mix(mix(vec3(.62,.46,.26),vec3(.42,.80,.92),gl)*(.4+uHautC),col,smoothstep(.02,-.75,d)*.92+.08);
+        float gl;{vec4 bi=carB(q),b2=vec4(0.);if(uGr<.5&&q.x<98.){vec2 zq=abs(zuv(q)-.5)*2.;float hz=smoothstep(.93,.99,max(zq.x,zq.y));bi=mix(bi,vec4(0.,0.,1.,0.),hz);dz.a*=1.-hz;}if(q.x>98.){b2=bi;bi=vec4(0.,0.,1.,0.);}float mr=max(1.-smoothstep(9.,12.5,length((q-vec2(-27.5,12.))*vec2(.8,1.))),1.-smoothstep(9.,13.,length((q-vec2(-66.,12.))*vec2(.8,1.)))),me=bi.b,lg=max(b2.r,1.-smoothstep(5.5,13.,length(q-vec2(25.2,33.))));gl=smoothstep(.25,.75,-dz.a);col=mix(col,mix(uHautC*vec3(.55,.92,1.12),uBas*vec3(.5,.72,1.25),pr),gl);col*=mix(vec3(1.),vec3(.62,.80,.52),mr);col=mix(col,mix(uHautC*vec3(.50,.60,.34),uBas*vec3(.62,.55,.42),pr),bi.g);col=mix(col,mix(uHautC*vec3(1.25,1.12,.80),uBas*vec3(.75,1.45,1.05),pr),bi.r*(1.-me));col*=mix(vec3(1.),vec3(.62,.92,1.16),me*(1.-lg));col=mix(col,uHautC*mix(vec3(.92,1.22,1.12),vec3(.42,1.06,1.02),pr),lg);if(q.x>98.){col=mix(col,uBas*vec3(.24,.5,1.02),b2.g);col*=mix(vec3(1.),vec3(.5,.52,.72),b2.a);}if(uGr>.5){col=bi.rgb*bi.rgb*mix(.86,.13,smoothstep(.0,.85,pr));gl=0.;}}if(uGr<.5)col=mix(mix(vec3(.62,.46,.26),vec3(.42,.80,.92),gl)*(.4+uHautC),col,smoothstep(.02,-.75,d)*.92+.08);
         col*=mix(.42,1.,o);col*=1.+(g.x+g.y)*.012;col=mix(col,min(col*1.4+.06,vec3(1.)),min(.9,.5*texture2D(uMo,trm(vec3(vW.x,0.,vW.z),1.),-.6).b*uPj.y*mix(.42,1.,smoothstep(-2.6,-.4,d))));
         float F=.05+.95*pow(1.-max(dot(N,V),0.),4.2);F=mix(.17,1.,F)*.86;
         vec2 uv=vR.xy/vR.w+N.xz*vec2(.55,1.1)*clamp(6./D,.12,1.);if(uRk>.01){vec3 R=textureLod(uR,uv,1.7).rgb;col=mix(col,R,F*uRk);}else col=mix(col,uCi,F*.55);
@@ -179,3 +209,8 @@ export async function cuisson(R, deco, sol, nS = 90, nC = 220, gens = null) {
   const V = new Uint8Array(nv); for (let i = 0; i < nv; i++) { const w = G[i * 4 + 1]; V[i] = 255 * clamp(w > nC * .08 ? G[i * 4] / w : .5 * (1 - w / (nC * .08)) + G[i * 4] / (nC * .08), 0, 1); }
   let s = ''; for (let i = 0; i < nv; i += 8192) s += String.fromCharCode(...V.subarray(i, i + 8192)); return { image: c.toDataURL('image/webp', .86), sommets: btoa(s), n: nv };
 }
+// pour un sol peint à la main (la Cité) : la même ombre portée que partout ailleurs
+export const OMBRE_ = `uniform highp sampler2D uSM;uniform mat4 uSMx;
+#include <packing>
+float ombP(vec3 w){vec3 o=(uSMx*vec4(w+vec3(0.,.05,0.),1.)).xyz;if(o.x<=.002||o.x>=.998||o.y<=.002||o.y>=.998||o.z>1.)return 1.;vec2 z=vec2(${OT[0]}.,${OT[1]}.),p=o.xy*z-.5,g=fract(p),b=(floor(p)+.5)/z,t=1./z;float s=0.;for(int j=-1;j<=2;j++)for(int i=-1;i<=2;i++){vec2 f=vec2(float(i),float(j));vec2 k=max(vec2(0.),1.-abs(f-g)*.5);s+=k.x*k.y*step(o.z-.0008,unpackRGBAToDepth(texture2D(uSM,b+f*t)));}return s*.25;}
+`;

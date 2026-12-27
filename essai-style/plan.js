@@ -138,7 +138,7 @@ export function plan(W, G, moi, LI) {
     const Y = 1334, h = 336; g.save(); g.shadowColor = '#7a512e66'; g.shadowBlur = 16; g.shadowOffsetY = 7; rr(56, Y, LP - 112, h, 34); g.fillStyle = '#fffaf0'; g.fill(); g.restore(); g.setLineDash([14, 11]); rr(70, Y + 14, LP - 140, h - 28, 24); trait(4, '#e0c492'); g.setLineDash([]); const l = LX[choisi];
     if (l) { const vu = l.n === undefined || vus.includes(l.n), d = l.d || NOMS[l.n][1]; mot(l.t.join(' '), 108, Y + 72, 64, '#d8412f', null, 'left'); lignes(vu ? d : 'Tu n’y es pas encore allé. Va voir !', 960, 46).slice(0, 2).forEach((t, i) => { g.font = '46px Main,sans-serif'; g.textAlign = 'left'; g.fillStyle = ENC; g.fillText(t, 108, Y + 142 + i * 54); });
       if (l.e || l.k !== undefined) { const [a, b] = prises(l.e || 'large', l.k), w = 960; rr(108, Y + 262, w, 48, 24); g.fillStyle = '#ecd9b0'; g.fill(); if (a) { rr(108, Y + 262, Math.max(48, w * a / b), 48, 24); g.fillStyle = a === b ? '#ffc52e' : '#4fb5a8'; g.fill(); } mot(a === b ? 'Tout trouvé !' : `${a} prise${a > 1 ? 's' : ''} sur ${b}`, 108 + w / 2, Y + 288, 40, ENC, a / b > .3 && a / b < .75 ? '#fffaf0aa' : null); } }
-    else { mot('Où va-t-on pêcher ?', LP / 2, Y + 122, 68, '#d8412f', null); g.font = '46px Main,sans-serif'; g.textAlign = 'center'; g.fillStyle = ENC; g.fillText('Touche un lieu pour en savoir plus.', LP / 2, Y + 212); g.fillText('Écarte deux doigts pour voir de près.', LP / 2, Y + 268); }
+    else { mot('Où va-t-on pêcher ?', LP / 2, Y + 140, 68, '#d8412f', null); g.font = '46px Main,sans-serif'; g.textAlign = 'center'; g.fillStyle = ENC; g.fillText('Touche un lieu pour en savoir plus.', LP / 2, Y + 232); }
     tex.needsUpdate = true;
   }
   // la grosse épingle « toi »
