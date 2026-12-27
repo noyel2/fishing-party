@@ -25,10 +25,22 @@ const Maquette = (() => {
   const tronc = g => { const n = g.attributes.position.count; return n; };
   const assemble = (S, D) => { const g = mergeC([...S, ...D]), n = S.reduce((s, q) => s + q.attributes.position.count, 0), a = new Float32Array(g.attributes.position.count); a.fill(1, n); g.setAttribute('aF', new T3.BufferAttribute(a, 1)); return g; };
   const boule = (r, c, p) => { const g = new T3.SphereGeometry(r, 8, 6); g.translate(...p); return vcol(uv0(g), () => C(c)); };
-  const arbre = d => assemble(souche(.15, .5, d ? 6 : 4), [d ? dome(3, 9, .46, .67, .84, 5, 2.08) : dome(3, 7, .46, .67, .84, 3, 2.08)]);
-  const fruitier = (d, c) => { const F = []; if (d) for (let i = 0; i < 9; i++) { const a = i * 2.4, h = .95 + (i % 3) * .3; F.push(boule(.045, c, [Math.sin(h) * Math.cos(a) * .47, .62 + Math.cos(h) * .37, Math.sin(h) * Math.sin(a) * .47])); } return assemble([...souche(.09, .42, 4), ...F], [d ? dome(3, 8, .44, .62, .8, 5, 2.02) : dome(2, 6, .44, .62, .8, 3, 2.02)]); };
-  const sapin = (d, n = 3, f = 1) => { const l = []; for (let i = 0; i < n; i++) { const q = i / (n - 1); l.push(dome(2, 9 - i * 2, (.4 - .2 * q) * f, .38 + q * .38, 1.02, d ? 5 : 3, 1.9)); } return assemble(souche(.085, .3, d ? 5 : 3), l); };
-  const haie = () => dome(2, 8, .72, .42, .86, 4, 2.15);
+  // feuillage : des boules fondues en une seule forme lisse, claire dessus, sombre dessous
+  function boules(L, nx, ny, sy = 1, bas = .45) {
+    let cx = 0, cy = 0, cz = 0, sR = 0; for (const [x, y, z, r] of L) { cx += x * r; cy += y * r; cz += z * r; sR += r; } cx /= sR; cy /= sR; cz /= sR;
+    const g = new T3.SphereGeometry(1, nx, ny), p = g.attributes.position, K = 26; let y0 = 9, y1 = -9;
+    for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i).normalize(); let s = 0; for (const [x, y, z, r] of L) { const a = x - cx, b = y - cy, c = z - cz, h = V.x * a + V.y * b + V.z * c, q = r * r - (a * a + b * b + c * c - h * h); if (q > 0) s += Math.exp(K * (h + Math.sqrt(q))); } const t = Math.log(Math.max(s, 1.01)) / K; const y = cy + V.y * t * sy; p.setXYZ(i, cx + V.x * t, y, cz + V.z * t); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    g.computeVertexNormals(); // couture et pôles lissés
+    const n = g.attributes.normal, w = nx + 1; for (let j = 0; j <= ny; j++) { const a = j * w, b = a + nx; V.set(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize(); for (const q of [a, b]) n.setXYZ(q, V.x, V.y, V.z); } for (let i = 0; i <= nx; i++) { n.setXYZ(i, 0, 1, 0); n.setXYZ(ny * w + i, 0, -1, 0); }
+    return vcol(uv0(g), (x, y) => { const k = smooth(y0, y1, y), l = bas + (1.02 - bas) * k; return new T3.Color(l * (1 + .1 * k), l, l * (1 - .12 * k)); });
+  }
+  const ROND = [[0, .66, 0, .32], [.23, .58, .07, .21], [-.22, .6, .08, .22], [.03, .57, .24, .21], [.02, .6, -.23, .21], [.09, .87, -.02, .22], [-.1, .83, .03, .19]];
+  const arbre = d => assemble(souche(.085, .5, d ? 4 : 3), [boules(ROND, d ? 22 : 12, d ? 14 : 8, .96)]);
+  const fruitier = (d, c) => { const F = []; if (d) for (let i = 0; i < 9; i++) { const a = i * 2.4, h = .95 + (i % 3) * .3; F.push(boule(.045, c, [Math.sin(h) * Math.cos(a) * .42, .64 + Math.cos(h) * .36, Math.sin(h) * Math.sin(a) * .42])); } return assemble([...souche(.08, .42, 3), ...F], [boules(ROND, d ? 20 : 12, d ? 13 : 8, .92)]); };
+  // sapin : des jupes rondes empilées
+  const jupe = (r, y, h, n) => { const g = new T3.LatheGeometry([[0, .1], [r * .75, .04], [r, .06], [r * .97, .16], [r * .62, h * .52], [r * .24, h * .88], [.001, h]].map(q => new T3.Vector2(q[0], y + q[1] * (q[1] < .2 ? .42 : 1))), n); return vcol(uv0(g), (x, Y) => { const k = smooth(y, y + h, Y), l = .42 + .62 * k; return new T3.Color(l * (1 + .25 * k), l, l * (1 - .1 * k)); }); };
+  const sapin = (d, n = 3, f = 1) => { const l = []; for (let i = 0; i < n; i++) { const q = i / (n - 1); l.push(jupe((.4 - .18 * q) * f, .14 + q * .42, .5 - .06 * q, d ? 20 : 10)); } return assemble(souche(.07, .3, 3), l); };
+  const haie = () => boules([[0, .34, 0, .5], [.4, .26, .1, .34], [-.36, .28, .14, .36], [.06, .24, -.36, .34]], 18, 11, 1, .5);
   // ---------- plantes ----------
   function plante() {
     const P = [], K = [], I = [], add = (a, L, H, w, l0) => { const b0 = P.length / 3, n = 5; for (let j = 0; j <= n; j++) { const t = j / n, x = L * t, y = .08 + H * Math.sin(t * 2.35), e = w * Math.sin(Math.min(1, t * .93 + .07) * 3.1) + .008, c = Math.cos(a), s = Math.sin(a); for (const q of [-1, 0, 1]) { P.push(x * c - q * e * s, y + (q ? .045 : -.02), x * s + q * e * c); const l = (q ? .7 : 1.3) * (.35 + .75 * t) * l0; K.push(.16 * l, .62 * l, .12 * l); } if (j < n) { const b = b0 + j * 3; for (const q of [0, 1]) I.push(b + q, b + q + 3, b + q + 1, b + q + 1, b + q + 3, b + q + 4); } } };
@@ -125,7 +137,7 @@ const Maquette = (() => {
     oeil: [() => At().c(.12, .2, 1.5, '#8f5cff', [0, .75, 0], [0, 0, .08], 10).s(.52, '#fff', [0, 1.75, 0], 0, 16).s(.28, '#28d0c0', [0, 1.78, .33], [1, 1, .6], 14).s(.14, NO, [0, 1.79, .47], [1, 1, .5]).g(new T3.SphereGeometry(.56, 16, 8, 0, 6.2832, 0, 1.15), '#8f5cff', [0, 1.75, -.02], [-.35, 0, 0]).e(.6, 1), { r: .4, ao: .7, bete: 1 }],
     nenu: [() => { const g = new T3.CylinderGeometry(1, .95, .1, 24, 1, false, .25, 5.8); return At().g(g, '#5fae3a', [0, .05, 0]).o(.98, .05, '#3f8a2e', [0, .08, 0], [1.57, 0, 0], 24).s(.2, RS, [.3, .22, .2], [1, .7, 1]).s(.1, JA, [.3, .34, .2]).e(.9, .1); }, { cap: 60 }],
   };
-  // gazon peint : des milliers de brins, qui se répètent sans couture
-  const gazon = (() => { const n = 512, t = W.paint(n, n, g => { g.fillStyle = '#6a6a6a'; g.fillRect(0, 0, n, n); g.lineCap = 'round'; g_ = 3; for (let i = 0; i < 4600; i++) { const x = al() * n, y = al() * n, k = i / 4600, h = 9 + al() * 15, d = (al() - .5) * 12, v = 45 + k * 130 + al() * 60; g.strokeStyle = `rgba(${v | 0},${v | 0},${v | 0},.7)`; g.lineWidth = 1.8 + al() * 2.2; for (const a of x < 28 ? [0, n] : x > n - 28 ? [0, -n] : [0]) for (const b of y < 28 ? [0, n] : y > n - 28 ? [0, -n] : [0]) { g.beginPath(); g.moveTo(x + a, y + b); g.quadraticCurveTo(x + a + d * .2, y + b - h * .6, x + a + d, y + b - h); g.stroke(); } } }, 1); t.colorSpace = T3.NoColorSpace; return t; })();
-  return { sapin, arbre, fruitier, haie, plante, touffe: () => brins(13, .86, .09, '#17591a', '#6cc02c', .32), fougere: () => brins(9, .5, .12, '#14521c', '#4da83a', .3), fleur, bouquet, gazon, dome, F };
+  // l'herbe est un aplat : la vie vient des motifs et de la lumière
+  const gazon = new T3.DataTexture(new Uint8Array([116, 116, 116, 255]), 1, 1); gazon.needsUpdate = true;
+  return { sapin, arbre, fruitier, haie, plante, touffe: () => brins(8, .6, .1, '#3f8a30', '#9ccb50', .2), fougere: () => brins(9, .5, .12, '#2a6e38', '#5fae55', .3), fleur, bouquet, gazon, dome, F };
 })();

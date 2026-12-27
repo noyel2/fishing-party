@@ -99,5 +99,6 @@ La vue de dessus ressemble à une petite maquette posée sur une table : jouets 
 - `js/cuisson.js` : le sol « cuit ». La peinture du terrain, ses ombres et le sombre sous les objets sont calculés une fois, case par case, dans une grande image qui suit le joueur.
 - Vu de dessus, les ombres ne sont refaites que si l'on avance, et de jour aucun effet n'est ajouté sur l'image : c'est plus net et plus léger.
 - `etal` dans `js/world.js` : l'étalonnage (contraste, profondeur, saturation), commun au décor et à l'eau.
+- `FIN` et `MARQUE` dans `js/world.js` : taille et force des motifs (points, lignes, vagues, croix), réglées comme dans `essai-style`.
 - `Perso.court` : la course du joueur (genoux, coudes, rebond, écrasement, penché dans les virages). La vitesse et la réponse au pouce sont dans `bouge` (`js/monde.js`).
 

@@ -1,7 +1,7 @@
 // La carte : eaux, relief, chemins et zones de l'île. Tout est calculé, rien n'est chargé
 const T3 = THREE, V3 = T3.Vector3, C = s => new T3.Color(s);
 // tout ce qu'une ambiance peut changer, partagé par toutes les matières (voir look.js)
-const LK = (() => { const c = () => ({ value: C('#fff') }), v = x => ({ value: x }); return { lkA: c(), lkB: c(), lkF: v(1), lkW: c(), lkI: v(1), lkG0: c(), lkG1: c(), lkG: v(0), lkSn: v(0), lkFo: c(), lkLi: c(), lkRt: c(), lkDot: v(.5), lkSat: v(1), lkPx: v(3), lkD: v(0), lkN: v(0), lkC: v(1), lkE: v(0), lkP: v([0, 1, 2, 3].map(() => new T3.Vector4(0, -99, 0, 0))), lkQ: v([0, 1, 2, 3].map(() => C('#ffb060'))), lkJ: v(new V3(1e5, 1e5, 0)), kTop: c(), kHor: c(), kWarm: c(), kWa: v(.55), kLit: c(), kSh: c(), kCl: v(1), kSc: c(), kSz: v(1), kSd: v(new V3(-.55, .62, .5).normalize()), kSt: v(0) }; })();
+const LK = (() => { const c = () => ({ value: C('#fff') }), v = x => ({ value: x }); return { lkA: c(), lkB: c(), lkF: v(1), lkW: c(), lkI: v(1), lkG0: c(), lkG1: c(), lkG: v(0), lkSn: v(0), lkFo: c(), lkLi: c(), lkRt: c(), lkDot: v(.5), lkSat: v(1), lkPx: v(3), lkD: v(0), lkN: v(0), lkC: v(1), lkE: v(0), uMo: v(null), uPj: v(new V3(0, 0, 1)), lkP: v([0, 1, 2, 3].map(() => new T3.Vector4(0, -99, 0, 0))), lkQ: v([0, 1, 2, 3].map(() => C('#ffb060'))), lkJ: v(new V3(1e5, 1e5, 0)), kTop: c(), kHor: c(), kWarm: c(), kWa: v(.55), kLit: c(), kSh: c(), kCl: v(1), kSc: c(), kSz: v(1), kSd: v(new V3(-.55, .62, .5).normalize()), kSt: v(0) }; })();
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const rnd = (a = 1, b = 0) => a + Math.random() * (b - a);

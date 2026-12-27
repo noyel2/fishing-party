@@ -1,7 +1,7 @@
 // Ambiances : même dessin BD, autre lumière, autre saison, autre météo
 const Look = (() => {
   const T = THREE, CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const JOUR = { n: 'Plein jour', nt: .08, top: '#1d74dd', hor: '#a8e4f2', warm: '#fff3cf', wa: .6, lit: '#ffffff', sh: '#bcdcf4', cl: 1, sc: '#fff6c8', sz: 1, sd: [-.55, .62, .5], st: 0, fa: '#7fc4e0', fb: '#c4ebf2', fog: 1.3, deep: '#0f7fa0', rt: [.86, .98, 1], foam: '#ffffff', li: '#d3f6ff', g0: '#0d6b3c', g1: '#86d23c', g: .55, snow: 0, ink: '#0b1026', sun: ['#ffe9b8', 2.45], hemi: ['#cfe0ff', '#8478d0', 1.3], sl: [-.44, .78, .4], dot: .5, sat: 1.1 };
+  const JOUR = { n: 'Plein jour', nt: .08, top: '#1d74dd', hor: '#a8e4f2', warm: '#fff3cf', wa: .6, lit: '#ffffff', sh: '#bcdcf4', cl: 1, sc: '#fff6c8', sz: 1, sd: [-.55, .62, .5], st: 0, fa: '#7fc4e0', fb: '#c4ebf2', fog: 1.3, deep: '#0f7fa0', rt: [.86, .98, 1], foam: '#ffffff', li: '#d3f6ff', g0: '#0d6b3c', g1: '#93c844', g: .62, snow: 0, ink: '#0b1026', sun: ['#ffe9b8', 2.45], hemi: ['#cfe0ff', '#8478d0', 1.3], sl: [-.44, .78, .4], dot: .5, sat: 1 };
   const A = {
     jour: {},
     couchant: { nt: 0.55, n: 'Coucher de soleil', top: '#5b4fb0', hor: '#ff9c62', warm: '#ffd072', wa: .9, lit: '#ffdcA4', sh: '#e0708c', sc: '#fff3b0', sz: .75, sd: [-.28, .17, -1], fa: '#e07a68', fb: '#ffb27a', fog: 1.6, deep: '#4b3f86', rt: [1.02, .92, .92], foam: '#fff0d6', li: '#ffd9a4', g0: '#5a3a5c', g1: '#d99a3c', g: .7, ink: '#2a1036', sun: ['#ffb873', 2.3], hemi: ['#ffc4ac', '#7a58b4', 1.5], hs: ['#ffd0a0', 1.7], hh: ['#ffd0c0', '#8a66bc', 1.5], sl: [-.9, .4, -.3], dot: .42 },
