@@ -70,7 +70,7 @@ export function decorLeger(o = {}) {
       ${o.sol ? `vec2 q=vW.xz;vec4 LM;
       vec2 dc=texture2D(uD,zuv(q)).rg;float d=dc.r,c=dc.g,px=length(fwidth(q))*.6+.012;
       LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});
-      vec4 M=texture2D(uMo,trm(vW,1.))*uPj.y;float bd=1.25+.16*sin(q.x*1.3+q.y*.9)+.05*sin(q.x*4.7+sin(q.y*3.9)*1.4);c+=.035*sin(q.y*5.3+sin(q.x*4.1)*1.5);float g=smoothstep(bd-px,bd+px,d);
+      vec4 M=texture2D(uMo,trm(vW,1.),-.6)*uPj.y;float bd=1.25+.16*sin(q.x*1.3+q.y*.9)+.05*sin(q.x*4.7+sin(q.y*3.9)*1.4);c+=.035*sin(q.y*5.3+sin(q.x*4.1)*1.5);float g=smoothstep(bd-px,bd+px,d);
       float ton=.5+.25*sin(q.x*.42+1.3*sin(q.y*.31))+.25*sin(q.y*.55+q.x*.2);
       vec3 herbe=mix(vec3(.075,.25,.045),vec3(.135,.35,.055),ton);
       vec3 sable=mix(vec3(.50,.30,.135),vec3(.80,.57,.31),smoothstep(-.05,.55,d));
@@ -83,7 +83,7 @@ export function decorLeger(o = {}) {
       : `mediump vec3 col=vC;if(vT.z>.5&&vT.z<1.5||vT.z>2.5){vec4 g=texture2D(uG,vT.xy);float k=vT.z<1.5?g.g:vT.z<3.5?g.b:g.a;col*=max(vec3(0.),1.+(k-.5)*2.*vT.w);}
       ${o.loin ? '' : `mediump float so=nl;if(nl>0.)so*=ombre4(uSM,vec2(2048.),1.,-.0006,1.,vec4(vO,1.))*ombreH(vW);`}
       // la trame : ton sur ton, un peu plus marquée dans l'ombre
-      if(vT.z>1.5&&vT.z<2.5){vec4 g=texture2D(uMo,trm(vW,0.)${o.loin ? '*.17' : ''})*uPj.y;col*=1.-(.17+.2*smoothstep(.75,.1,${o.loin ? 'nl' : 'so'}))*vT.w*(vT.x<.5?g.r:vT.x<1.5?g.g:vT.x<2.5?g.b:g.a);}
+      {vec4 g=texture2D(uMo,trm(vW,0.)${o.loin ? '*.17' : ''},-.6)*uPj.y;float mt=vT.z>1.5&&vT.z<2.5?vT.w*(vT.x<.5?g.r:vT.x<1.5?g.g:vT.x<2.5?g.b:g.a):vT.z>.5&&vT.z<1.5?(vT.w<.2?g.g:g.r)*.6:g.a*.6;col*=max(0.,1.-(.17+.2*smoothstep(.75,.1,${o.loin ? 'nl' : 'so'}))*mt);}
       ${o.loin ? `mediump vec3 c3=col*.3183*(uSC*nl+vA);c3=mix(c3,col*(.55+.45*nl)*mix(vec3(1.2+1.9*smoothstep(.75,1.,col.b)),vec3(1.15,.6,.55),uN),.72);`
       : `
       mediump vec3 E=uSC*so*.3183,A3=vA*.3183*solH(vW);vec3 V=normalize(cameraPosition-vW);mediump float nv=max(dot(N,V),0.);
@@ -110,7 +110,7 @@ export function eau() {
         vec2 g=uRk<.01?vec2(1.1,.7)*cos(dot(q,vec2(1.1,.7))+uT*.9)+vec2(-.8,1.5)*cos(dot(q,vec2(-.8,1.5))-uT*1.1+1.):ond(q,uT);vec3 N=normalize(vec3(-g.x*.02,1.,-g.y*.02));
         float px=length(fwidth(q))*.6+.01;vec4 LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});float o=LM.b*LM.b*ombreH(vW);
         float pr=smoothstep(-.05,-3.6,d);vec3 col=mix(uHautC,uBas,pr);col=mix(vec3(.62,.46,.26)*(.4+uHautC),col,smoothstep(.02,-.75,d)*.92+.08);
-        col*=mix(.42,1.,o);col*=1.+(g.x+g.y)*.012;col=mix(col,min(col*1.4+.06,vec3(1.)),.5*texture2D(uMo,trm(vec3(vW.x,0.,vW.z),1.)).b*uPj.y*smoothstep(-2.6,-.4,d));
+        col*=mix(.42,1.,o);col*=1.+(g.x+g.y)*.012;col=mix(col,min(col*1.4+.06,vec3(1.)),min(.9,.5*texture2D(uMo,trm(vec3(vW.x,0.,vW.z),1.),-.6).b*uPj.y*mix(.42,1.,smoothstep(-2.6,-.4,d))));
         float F=.05+.95*pow(1.-max(dot(N,V),0.),4.2);F=mix(.17,1.,F)*.86;
         vec2 uv=vR.xy/vR.w+N.xz*vec2(.55,1.1)*clamp(6./D,.12,1.);if(uRk>.01){vec3 R=textureLod(uR,uv,1.7).rgb;col=mix(col,R,F*uRk);}else col=mix(col,uCi,F*.55);
         vec3 H=normalize(V+uSun);float s=pow(max(dot(normalize(vec3(-g.x*.05,1.,-g.y*.05)),H),0.),260.);col+=uSC*s*1.3*o;
