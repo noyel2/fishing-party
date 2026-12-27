@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Fishing Party</title>
-<meta name="claude:search" content="Un jeu de pêche en 3D pour téléphone. On explore une île vue du dessus, puis on pêche à la première personne avec sa canne. Il y a des lacs, un canyon, une grotte, un océan et ses îles, un marché, une voiture, un bateau, un détecteur de métaux et un carnet de plus de cent prises.">
+<meta name="claude:search" content="Un jeu de pêche en 3D pour téléphone. On explore une île vue du dessus, puis on pêche à la première personne avec sa canne. Il y a des lacs, un canyon, une grotte, un océan et ses îles, une cité sous la mer où l'on pêche vers le haut, un marché, une voiture, un bateau, un détecteur de métaux et un carnet de plus de cent prises.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="peche/peche.css">
 <link rel="stylesheet" href="peche/carnet.css">
@@ -23,6 +23,14 @@ button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shado
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){button,#voile{transition:none}}
 .gagne{position:fixed;z-index:6;transform:translate(-50%,-50%);font:400 26px Titre,sans-serif;color:#ffd23a;-webkit-text-stroke:5px #5a3420;paint-order:stroke fill;pointer-events:none;animation:gagne .9s ease-out both}@keyframes gagne{0%{opacity:0;translate:0 10px;scale:.5}20%{opacity:1;scale:1.15}35%{scale:1}100%{opacity:0;translate:0 -58px}}@media(prefers-reduced-motion:reduce){.gagne{animation-name:none}}
+#plo{position:fixed;inset:0;z-index:30;pointer-events:none}#plo[hidden]{display:none}
+body.plonge>:not(canvas):not(#plo):not(#rid){visibility:hidden!important}
+#air{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:min(64vw,300px)}
+#air svg{width:34px;flex:none;filter:drop-shadow(0 2px 0 #0d3a5a55)}#air span{flex:1;height:20px;border-radius:12px;background:#0d3a5ab0;border:3px solid #fff6e4;overflow:hidden}#air i{display:block;height:100%;width:100%;background:linear-gradient(#d4f8ff,#5fd0f0);transform-origin:0 50%;border-radius:8px}
+#plo.bas #air span{animation:toc .4s infinite}#plo.bas #air i{background:linear-gradient(#ffd0a0,#ff6a4a)}
+#plo>b{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 56px);transform:translateX(-50%);font:400 22px Titre,sans-serif;color:#fff6e4;text-shadow:0 2px 0 #0d3a5a90}
+#plo>p{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);width:max-content;max-width:82vw;margin:0;font:400 20px/1.25 Titre,sans-serif;text-align:center;color:#fff6e4;text-shadow:0 2px 0 #0d3a5a90;transition:opacity .4s}
+#plo>button{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);min-height:48px;pointer-events:auto}
 </style></head><body>
 <canvas id="c" aria-label="Un coin de pêche au bord du lac"></canvas>
 <div id="cad" hidden role="img"><i><b></b><u></u></i><span></span></div>
@@ -54,6 +62,7 @@ button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shado
 <div class="bs2"><button id="ovis" hidden>Revenir à ma partie</button><button id="operso">Changer de pêcheur</button><button id="oacc">Retour à l’accueil</button><button id="raz">Recommencer à zéro</button></div></section>
 <div id="givre" aria-hidden="true"></div><div id="zzz" hidden aria-hidden="true"><i>z</i><i>z</i><i>z</i></div><div id="annonce" hidden role="status"></div><div id="rid" aria-hidden="true"></div>
 <div id="deti" hidden><p role="status"></p><button class="clair">Ranger</button></div><section id="trv" hidden aria-label="Trouvaille"><i></i><b></b><p></p><span></span><button>Garder</button></section>
+<div id="plo" hidden><div id="air" aria-label="Air"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.500" cy="13.500" r="7" fill="#c8f4ff" stroke="#2f7fa0" stroke-width="2"/><circle cx="18.500" cy="6" r="3.500" fill="#c8f4ff" stroke="#2f7fa0" stroke-width="2"/><path d="M6 11.500a4 4 0 0 1 2.500-2" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg><span><i></i></span></div><b></b><p role="status"></p><button class="clair">Passer</button></div>
 <div id="voile">On prépare les cannes…</div>
 <div id="logo" aria-label="Fishing Party" role="img"><div aria-hidden="true"><i style="--r:-7deg;--y:7px;--n:0">F</i><i style="--r:-3deg;--y:1px;--n:1">i</i><i style="--r:2deg;--y:-3px;--n:2">s</i><i style="--r:-2deg;--y:-5px;--n:3">h</i><i style="--r:3deg;--y:-3px;--n:4">i</i><i style="--r:-2deg;--y:1px;--n:5">n</i><i style="--r:6deg;--y:7px;--n:6">g</i></div><div aria-hidden="true" class="p"><i style="--r:-5deg;--y:2px;--n:7">P</i><i style="--r:3deg;--y:-2px;--n:8">a</i><i style="--r:-3deg;--y:-3px;--n:9">r</i><i style="--r:2deg;--y:-1px;--n:10">t</i><i style="--r:6deg;--y:3px;--n:11">y</i><svg viewBox="0 0 64 44"><path d="M4 22C14 4 36 2 48 18l12-10v28L48 26C36 42 14 40 4 22z" fill="#ffc83a" stroke="#4a2a20" stroke-width="5" stroke-linejoin="round"/><circle cx="17" cy="19" r="4.500" fill="#4a2a20"/><path d="M29 13c4 6 4 12 0 18" fill="none" stroke="#e8912c" stroke-width="4" stroke-linecap="round"/></svg></div></div>
 <script type="module" src="jeu.js"></script></body></html>
