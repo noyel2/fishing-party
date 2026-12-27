@@ -24,5 +24,6 @@
   Object.assign(ATELIER, {
     coque: { n: 'Coque renforcée', d: 'Ton bateau file plus vite et passe les grosses vagues du large.', il: { boisbarrage: 1 }, p: 3000, ou: 'Il me faut du bois de barrage. Le meilleur est au Canyon Brûlant.' },
     cloche: { n: 'Cloche de plongée', d: 'Pour descendre très profond, au Trou Bleu, tout au large.', il: { clocherouille: 1 }, p: 10000, ou: 'J’en ai perdu une près d’une épave, au large. Un aimant la remonterait.' },
+    volant: { n: 'Appât Volant', d: 'Un leurre qui bat des ailes. Lance-le au pied du phare, et tiens bon.', il: { plumeciel: 1 }, p: 14000, ou: 'Un géant passe dans le ciel. Pour l’attirer, il me faut une plume plus légère que rien. La Reine Méduse en aurait une.' },
   });
 }

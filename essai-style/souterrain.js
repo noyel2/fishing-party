@@ -1,7 +1,7 @@
 // Sous la montagne : la forme de la Grotte aux Cristaux. Un grand lac, quatre baies, une rive qui en fait le tour.
 // Elle est posée très loin à l'ouest du monde (x < -200) : on n'y va qu'en descendant par le trou de la vieille mine.
 import { THREE, lisse } from './formes.js';
-export const GX = -300, TROU = [-27.9, -53.2], SOUS = x => x < -200; // TROU : l'entrée, dehors
+export const GX = -300, TROU = [-27.9, -53.2], SOUS = x => x < -200 && x > -450; // TROU : l'entrée, dehors
 export const ZG = [GX - 52, -52, 104], ENTRE = [GX + 3.4, 29.2], TOBO = [GX + 40, -1.4];
 const mini = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
 const ov = (x, z, [a, b, r, k], f) => { const X = (x - a) / k, Z = z - b, t = Math.atan2(Z, X); return Math.hypot(X, Z) - r * (1 + .05 * Math.sin(2 * t + f) + .045 * Math.sin(3 * t + f * 2) + .02 * Math.sin(5 * t + f)); };

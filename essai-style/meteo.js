@@ -30,6 +30,7 @@ export function meteo(S, TP, C) { // C : { sol, lac, libre, calme }
     if (ecl > 0) { const e = ecl * (C.calme ? .35 : 1); l.e *= 1 + e * .75; for (const c of l.ciel) c.lerp(blanc, e * .4); l.l.multiplyScalar(1 + e * .5); }
     g1.copy(l.ciel[0]).lerp(l.ciel[1], .45); gris(g1, .3, 1.02); U.uBc.value.copy(g1); U.uBr.value = dedans ? 0 : w[2]; U.uPl.value = dedans ? 0 : sl; ul.value.copy(l.ciel[0]).lerp(blanc, .55); return l;
   };
+  M.clair = l => { U.uBr.value = U.uPl.value = 0; ul.value.copy(l.ciel[0]).lerp(blanc, .55); return l; }; // au-dessus des nuages, il fait toujours beau
   M.maj = (dt, P, cam, k, zo, dedans, moi) => { // k : 0 vu du dessus, 1 par ses yeux
     if (h0 >= 0) { const d = (TP.h - h0 + 24) % 24; if (d < 3 && force === 'auto' && !moi) { TP.mr -= d; if (TP.mr <= 0) { met(suite()); TP.mr = M.id === 'orage' ? 1.8 + Math.random() * 1.6 : 2.4 + Math.random() * 3; } } } h0 = TP.h;
     const c = F[M.id], e = 1 - Math.exp(-dt * .55); for (let i = 0; i < 4; i++) { w[i] += (c[i] - w[i]) * e; if (Math.abs(w[i] - c[i]) < .002) w[i] = c[i]; } sl += ((w[1] > .2 ? 1 : 0) - sl) * (1 - Math.exp(-dt * (w[1] > .2 ? .3 : .06))); if (sl < .004) sl = 0; if (M.neuf > 0) M.neuf -= dt; M.p = lisse(.08, .7, w[1]);
