@@ -1,10 +1,11 @@
 // Le décor : peu de choses, bien rondes, bien posées.
 import { THREE, Lot, alea, graine, TAU, lisse } from './formes.js';
-import { haut, lac, chemin, monde, PONT } from './terrain.js';
+import { haut, lac, chemin, monde, PONT, neige } from './terrain.js';
 export const BOIS = ['#c98b4f', '#c08045', '#d29a5e'], TRONC = '#7d4f30', VERT = ['#4f9a3a', '#3f8a3c', '#66a83c', '#2f7d45'];
 export const HEURTE = []; // [x, z, rayon]
 export const heurte = (x, z, r, m = 0, haut = 0) => HEURTE.push(Object.assign([x, z, r], { m, haut })); // m, pour la voiture : 0 dur, 1 feuillage qu'on traverse, 2 petit objet qu'on saute
 export function feuillu(L, x, z, s, c, t = 0, n = 32) {
+  if (neige(x, z) > .4) return sapin(L, x, z, s, '#2f6f62', 12);
   if (chemin(x, z) < .5 * s || lac(x, z) < .5) return;
   heurte(x, z, .34 * s); L.dans([x, haut(x, z) - .05, z], [0, t, 0], s, L => {
     L.tour([[.34, 0], [.22, .12], [.17, .5], [.16, 1.1], [.2, 1.5], [0, 1.6]], TRONC, { q: .7, n: 12, k: 2, c2: '#95613a' });
@@ -13,18 +14,20 @@ export function feuillu(L, x, z, s, c, t = 0, n = 32) {
 }
 export function sapin(L, x, z, s, c = '#2c7a4c', n = 22) {
   if (chemin(x, z) < s || lac(x, z) < .8) return;
-  heurte(x, z, .96 * s); L.dans([x, haut(x, z) - .05, z], [0, alea() * 6, 0], s, L => {
+  heurte(x, z, .96 * s); const ne = neige(x, z) > .4; if (ne) { c = ['#2f6f62', '#28635f', '#3a7a68'][Math.abs(Math.round(x * 7 + z * 3)) % 3]; n = Math.max(n, 13); } L.dans([x, haut(x, z) - .05, z], [0, alea() * 6, 0], s, L => {
     L.cyl(.13, .2, .6, TRONC, [0, .28, 0], { q: .7, n: 14 }); const c2 = '#' + new THREE.Color(c).lerp(new THREE.Color('#9fce5a'), .28).getHexString();
-    for (const [y, r, h] of [[.45, .95, 1.05], [1.12, .76, .95], [1.72, .55, .9]]) L.tour([[0, .1], [r * .75, .04], [r, .06], [r * .97, .17], [r * .62, h * .52], [r * .24, h * .88], [0, h]].map(q => [q[0], q[1] + y]), c, { q: .78, n, k: n > 20 ? 2 : 1, c2 });
+    for (const [y, r, h] of [[.45, .95, 1.05], [1.12, .76, .95], [1.72, .55, .9]]) L.tour([[0, .1], [r * .75, .04], [r, .06], [r * .97, .17], [r * .62, h * .52], [r * .24, h * .88], [0, h]].map(q => [q[0], q[1] + y]), c, { q: .78, n, k: n > 20 ? 2 : 1, c2: ne ? '#5f9a8c' : c2 });
+    // un manteau de neige sur chaque étage
+    if (ne) for (const [y, r, h] of [[.45, .95, 1.05], [1.12, .76, .95], [1.72, .55, .9]]) L.tour([[r * .84, .2], [r * .88, .3], [r * .6, h * .6], [r * .26, h * .93], [0, h + .05]].map(q => [q[0], q[1] + y]), '#eaf3fc', { q: .78, n, k: 1, c2: '#ffffff' });
   });
 }
-export function rocher(L, x, z, s, c = '#8f8a86') { if (lac(x, z) > 0) heurte(x, z, .5 * s, s < 1.05 ? 2 : 0, .5 * s); L.dans([x, haut(x, z), z], [0, alea() * 6, 0], s, L => L.boules([[0, .16, 0, .42, .8], [.34, .1, .12, .28, .8], [-.26, .08, .2, .26, .8]], .16, c, { q: .62, n: 26, c2: '#b9b2a6' })); }
+export function rocher(L, x, z, s, c = '#8f8a86') { if (lac(x, z) > 0) heurte(x, z, .5 * s, s < 1.05 ? 2 : 0, .5 * s); L.dans([x, haut(x, z), z], [0, alea() * 6, 0], s, L => L.boules([[0, .16, 0, .42, .8], [.34, .1, .12, .28, .8], [-.26, .08, .2, .26, .8]], .16, c, { q: .62, n: 26, c2: neige(x, z) > .4 ? '#ffffff' : '#b9b2a6' })); }
 // la place exacte d'un objet posé de travers : des ronds, donnés dans son repère à lui
 export const ronds = (x, z, a, s, L, m = 0) => { for (const [u, v, q] of L) heurte(x + (Math.cos(a) * u + Math.sin(a) * v) * s, z + (Math.cos(a) * v - Math.sin(a) * u) * s, q * s, m); }, buisson = (x, z, s) => ronds(x, z, x, s, [[0, 0, .52], [.45, .1, .4], [-.42, .05, .42], [.05, .38, .4]], 1);
 export const DOUX = []; // herbes, fleurs et roseaux : on marche dedans
-export function touffe(L, x, z, s = 1, c = '#5fa53a') { DOUX.push([x, z]); L.dans([x, haut(x, z) - .02, z], [0, alea() * 6, 0], s, L => { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + alea() * .5, r = i ? .07 : 0; L.tour([[.035, 0], [.05, .08], [.034, .2], [0, .3]].map(q => [q[0], q[1] * (i ? .85 : 1.15)]), c, { p: [Math.cos(a) * r, 0, Math.sin(a) * r], r: [Math.sin(a) * .5 * !!i, 0, -Math.cos(a) * .5 * !!i], q: .78, n: 6, k: 2, c2: '#a5cf57' }); } }); }
-export function fleur(L, x, z, c, s = 1) { DOUX.push([x, z]); L.dans([x, haut(x, z), z], [.12, alea() * 6, 0], s, L => { L.cyl(.014, .018, .22, '#4c9138', [0, .1, 0], { n: 7 }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; L.sph(.055, c, [Math.cos(a) * .062, .225, Math.sin(a) * .062], { s: [1, .5, 1], n: 10, q: .6 }); } L.sph(.045, '#ffc83a', [0, .24, 0], { s: [1, .7, 1], n: 10 }); }); }
-export function roseau(L, x, z, s = 1) { DOUX.push([x, z]); L.dans([x, Math.min(haut(x, z), 0) - .05, z], [0, alea() * 6, 0], s, L => { for (const [a, b, h, t] of [[0, 0, 1.25, .05], [.14, .06, 1, -.1], [-.1, .1, .85, .14]]) { L.dans([a, 0, b], [t, 0, t * .7], 1, L => { L.cyl(.014, .02, h, '#6f9d3f', [0, h / 2, 0], { n: 8 }); L.cap(.045, .17, '#8a5230', [0, h, 0], { q: .75, n: 10 }); }); } for (const [a, r] of [[.08, .3], [-.12, -.35]]) L.tour([[.03, 0], [.04, .3], [.02, .7], [0, .85]], '#5c9a3c', { p: [a, 0, 0], r: [0, 0, -r], s: [1, 1, .4], n: 8, q: .7, c2: '#9cc656' }); }); }
+export function touffe(L, x, z, s = 1, c = '#5fa53a') { if (neige(x, z) > .4) return; DOUX.push([x, z]); L.dans([x, haut(x, z) - .02, z], [0, alea() * 6, 0], s, L => { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + alea() * .5, r = i ? .07 : 0; L.tour([[.035, 0], [.05, .08], [.034, .2], [0, .3]].map(q => [q[0], q[1] * (i ? .85 : 1.15)]), c, { p: [Math.cos(a) * r, 0, Math.sin(a) * r], r: [Math.sin(a) * .5 * !!i, 0, -Math.cos(a) * .5 * !!i], q: .78, n: 6, k: 2, c2: '#a5cf57' }); } }); }
+export function fleur(L, x, z, c, s = 1) { if (neige(x, z) > .4) return; DOUX.push([x, z]); L.dans([x, haut(x, z), z], [.12, alea() * 6, 0], s, L => { L.cyl(.014, .018, .22, '#4c9138', [0, .1, 0], { n: 7 }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; L.sph(.055, c, [Math.cos(a) * .062, .225, Math.sin(a) * .062], { s: [1, .5, 1], n: 10, q: .6 }); } L.sph(.045, '#ffc83a', [0, .24, 0], { s: [1, .7, 1], n: 10 }); }); }
+export function roseau(L, x, z, s = 1) { if (neige(x, z) > .4) return; DOUX.push([x, z]); L.dans([x, Math.min(haut(x, z), 0) - .05, z], [0, alea() * 6, 0], s, L => { for (const [a, b, h, t] of [[0, 0, 1.25, .05], [.14, .06, 1, -.1], [-.1, .1, .85, .14]]) { L.dans([a, 0, b], [t, 0, t * .7], 1, L => { L.cyl(.014, .02, h, '#6f9d3f', [0, h / 2, 0], { n: 8 }); L.cap(.045, .17, '#8a5230', [0, h, 0], { q: .75, n: 10 }); }); } for (const [a, r] of [[.08, .3], [-.12, -.35]]) L.tour([[.03, 0], [.04, .3], [.02, .7], [0, .85]], '#5c9a3c', { p: [a, 0, 0], r: [0, 0, -r], s: [1, 1, .4], n: 8, q: .7, c2: '#9cc656' }); }); }
 
 // une maison ronde : la cabane du pêcheur a donné le modèle, chaque maison change de toit, de murs et d'enseigne
 export const TOIT = { rouge: ['#cf4430', '#d94f36', '#b93a29'], bleu: ['#3f7fa6', '#4a8cb2', '#2f6688'], jaune: ['#dca23a', '#e6b04a', '#bf8428'], vert: ['#4e8f6a', '#5a9d76', '#3d7655'], rose: ['#d97f8c', '#e28d98', '#bb6472'] };
@@ -125,7 +128,7 @@ export function decor() {
   // arbres : un grand à droite, un bois derrière la cabane, l'autre rive au loin
   feuillu(L, 4.35, 5.1, 1.12, VERT[0], .5); feuillu(L, -6.15, 2.95, 1.05, VERT[2], 2); sapin(L, -7.3, 5.6, 1.25); sapin(L, -5.7, 8, 1.0, '#358a4d'); feuillu(L, 5.9, 2.9, .95, '#e2943a', 1.2);
   for (const [x, z, s, k] of [[-4.2, 9.7, 1.1, 1], [3.6, 9.4, 1, 0], [6.4, 7.4, 1.25, 1], [-8.2, 8.4, 1.2, 0], [8.6, 4.8, 1.2, 0], [9.2, 9.6, 1.2, 1], [-9.6, 4.2, 1.3, 1], [-2.6, 13, 1.2, 0], [3.2, 13.2, 1.15, 1], [-7, 12.6, 1.3, 1], [7, 12.8, 1.2, 0]]) k ? sapin(L, x, z, s) : feuillu(L, x, z, s, VERT[(x * 3 + 60 | 0) % 4], x);
-  for (let i = 0, n = 0; i < 2600 && n < 104; i++) { const x = -38 + alea() * 82, z = -55 + alea() * 57, d = lac(x, z); if (d < 3.6 || d > 6 + alea() * 9 || z > 1.5 || monde(x, z) > 2.6 || x > 34 || HEURTE.some(h => Math.hypot(h[0] - x, h[1] - z) < 2)) continue; n++; const s = 1.05 + alea() * .6, k = alea(), l = z < -14; k < .5 ? sapin(L, x, z, s, ['#2c7a4c', '#358a4d', '#27704f'][n % 3], l ? 11 : 14) : feuillu(L, x, z, s, k > .9 ? '#e2943a' : k > .84 ? '#d9583b' : VERT[n % 4], n, l ? 14 : 20); }
+  for (let i = 0, n = 0; i < 2600 && n < 104; i++) { const x = -38 + alea() * 82, z = -55 + alea() * 57, d = lac(x, z); if (neige(x, z) > .3 || d < 3.6 || d > 6 + alea() * 9 || z > 1.5 || monde(x, z) > 2.6 || x > 34 || HEURTE.some(h => Math.hypot(h[0] - x, h[1] - z) < 2)) continue; n++; const s = 1.05 + alea() * .6, k = alea(), l = z < -14; k < .5 ? sapin(L, x, z, s, ['#2c7a4c', '#358a4d', '#27704f'][n % 3], l ? 11 : 14) : feuillu(L, x, z, s, k > .9 ? '#e2943a' : k > .84 ? '#d9583b' : VERT[n % 4], n, l ? 14 : 20); }
   for (const [x, z, s] of [[-19.5, -20, 1.1], [34.5, -29, 1.3], [16, -47.6, 1.2], [-9, -46, 1], [18.2, -13.6, .9]]) for (const [a, b, c] of [[0, 0, 1], [1.1, .7, .6]]) rocher(L, x + a, z + b, s * c);
   // buissons, rochers, fleurs, roseaux
   for (const [x, z, s, c] of [[-1.75, 2.2, .55, VERT[1]], [3.1, 4.1, .6, VERT[2]], [-5.3, 5.6, .8, VERT[1]], [2.6, 7.6, .75, VERT[0]], [-2.5, 8.2, .7, VERT[2]], [5.2, 8.6, .8, VERT[1]]]) { buisson(x, z, s); L.dans([x, haut(x, z) - .06, z], [0, x, 0], s, L => L.boules([[0, .4, 0, .5], [.45, .3, .1, .36], [-.42, .32, .05, .38], [.05, .32, .38, .36]], .2, c, { q: .78, n: 30, c2: '#8fbd4a' })); }

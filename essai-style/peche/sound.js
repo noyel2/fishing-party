@@ -39,7 +39,7 @@ const Snd = (() => {
     ambiance(id) { amb = id; }, pluie(v) { plu = v; },
     // le tonnerre roule au loin : des graves qui s'éteignent, sans claquement
     tonnerre() { for (let i = 0; i < 5; i++) { tone(74 - i * 6, 34, .3 / (1 + i * .55), .7 + i * .15, 'sine', i * .26 + Math.random() * .08, .06); tone(118 - i * 9, 52, .1 / (1 + i * .6), .4, 'triangle', i * .26 + .05, .04); } noise(240, 70, .5, .2, .08, 1.2, 'lowpass'); },
-    pas(bois) { if (bois) { tone(170 + Math.random() * 40, 80, .1, .07); noise(900, 400, 2, .05, .002, .04); } else noise(520 + Math.random() * 260, 260, .9, .1, .004, .07, 'lowpass'); },
+    pas(bois, neige) { if (neige) { noise(1500 + Math.random() * 500, 700, 1.1, .075, .012, .09); noise(620, 380, .8, .05, .02, .07, 'lowpass'); } else if (bois) { tone(170 + Math.random() * 40, 80, .1, .07); noise(900, 400, 2, .05, .002, .04); } else noise(520 + Math.random() * 260, 260, .9, .1, .004, .07, 'lowpass'); },
     voix(n) { const f = 190 + (n * 37 % 9) * 26 + Math.random() * 70; tone(f, f * (.85 + Math.random() * .35), .09, .06, 'triangle'); },
     // le carnet : la page qui glisse, l'autocollant qu'on lisse du pouce, la couverture
     page() { noise(1500, 4200, .9, .1, .05, .13); noise(3800, 1700, 1.1, .07, .02, .09, 'bandpass', .15); tone(170, 110, .05, .06, 'sine', .26); }, colle(r = 0) { tone(230, 95, .3, .09); hit('toc', .16, .8); [659, 784, 988, 1175, 1568].slice(0, r + 1).forEach((f, i) => tone(f, f, .07, .22, 'sine', .05 + i * .07)); }, livre(n) { if (n === 1) { noise(900, 2600, .8, .1, .07, .16); tone(150, 80, .16, .12, 'sine', .3); } else { tone(n ? 140 : 170, 65, .24, .13, 'sine', n ? .26 : .2); noise(700, 350, .8, .12, .004, .07, 'lowpass', n ? .26 : .2); } },

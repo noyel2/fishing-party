@@ -2,7 +2,7 @@
 
 Le jeu se reconstruit ici, petit à petit : formes simples et rondes, lumière de studio, ombres douces préparées d'avance. L'ancien jeu (racine du dépôt) sert de réserve d'idées.
 
-- `decor.js`, `heros.js` : les formes. `terrain.js` : les eaux (grand lac, mare du bois, Zigzague, mer, lagon, îlots), les chemins, les pontons et le pont. `lieux.js` : ce qui remplit chaque lieu (forêt, moulin, phare, plage, lagon, large). `vie.js` : ce qui y bouge (moulin, cascade, feu, phare, lucioles, mouettes, coffre) et les noms sur la carte. `rendu.js` : la lumière, l'eau et ses ondes, la préparation des ombres.
+- `decor.js`, `heros.js` : les formes. `terrain.js` : les eaux (grand lac, mare du bois, lac gelé, Zigzague, mer, lagon, îlots), les chemins, les pontons et le pont ; `neige(x, z)` dit où il neige (sol blanc, glace qui glisse, flocons). `lieux.js` : ce qui remplit chaque lieu (lac gelé, forêt, moulin, phare, plage, lagon, large). `vie.js` : ce qui y bouge (moulin, cascade, feu, phare, lucioles, mouettes, coffre, glaçons, pingouins, aurore) et les noms sur la carte. `rendu.js` : la lumière, l'eau et ses ondes, la préparation des ombres.
 - `jeu.js` : la marche, la caméra, le passage de la marche à la pêche. Les lieux se construisent par petites tranches une fois la partie lancée, pour démarrer vite.
 - `voiture.js`, `bateau.js`, `marchands.js`, `habitants.js`, `persos.js`, `meteo.js`, `livre.js` : véhicules, village, temps qu'il fait, carnet.
 - `canne.js` : la canne et les mains.

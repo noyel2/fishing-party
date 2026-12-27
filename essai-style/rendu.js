@@ -1,6 +1,8 @@
 // La lumière : un grand soleil chaud, un ciel qui enveloppe tout, des ombres douces calculées d'avance.
 import { THREE, clamp } from './formes.js';
-import { glsl, ZONE, LAC } from './terrain.js';
+import { glsl, ZONE, LAC, GLACE } from './terrain.js';
+// la neige, et la glace bleue parcourue de fines fêlures
+const NEI = `herbe=mix(herbe,mix(vec3(.50,.65,.86),vec3(.66,.79,.94),ton),ne);float f1=abs(sin(q.x*.55+1.4*sin(q.y*.42)+.25*sin(q.y*2.9))),f2=abs(sin(q.y*.6-1.3*sin(q.x*.5)+.22*sin(q.x*3.3)));vec3 gla=mix(vec3(.17,.47,.70),vec3(.33,.65,.84),smoothstep(-.1,2.9,d))*(.95+.1*ton);gla=mix(gla,vec3(.74,.90,.98),max(1.-smoothstep(.012,.03+px,f1),1.-smoothstep(.01,.026+px,f2))*.75+.55*smoothstep(.35,.0,d));sable=mix(sable,gla,ne);`;
 // coordonnées de la trame : face à la caméra vue du dessus, donc toujours régulière à l'écran, mais collée au monde
 const TRM = 'uniform sampler2D uMo;uniform vec3 uPj;vec2 trm(vec3 p,float s){return (uPj.x<.5?vec2(p.x,p.y*.697-p.z*.717):vec2(p.x,mix(p.y,p.z,s)))*uPj.z;}';
 const T3 = THREE, f1 = x => x.toFixed(4);
@@ -37,9 +39,10 @@ export function matiere(o = {}) {
       LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});{vec2 zb=abs((q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])}-.5)*2.;LM=mix(LM,vec4(1.),smoothstep(.95,.995,max(zb.x,zb.y)));}
       vec4 M=vec4(0.);float pl=smoothstep(1.6,4.2,dc.b),bd=dc.b+.16*sin(q.x*1.3+q.y*.9)+.05*sin(q.x*4.7+sin(q.y*3.9)*1.4);c+=.035*sin(q.y*5.3+sin(q.x*4.1)*1.5);float g=smoothstep(bd-px,bd+px,d);
       float ton=.5+.25*sin(q.x*.42+1.3*sin(q.y*.31))+.25*sin(q.y*.55+q.x*.2);
+      float ne=dc.a<-.01?smoothstep(.36,.6,-dc.a+.07*sin(q.x*1.7+sin(q.y*1.3)*1.3)+.05*sin(q.y*2.6-q.x*.9)):0.;dc.a=max(dc.a,0.);
       vec3 herbe=mix(vec3(.075,.25,.045),vec3(.135,.35,.055),ton);
-      vec3 sable=mix(vec3(.50,.30,.135),vec3(.80,.57,.31),smoothstep(-.05,.55,d));sable=mix(sable,mix(vec3(.60,.38,.19),vec3(.93,.69,.40),smoothstep(-.05,.9,d))*(.93+.07*sin(q.x*.9+sin(q.y*.8)*1.4)),pl);herbe=mix(herbe,mix(vec3(.036,.15,.045),vec3(.082,.225,.05),ton),dc.a);
-      float be=min(c,d-bd),som=1.-LM.r;herbe*=1.-(.2+.2*som)*M.r;herbe*=1.+.12*LM.r;sable*=1.-vec3(.11,.16,.2)*M.b;vec3 terre=vec3(.55,.34,.17)*(1.-vec3(.12,.17,.2)*(1.+som*.6)*M.g);terre*=1.-.2*smoothstep(-.02,-.2,c)*0.+.0;terre=mix(terre*.8,terre,smoothstep(0.,-.16,c));herbe=mix(herbe*vec3(1.22,1.15,.95),herbe,smoothstep(0.,.13,min(c,d-bd)));
+      vec3 sable=mix(vec3(.50,.30,.135),vec3(.80,.57,.31),smoothstep(-.05,.55,d));sable=mix(sable,mix(vec3(.60,.38,.19),vec3(.93,.69,.40),smoothstep(-.05,.9,d))*(.93+.07*sin(q.x*.9+sin(q.y*.8)*1.4)),pl);herbe=mix(herbe,mix(vec3(.036,.15,.045),vec3(.082,.225,.05),ton),dc.a);if(ne>0.){${NEI}}
+      float be=min(c,d-bd),som=1.-LM.r;herbe*=1.-(.2+.2*som)*M.r;herbe*=1.+.12*LM.r;sable*=1.-vec3(.11,.16,.2)*M.b;vec3 terre=mix(vec3(.55,.34,.17),vec3(.36,.52,.74),ne)*(1.-vec3(.12,.17,.2)*(1.+som*.6)*M.g);terre*=1.-.2*smoothstep(-.02,-.2,c)*0.+.0;terre=mix(terre*.8,terre,smoothstep(0.,-.16,c));herbe=mix(herbe*vec3(1.22,1.15,.95),herbe,smoothstep(0.,.13,min(c,d-bd)));
       vec3 col=mix(sable,mix(terre,herbe,smoothstep(-px,px,c)),g);
       col=mix(col,vec3(.06,.21,.19),smoothstep(-.2,-2.6,d));
       diffuseColor.rgb=col;AO=LM.g*LM.g;`);
@@ -75,17 +78,18 @@ export function decorLeger(o = {}) {
       LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});{vec2 zb=abs((q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])}-.5)*2.;LM=mix(LM,vec4(1.),smoothstep(.95,.995,max(zb.x,zb.y)));}
       vec4 M=texture2D(uMo,trm(vW,1.),-.6)*uPj.y;float pl=smoothstep(1.6,4.2,dc.b),bd=dc.b+.16*sin(q.x*1.3+q.y*.9)+.05*sin(q.x*4.7+sin(q.y*3.9)*1.4);c+=.035*sin(q.y*5.3+sin(q.x*4.1)*1.5);float g=smoothstep(bd-px,bd+px,d);
       float ton=.5+.25*sin(q.x*.42+1.3*sin(q.y*.31))+.25*sin(q.y*.55+q.x*.2);
+      float ne=dc.a<-.01?smoothstep(.36,.6,-dc.a+.07*sin(q.x*1.7+sin(q.y*1.3)*1.3)+.05*sin(q.y*2.6-q.x*.9)):0.;dc.a=max(dc.a,0.);
       vec3 herbe=mix(vec3(.075,.25,.045),vec3(.135,.35,.055),ton);
-      vec3 sable=mix(vec3(.50,.30,.135),vec3(.80,.57,.31),smoothstep(-.05,.55,d));sable=mix(sable,mix(vec3(.60,.38,.19),vec3(.93,.69,.40),smoothstep(-.05,.9,d))*(.93+.07*sin(q.x*.9+sin(q.y*.8)*1.4)),pl);herbe=mix(herbe,mix(vec3(.036,.15,.045),vec3(.082,.225,.05),ton),dc.a);
-      float be=min(c,d-bd),som=1.-LM.r;herbe*=1.-(.2+.2*som)*M.r;herbe*=1.+.12*LM.r;sable*=1.-vec3(.11,.16,.2)*M.b;vec3 terre=vec3(.55,.34,.17)*(1.-vec3(.12,.17,.2)*(1.+som*.6)*M.g);terre*=1.-.2*smoothstep(-.02,-.2,c)*0.+.0;terre=mix(terre*.8,terre,smoothstep(0.,-.16,c));herbe=mix(herbe*vec3(1.22,1.15,.95),herbe,smoothstep(0.,.13,min(c,d-bd)));
+      vec3 sable=mix(vec3(.50,.30,.135),vec3(.80,.57,.31),smoothstep(-.05,.55,d));sable=mix(sable,mix(vec3(.60,.38,.19),vec3(.93,.69,.40),smoothstep(-.05,.9,d))*(.93+.07*sin(q.x*.9+sin(q.y*.8)*1.4)),pl);herbe=mix(herbe,mix(vec3(.036,.15,.045),vec3(.082,.225,.05),ton),dc.a);if(ne>0.){${NEI}}
+      float be=min(c,d-bd),som=1.-LM.r;herbe*=1.-(.2+.2*som)*M.r;herbe*=1.+.12*LM.r;sable*=1.-vec3(.11,.16,.2)*M.b;vec3 terre=mix(vec3(.55,.34,.17),vec3(.36,.52,.74),ne)*(1.-vec3(.12,.17,.2)*(1.+som*.6)*M.g);terre*=1.-.2*smoothstep(-.02,-.2,c)*0.+.0;terre=mix(terre*.8,terre,smoothstep(0.,-.16,c));herbe=mix(herbe*vec3(1.22,1.15,.95),herbe,smoothstep(0.,.13,min(c,d-bd)));
       vec3 col=mix(sable,mix(terre,herbe,smoothstep(-px,px,c)),g);
       col=mix(col,vec3(.06,.21,.19),smoothstep(-.2,-2.6,d));
       
       LM.rg*=LM.rg;mediump vec3 aoc=mix(vec3(LM.g),vec3(sqrt(LM.g)),min(col*1.3,vec3(.8)))*solH(vW);
-      float fl=0.;if(uPl>.01){float t2=.5+.27*sin(q.x*1.7+sin(q.y*1.25)*1.6)+.23*sin(q.y*2.1+q.x*.8);t2-=smoothstep(-.95,-.2,c)*.42;fl=smoothstep(.635,.655,t2+uPl*.1-.1)*g*uPl;col*=1.-.24*uPl;}
+      float fl=0.;if(uPl>.01){float t2=.5+.27*sin(q.x*1.7+sin(q.y*1.25)*1.6)+.23*sin(q.y*2.1+q.x*.8);t2-=smoothstep(-.95,-.2,c)*.42;fl=smoothstep(.635,.655,t2+uPl*.1-.1)*g*uPl*(1.-ne);col*=1.-.24*uPl*(1.-ne);}
       mediump vec3 c3=col*.3183*(uSC*nl*LM.r*ombreH(vW)+vA*aoc);if(fl>0.)c3=mix(c3,uCi*.8*mix(.6,1.,LM.g),fl*.72);`
       : `mediump vec3 col=vC;if(vT.z>.5&&vT.z<1.5||vT.z>2.5){vec4 g=texture2D(uG,vT.xy);float k=vT.z<1.5?g.g:vT.z<3.5?g.b:g.a;col*=max(vec3(0.),1.+(k-.5)*2.*vT.w);}
-      ${o.loin ? '' : `mediump float so=nl;if(nl>0.)so*=ombre4(uSM,vec2(3072.),1.,-.0006,1.,vec4(vO,1.))*ombreH(vW);`}
+      ${o.loin ? '' : `mediump float so=nl;if(nl>0.)so*=ombre4(uSM,vec2(3584.,2688.),1.,-.0006,1.,vec4(vO,1.))*ombreH(vW);`}
       // la trame : ton sur ton, un peu plus marquée dans l'ombre
       {vec4 g=texture2D(uMo,trm(vW,0.)${o.loin ? '*.17' : ''},-.6)*uPj.y;float mt=vT.z>1.5&&vT.z<2.5?vT.w*(vT.x<.5?g.r:vT.x<1.5?g.g:vT.x<2.5?g.b:g.a):vT.z>.5&&vT.z<1.5?(vT.w<.2?g.g:g.r)*.6:g.a*.6;col*=max(0.,1.-(.17+.2*smoothstep(.75,.1,${o.loin ? 'nl' : 'so'}))*mt);}
       ${o.loin ? `mediump vec3 c3=col*.3183*(uSC*nl+vA);c3=mix(c3,col*(.55+.45*nl)*(uLt+uNu*smoothstep(.75,1.,col.b)),.72);`
@@ -116,7 +120,7 @@ export function eau() {
         float px=length(fwidth(q))*.6+.01;vec4 LM=texture2D(uL,(q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])});{vec2 zb=abs((q-vec2(${f1(ZONE[0])},${f1(ZONE[1])}))/${f1(ZONE[2])}-.5)*2.;LM=mix(LM,vec4(1.),smoothstep(.95,.995,max(zb.x,zb.y)));}float o=LM.b*LM.b*ombreH(vW);
         float pr=smoothstep(-.05,-3.6,d);vec3 col=mix(uHautC,uBas,pr);
         // chaque eau a sa couleur : la mare est sombre et verte, la mer bleue, le lagon turquoise
-        {float mr=1.-smoothstep(9.,12.5,length((q-vec2(-27.5,12.))*vec2(.8,1.))),me=smoothstep(29.,37.,q.x-15.*smoothstep(-1.,-14.,q.y)),lg=1.-smoothstep(5.5,13.,length(q-vec2(25.2,33.)));col*=mix(vec3(1.),vec3(.62,.80,.52),mr);col*=mix(vec3(1.),vec3(.62,.92,1.16),me*(1.-lg));col=mix(col,uHautC*mix(vec3(.92,1.22,1.12),vec3(.42,1.06,1.02),pr),lg);}col=mix(vec3(.62,.46,.26)*(.4+uHautC),col,smoothstep(.02,-.75,d)*.92+.08);
+        float gl;{float mr=1.-smoothstep(9.,12.5,length((q-vec2(-27.5,12.))*vec2(.8,1.))),me=smoothstep(29.,37.,q.x-15.*smoothstep(-1.,-14.,q.y)),lg=1.-smoothstep(5.5,13.,length(q-vec2(25.2,33.)));gl=1.-smoothstep(12.,15.,length(q-vec2(${f1(GLACE[0])},${f1(GLACE[1])})));col=mix(col,mix(uHautC*vec3(.55,.92,1.12),uBas*vec3(.5,.72,1.25),pr),gl);col*=mix(vec3(1.),vec3(.62,.80,.52),mr);col*=mix(vec3(1.),vec3(.62,.92,1.16),me*(1.-lg));col=mix(col,uHautC*mix(vec3(.92,1.22,1.12),vec3(.42,1.06,1.02),pr),lg);}col=mix(mix(vec3(.62,.46,.26),vec3(.42,.80,.92),gl)*(.4+uHautC),col,smoothstep(.02,-.75,d)*.92+.08);
         col*=mix(.42,1.,o);col*=1.+(g.x+g.y)*.012;col=mix(col,min(col*1.4+.06,vec3(1.)),min(.9,.5*texture2D(uMo,trm(vec3(vW.x,0.,vW.z),1.),-.6).b*uPj.y*mix(.42,1.,smoothstep(-2.6,-.4,d))));
         float F=.05+.95*pow(1.-max(dot(N,V),0.),4.2);F=mix(.17,1.,F)*.86;
         vec2 uv=vR.xy/vR.w+N.xz*vec2(.55,1.1)*clamp(6./D,.12,1.);if(uRk>.01){vec3 R=textureLod(uR,uv,1.7).rgb;col=mix(col,R,F*uRk);}else col=mix(col,uCi,F*.55);
@@ -152,8 +156,8 @@ export function studio(R, f) { // f : 0 en plein jour, 1 au soleil couchant
 export async function cuisson(R, deco, sol, nS = 90, nC = 220, gens = null) {
   const sc = new T3.Scene(), dm = new T3.ShaderMaterial({ side: T3.DoubleSide, vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(gl_FragCoord.z,0.,0.,1.);}' });
   sc.add(new T3.Mesh(deco, dm), new T3.Mesh(sol, dm)); if (gens) sc.add(new T3.Mesh(gens, dm)); sc.background = new T3.Color(1, 1, 1); sc.children.forEach(o => o.frustumCulled = false);
-  const NZ = 4096, zt = new T3.WebGLRenderTarget(NZ, NZ, { type: T3.FloatType, format: T3.RedFormat, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter }), cam = new T3.OrthographicCamera(-70, 70, 70, -70, 1, 200), VP = new T3.Matrix4();
-  const u = { uD: { value: zt.texture }, uVP: { value: VP }, uW: { value: new T3.Vector4() }, uDir: { value: new T3.Vector3() }, uI: { value: 0 } }, vis = 'uniform sampler2D uD;uniform mat4 uVP;uniform vec4 uW;uniform vec3 uDir;float vis(vec3 p,float b){vec4 q=uVP*vec4(p,1.);vec3 s=q.xyz/q.w*.5+.5;vec2 px=vec2(1./4096.);float v=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5);v+=step(s.z-b/199.,texture2D(uD,s.xy+o*px).r);}return v*.25;}';
+  const NZ = 4096, zt = new T3.WebGLRenderTarget(NZ, NZ, { type: T3.FloatType, format: T3.RedFormat, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter }), cam = new T3.OrthographicCamera(-80, 80, 80, -80, 1, 220), VP = new T3.Matrix4();
+  const u = { uD: { value: zt.texture }, uVP: { value: VP }, uW: { value: new T3.Vector4() }, uDir: { value: new T3.Vector3() }, uI: { value: 0 } }, vis = 'uniform sampler2D uD;uniform mat4 uVP;uniform vec4 uW;uniform vec3 uDir;float vis(vec3 p,float b){vec4 q=uVP*vec4(p,1.);vec3 s=q.xyz/q.w*.5+.5;vec2 px=vec2(1./4096.);float v=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5);v+=step(s.z-b/219.,texture2D(uD,s.xy+o*px).r);}return v*.25;}';
   const add = { blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneFactor, blendEquation: T3.AddEquation, depthTest: false, depthWrite: false };
   // carte vue du ciel : sol (soleil, ciel) et surface de l'eau
   const NM = 2048, mt = new T3.WebGLRenderTarget(NM, NM, { type: T3.FloatType }), Z = ZONE, top = new T3.OrthographicCamera(Z[0], Z[0] + Z[2], -Z[1], -(Z[1] + Z[2]), -50, 50);
@@ -163,7 +167,7 @@ export async function cuisson(R, deco, sol, nS = 90, nC = 220, gens = null) {
   const nv = deco.attributes.position.count, NV = Math.ceil(Math.sqrt(nv)), vt = new T3.WebGLRenderTarget(NV, NV, { type: T3.FloatType }), pg = deco.clone(); pg.setIndex(null); pg.setAttribute('id', new T3.Float32BufferAttribute(Float32Array.from({ length: nv }, (_, i) => i), 1));
   const ps = new T3.Scene(), pm = new T3.Points(pg, new T3.ShaderMaterial({ ...add, uniforms: u, vertexShader: `${vis}attribute float id;varying vec2 r;void main(){float w=max(dot(normal,uDir),0.)*uW.z;r=vec2(w*vis(position+normal*.03,.03),w);float y=floor(id/${NV}.),x=id-y*${NV}.;gl_Position=vec4((vec2(x,y)+.5)/${NV}.*2.-1.,0.,1.);gl_PointSize=1.;}`, fragmentShader: 'varying vec2 r;void main(){gl_FragColor=vec4(r,0.,0.);}' })); pm.frustumCulled = false; ps.add(pm);
   R.autoClear = false; const cc = R.getClearColor(new T3.Color()), ca = R.getClearAlpha(); R.setClearColor(0, 0); for (const t of [mt, vt]) { R.setRenderTarget(t); R.clear(); }
-  const passe = (d, w) => { cam.position.copy(d).multiplyScalar(100).add(new T3.Vector3(4, 0, -7)); cam.up.set(0, 1, 0); if (Math.abs(d.y) > .98) cam.up.set(0, 0, 1); cam.lookAt(4, 0, -7); cam.updateMatrixWorld(); VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.uW.value.copy(w); u.uDir.value.copy(d); R.setRenderTarget(zt); R.clear(); R.render(sc, cam); R.setRenderTarget(mt); R.render(gs, top); R.render(gw, top); if (w.z) { R.setRenderTarget(vt); R.render(ps, top); } };
+  const passe = (d, w) => { cam.position.copy(d).multiplyScalar(100).add(new T3.Vector3(-3, 0, -7)); cam.up.set(0, 1, 0); if (Math.abs(d.y) > .98) cam.up.set(0, 0, 1); cam.lookAt(-3, 0, -7); cam.updateMatrixWorld(); VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.uW.value.copy(w); u.uDir.value.copy(d); R.setRenderTarget(zt); R.clear(); R.render(sc, cam); R.setRenderTarget(mt); R.render(gs, top); R.render(gw, top); if (w.z) { R.setRenderTarget(vt); R.render(ps, top); } };
   const a = new T3.Vector3(1, 0, 0).cross(SOLEIL).normalize(), b = SOLEIL.clone().cross(a), d = new T3.Vector3(), ga = 2.399963;
   for (let i = 0; i < nS; i++) { const r = Math.sqrt((i + .5) / nS) * .085, t = i * ga; d.copy(SOLEIL).addScaledVector(a, Math.cos(t) * r).addScaledVector(b, Math.sin(t) * r).normalize(); passe(d, new T3.Vector4(1 / nS, 0, 0, 0)); if (i % 10 === 9) await new Promise(r => setTimeout(r)); }
   for (let i = 0; i < nC; i++) { const y = Math.sqrt((i + .5) / nC), t = i * ga, r = Math.sqrt(1 - y * y); d.set(Math.cos(t) * r, Math.max(y, .06), Math.sin(t) * r).normalize(); passe(d, new T3.Vector4(0, 1 / nC, 1 / Math.max(y, .15), 0)); if (i % 10 === 9) await new Promise(r => setTimeout(r)); }

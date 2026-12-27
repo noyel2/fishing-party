@@ -40,9 +40,11 @@ const Vivant = (() => {
   }
   // un gros choc sur l'eau : tout ce qui flotte autour le sent
   const chocs = []; const choc = (x, z, k) => { chocs.push([x, z, k]); };
+  const autres = []; // le monde y ajoute ses glaçons et ses pingouins
   function step(dt, A) {
+    for (const f of autres) f(dt, A, chocs);
     while (chocs.length) { const [x, z, k] = chocs.pop(), R = 1.5 + k * 4; for (const n of pads) { const dx = n.x - x, dz = n.z - z, d = Math.hypot(dx, dz) || .01; if (d < R) { const f = (1 - d / R) * (1 + k * 2.4); n.vx += dx / d * f; n.vz += dz / d * f; n.vy += f * 1.1; agite = 5; } } for (const d of D) { const l = Math.hypot(d.x - x, d.z - z); if (l < R * 1.5) effraie(d, x, z, 1 - l / R / 1.5); } }
     const B = A.slice(); B.canard = []; canards(dt, B); nenuphars(dt, A.concat(B.canard.filter(c => pads.some(n => Math.abs(n.x - c.x) < 1.2 && Math.abs(n.z - c.z) < 1.2))));
   }
-  return { step, choc, pads, D, coin: f => { quand = f; } };
+  return { step, choc, autres, pads, D, coin: f => { quand = f; } };
 })();
