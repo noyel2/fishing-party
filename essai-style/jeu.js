@@ -2,6 +2,7 @@ import { THREE, clamp, lerp, lisse } from './formes.js';
 import { haut, lac, PONT, maille, distances } from './terrain.js';
 import { decor, lointain, HEURTE } from './decor.js';
 import { matiere, eau, ciel, studio, cuisson, U, SOLEIL } from './rendu.js';
+import { grain } from './grain.js';
 import { heros, poisson } from './heros.js';
 import { creeGear, creeMains } from './canne.js';
 const $ = i => document.getElementById(i), V = THREE.Vector3, Q = new URLSearchParams(location.search), CALME = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -12,7 +13,7 @@ const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .05, 700);
 const L = decor(), geo = L.geo(), sol = maille();
 const ombres = Q.has('cuit') ? null : (await import('./ombres.js')).default;
 if (ombres) { const b = atob(ombres.sommets), a = geo.attributes.aS; if (b.length !== a.count) console.error('ombres à refaire', b.length, a.count); for (let i = 0; i < a.count; i++) a.setW(i, b.charCodeAt(i) / 255); }
-const carte = new THREE.Texture(); carte.flipY = false; carte.minFilter = carte.magFilter = THREE.LinearFilter; carte.generateMipmaps = false; U.uL.value = carte; U.uD.value = distances();
+const carte = new THREE.Texture(); carte.flipY = false; carte.minFilter = carte.magFilter = THREE.LinearFilter; carte.generateMipmaps = false; U.uL.value = carte; U.uD.value = distances(); U.uG.value = grain();
 if (ombres) { const i = new Image(); i.src = ombres.image; await i.decode(); carte.image = i; carte.needsUpdate = true; }
 // découpé en carrés : seul ce qui est à l'écran est dessiné
 function carres(g, m, t, omb) { const p = g.attributes.position, I = g.index.array, B = new Map(), G = new THREE.Group(); for (let i = 0; i < I.length; i += 3) { const x = Math.floor((p.getX(I[i]) + 3) / t), z = Math.floor((p.getZ(I[i]) + 3) / t), k = x + ',' + z; let l = B.get(k); if (!l) B.set(k, l = []); l.push(I[i], I[i + 1], I[i + 2]); } for (const l of B.values()) { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(l); const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of l) b.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingBox = b; q.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(q, m); o.castShadow = o.receiveShadow = !!omb; o.matrixAutoUpdate = false; G.add(o); } S.add(G); return G; }
@@ -31,8 +32,9 @@ function regle(k) { heure = k; const h = H[k]; jour.color.copy(h.s); jour.intens
 regle(heure);
 // ---------- pêcheur, canne, prise ----------
 const P = heros(); P.x = .1; P.z = 5.1; P.cap = -.15; S.add(P.g);
+const maillesT = ([a, b]) => { const c = document.createElement('canvas'), n = 256; c.width = c.height = n; const x = c.getContext('2d'), I = x.createImageData(n, n), d = U.uG.value.image.data; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 4, v = 150 + d[(j * 2 * 512 + i * 2) * 4 + 2] * .53; I.data[k] = I.data[k + 1] = I.data[k + 2] = Math.min(255, v); I.data[k + 3] = 255; } x.putImageData(I, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(a, b); t.anisotropy = 4; return t; };
 const T = U.uT, mains = new THREE.Group(); S.add(mains);
-const W = { hands: mains, scene: S, cam, vcam: cam, w: 1, h: 1, time: T, ramp: null, ink() { }, air: x => x, std: ({ rug, shininess, specular, ...o }) => new THREE.MeshStandardMaterial({ roughness: rug ?? .32, ...o }), lam: o => new THREE.MeshStandardMaterial({ roughness: .3, ...o }),
+const W = { hands: mains, scene: S, cam, vcam: cam, w: 1, h: 1, time: T, ramp: null, ink() { }, air: x => x, laine: null, std: ({ rug, laine, ..._ }) => W.std0({ rug, ..._, ...(laine ? { map: maillesT(laine) } : {}) }), std0: ({ rug, shininess, specular, ...o }) => new THREE.MeshStandardMaterial({ roughness: rug ?? .32, ...o }), lam: o => new THREE.MeshStandardMaterial({ roughness: .3, ...o }),
   paint(w, h, f, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; },
   peau() { const m = new THREE.MeshStandardMaterial({ color: '#f0b48a', roughness: .48 }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aC,aR;varying float vC,vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;vR=aR;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vC,vR;').replace('#include <color_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.30,.17),smoothstep(0.,.5,vR)*.2);diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.24,.16),smoothstep(.2,.75,vC)*.8);'); }; return m; } };
 const G = creeGear(W, creeMains(W)); G.lure.visible = false; G.g.traverse(o => { o.receiveShadow = o.castShadow = false; });
@@ -47,9 +49,13 @@ function reflet() {
   const a = [mer, terre, mains, G.line, P.g].map(o => [o, o.visible]); mer.visible = mains.visible = terre.visible = G.line.visible = false; R.setRenderTarget(RT); R.render(S, vc); R.setRenderTarget(null); a.forEach(([o, k]) => o.visible = k);
 }
 // ---------- caméra et gestes ----------
-let mode = 'marche', k = 0, but = 0, regardX = 0, regardY = 0, rx = 0, ry = 0, vit = 0, montre = 0, mk = 0, doigt = null, prox = 0, bouge = 0; const cible = new V(.3, .9, 4.2), base = new V(), dir = new V(0, 1, 0), pull = new V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), pa = new V(), pb = new V(), m4 = new THREE.Matrix4(), e4 = new THREE.Euler(0, 0, 0, 'YXZ'), UP = new V(0, 1, 0), lp = new V(-1.15, 0, -9.6), hp = new V();
-const surPont = (x, z) => Math.abs(x - PONT.x) < PONT.w - .2 && z > PONT.z1 + .25 && z < PONT.z0 + .3, libre = (x, z) => surPont(x, z) || lac(x, z) > .3 && Math.abs(x) < 10 && z < 11.5 && z > 1 && !HEURTE.some(h => Math.hypot(h[0] - x, h[1] - z) < h[2] + .2);
+let vir = 0, sx = 0, sz = 1, avx = 0, avz = 0, k = 0, but = 0, regardX = 0, regardY = 0, rx = 0, ry = 0, vit = 0, montre = 0, mk = 0, doigt = null, prox = 0, bouge = 0; const cible = new V(.3, .9, 4.2), base = new V(), dir = new V(0, 1, 0), pull = new V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), pa = new V(), pb = new V(), m4 = new THREE.Matrix4(), e4 = new THREE.Euler(0, 0, 0, 'YXZ'), UP = new V(0, 1, 0), lp = new V(-1.15, 0, -9.6), hp = new V();
+const surPont = (x, z) => Math.abs(x - PONT.x) < PONT.w - .32 && z > PONT.z1 + .42 && z < PONT.z0 + .3, libre = (x, z) => surPont(x, z) || lac(x, z) > .3 && Math.abs(x) < 10 && z < 11.5 && z > 1 && !HEURTE.some(h => Math.hypot(h[0] - x, h[1] - z) < h[2] + .2);
 const solY = (x, z) => { const h = haut(x, z); return Math.abs(x) < PONT.w && z < PONT.z0 + .1 && z > PONT.z1 ? PONT.y : Math.abs(x) < PONT.w ? lerp(PONT.y, h, lisse(PONT.z0 + .1, PONT.z0 + .5, z)) : h; };
+// petits nuages ronds sous les pieds
+const NU = [], ng = new THREE.SphereGeometry(1, 12, 9), nm = new THREE.MeshLambertMaterial({ color: '#f3e4c6', emissive: '#6b5a44' }); for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(ng, nm); m.visible = false; m.userData.t = 1; S.add(m); NU.push(m); } let ni = 0;
+function poussiere(dt) { const p = P.pied; if (p && !surPont(P.x, P.z) && k < .1) { const m = NU[ni++ % NU.length], c = Math.cos(P.cap), s = Math.sin(P.cap); m.userData.t = 0; m.userData.r = .06 + Math.random() * .045; m.position.set(P.x + c * p * .1 - s * .22, P.y + .05, P.z - s * p * .1 - c * .22); m.userData.x = -s * .5 + (Math.random() - .5) * .5; m.userData.z = -c * .5 + (Math.random() - .5) * .5; }
+  for (const m of NU) { const u = m.userData; if (u.t >= 1) { m.visible = false; continue; } u.t += dt * 2.4; const a = Math.min(u.t, 1); m.visible = true; m.position.x += u.x * dt * (1 - a); m.position.z += u.z * dt * (1 - a); m.position.y += dt * .28; m.scale.setScalar(Math.max(.001, u.r * Math.sin(Math.PI * Math.pow(a, .55)) * 1.25)); } }
 addEventListener('pointerdown', e => { if (e.target.closest('button')) return; doigt = { id: e.pointerId, x: e.clientX, y: e.clientY, X: e.clientX, Y: e.clientY }; });
 addEventListener('pointermove', e => { if (!doigt || e.pointerId !== doigt.id) return; if (but) { regardX = clamp(regardX - (e.clientX - doigt.X) * .003, -.6, .6); regardY = clamp(regardY - (e.clientY - doigt.Y) * .002, -.22, .3); } doigt.X = e.clientX; doigt.Y = e.clientY; });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (doigt && e.pointerId === doigt.id) doigt = null; });
@@ -60,14 +66,14 @@ function taille() { const w = innerWidth, h = innerHeight; if (w === w0 && h ===
 function pas(dt) {
   T.value += dt; const t = T.value, E = r => 1 - Math.exp(-dt * r);
   // marche
-  let mx = 0, mz = 0; if (!but && k < .1) { if (doigt) { mx = (doigt.X - doigt.x) / 46; mz = (doigt.Y - doigt.y) / 46; const l = Math.hypot(mx, mz); if (l > 1) { doigt.x += (l - 1) * mx / l * 46; doigt.y += (l - 1) * mz / l * 46; } } mx += (touches.ArrowRight || 0) - (touches.ArrowLeft || 0); mz += (touches.ArrowDown || 0) - (touches.ArrowUp || 0); }
-  let l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; l = 1; } if (l < .14) l = 0; vit += (l - vit) * E(12); if (l) { bouge = 1; const c = Math.atan2(mx, mz); let d = c - P.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); P.cap += d * E(14); } else if (!but && !bouge) P.cap = -.12;
-  if (vit > .02 && l) { const s = vit * 3.5 * dt, dx = mx / l * s, dz = mz / l * s; if (libre(P.x + dx, P.z + dz)) { P.x += dx; P.z += dz; } else if (libre(P.x + dx, P.z)) P.x += dx; else if (libre(P.x, P.z + dz)) P.z += dz; }
+  let mx = 0, mz = 0; if (!but && k < .1) { if (doigt) { mx = (doigt.X - doigt.x) / 38; mz = (doigt.Y - doigt.y) / 38; const l = Math.hypot(mx, mz); if (l > 1) { doigt.x += (l - 1) * mx / l * 38; doigt.y += (l - 1) * mz / l * 38; } } mx += (touches.ArrowRight || 0) - (touches.ArrowLeft || 0); mz += (touches.ArrowDown || 0) - (touches.ArrowUp || 0); }
+  let l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; l = 1; } if (l < .14) l = 0; if (l) l = .55 + .45 * clamp((l - .14) / .6, 0, 1); vit += (l - vit) * E(l > vit ? 14 : 9); vir *= 1 - E(10); if (l) { bouge = 1; const c = Math.atan2(mx, mz); let d = c - P.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); const q = d * E(17); P.cap += q; vir += (q / Math.max(dt, .001) - vir) * E(14); sx = mx / Math.hypot(mx, mz); sz = mz / Math.hypot(mx, mz); } else if (!but && !bouge) P.cap = -.12;
+  if (vit > .03 && !but) { const s = vit * 6.3 * dt; for (const a of [0, .4, -.4, .8, -.8, 1.2, -1.2]) { const c = Math.cos(a), n = Math.sin(a), dx = (sx * c - sz * n) * s * c, dz = (sx * n + sz * c) * s * c; if (libre(P.x + dx, P.z + dz)) { P.x += dx; P.z += dz; break; } } } // contourne ce qu'il touche
   if (but) { const e = E(5); P.x += (0 - P.x) * e; P.z += (-1.9 - P.z) * e; let d = Math.PI - P.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); P.cap += d * E(9); }
-  P.y = solY(P.x, P.z); P.maj(dt, vit, t); prox = !but && P.z < 3.4 && surPont(P.x, P.z);
+  P.y = solY(P.x, P.z); P.maj(dt, but ? clamp(Math.hypot(P.x, P.z + 1.9) * 1.2, 0, .8) : vit, t, vir); poussiere(dt); prox = !but && P.z < 3.4 && surPont(P.x, P.z);
   // caméra : du dessus vers les yeux, d'un seul mouvement
   k = CALME ? but : clamp(k + (but ? 1 : -1) * dt / 1.25, 0, 1); const z = k * k * (3 - 2 * k), A = cam.aspect, fv = 26, larg = A < .8 ? 8.3 : 12.5, D = Math.max(larg / 2 / Math.tan(Math.atan(Math.tan(fv * Math.PI / 360) * A)), 24), pi = .80;
-  cible.x += (clamp(P.x, -5, 5) * .92 - cible.x) * E(5); cible.z += (P.z - (A < .8 ? 1.55 : .8) - cible.z) * E(5); cible.y = .75; pa.set(cible.x, cible.y + Math.sin(pi) * D, cible.z + Math.cos(pi) * D); m4.lookAt(pa, cible, UP); qa.setFromRotationMatrix(m4);
+  avx += ((but ? 0 : sx * vit * .75) - avx) * E(2.6); avz += ((but ? 0 : sz * vit * .9) - avz) * E(2.6); cible.x += (clamp(P.x, -6, 6) * .94 + avx - cible.x) * E(7); cible.z += (P.z + avz - (A < .8 ? 1.55 : .8) - cible.z) * E(7); cible.y = .75; pa.set(cible.x, cible.y + Math.sin(pi) * D, cible.z + Math.cos(pi) * D); m4.lookAt(pa, cible, UP); qa.setFromRotationMatrix(m4);
   rx += (regardX - rx) * E(10); ry += (regardY - ry) * E(10); pb.set(0, PONT.y + 1.55 + Math.sin(t * 1.1) * .006, -2.05); e4.set(-.075 + ry + Math.sin(t * .9) * .002, rx, 0); qb.setFromEuler(e4); const zp = lisse(0, .9, k); cam.position.lerpVectors(pa, pb, 1 - (1 - zp) ** 2.4); cam.quaternion.slerpQuaternions(qa, qb, lisse(.25, 1, k)); cam.fov = lerp(fv, A < .8 ? 64 : 52, z); cam.near = lerp(2, .06, lisse(0, .8, k)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   P.g.visible = k < .8; U.uH.value.set(P.x, P.y, P.z); U.uHk.value = 1;
   // canne
@@ -77,7 +83,8 @@ function pas(dt) {
     pris.position.copy(hp); pris.rotation.set(Math.sin(t * 1.7) * .04, rx - 1.42 + Math.sin(t * .8) * .16, Math.sin(t * 2.3) * .05); pris.scale.setScalar(1.02); pris.userData.maj(t); v1.copy(hp); v1.y += .355; bou.position.set(lp.x, lp.y + .01, lp.z); bou.rotation.set(Math.sin(t * 1.4) * .07, 0, Math.sin(t * 1.8) * .07); bou.scale.setScalar(1.9); bou.visible = f && mk < .5; if (mk < .5) { v1.copy(lp); v1.y += .55; } G.thread(v1, G.S.tip.distanceTo(v1) * (mk < .5 ? 1.02 : 1), dt, 0); }
   $('peche').hidden = !(prox && k < .05 && !vue); $('retour').hidden = $('prise').hidden = !(but && k > .95 && !vue); $('heure').hidden = !!vue; const tx = montre ? 'Relâcher' : 'Voir une prise'; if ($('prise').textContent !== tx) $('prise').textContent = tx;
 }
-let vue = Q.has('photo') ? 1 : 0; function image() { taille(); reflet(); R.render(S, cam); }
+let vue = Q.has('photo') ? 1 : 0; let tour = 0; function image() { taille(); if (k > 0 || !(tour++ & 1)) reflet(); // vu du dessus, le reflet se refait une image sur deux
+  R.render(S, cam); }
 if (Q.has('cuit')) window.cuit = n => cuisson(R, geo, maille(1), 90 * n | 0, 220 * n | 0);
 else {
   // tout est préparé avant de lever le rideau : aucune saccade au premier passage

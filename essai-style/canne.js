@@ -94,7 +94,7 @@ const creeGear = ((W, Mains) => {
     const holder = new THREE.Group(); holder.matrixAutoUpdate = false; g.add(holder); const F = {}, fait = k => { if (!F[k]) { F[k] = Mains.build(formes[k]); F[k].visible = false; holder.add(F[k]); } return F[k]; };
     // avant-bras : revers retourné au ras du poignet, chemise à carreaux
     const arm = new THREE.Group(); g.add(arm); const lt = (p, m, w) => { const q = new THREE.LatheGeometry(p.map(a => new THREE.Vector2(...a)), 28), o = new THREE.Mesh(q, m); o.frustumCulled = false; if (w) W.ink(o, w); arm.add(o); return o; };
-    lt([[.034, .02], [.041, .014], [.0455, .02], [.047, .05], [.0445, .058], [.038, .059]], std({ color: '#fff4dc', rug: .8, side: THREE.DoubleSide }), 2.2); lt([[.03, .03], [.034, .021]], std({ color: '#b98f86', side: THREE.DoubleSide }), 0); lt([[.04, .054], [.0455, .07], [.049, .13], [.0525, .17], [.0535, .24], [.058, .28], [.063, .5], [.069, .9]], std({ color: '#2f8a8f', rug: .8 }), 2.4);
+    lt([[.034, .02], [.041, .014], [.0455, .02], [.047, .05], [.0445, .058], [.038, .059]], std({ color: '#fff4dc', rug: .8, side: THREE.DoubleSide }), 2.2); lt([[.03, .03], [.034, .021]], std({ color: '#b98f86', side: THREE.DoubleSide }), 0); lt([[.04, .054], [.0455, .07], [.049, .13], [.0525, .17], [.0535, .24], [.058, .28], [.063, .5], [.069, .9]], std({ color: '#3fa3a8', rug: .8, laine: [4, 5] }), 2.4);
     const w = new V3(), nf = new V3(), UP = new V3(0, 1, 0); let cur = null;
     const pose = k => { if (cur) cur.visible = false; cur = fait(k); cur.visible = true; };
     // le poignet ne se casse jamais : l'avant-bras reste proche de l'axe de la main
