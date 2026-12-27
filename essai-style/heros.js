@@ -1,26 +1,17 @@
 // Le petit pêcheur et sa prise : des figurines lisses.
 import { THREE, Lot, TAU, lisse, lerp } from './formes.js';
 import { matiere } from './rendu.js';
-const PEAU = '#f0b48a', V = THREE.Vector2;
-export function heros() {
+import { PERSOS } from './persos.js';
+const V = THREE.Vector2;
+export function heros(n0 = 0) {
   const m = matiere({ perso: 1 }), G = new THREE.Group(), pc = (f, par = G, p = [0, 0, 0]) => { const L = new Lot(); f(L); const o = new THREE.Mesh(L.geo(), m); o.receiveShadow = true; o.position.set(...p); par.add(o); return o; };
   const ombre = o => { const s = o.geometry.attributes.aS, n = o.geometry.attributes.normal; for (let i = 0; i < s.count; i++) s.setW(i, .62 + .38 * lisse(-1, .5, n.getY(i))); return o; };
-  const corps = ombre(pc(L => {
-    L.tour([[0, .3], [.17, .3], [.225, .36], [.235, .48], [.215, .62], [.17, .74], [.09, .8], [0, .81]], (x, y) => y > .575 ? (Math.floor(y * 22) % 2 ? '#fff4dc' : '#2f8a8f') : '#ef7f2e', { q: .72, n: 40, t: [3, [3, 2], .16] });
-    for (const s of [1, -1]) { L.bte(.075, .34, .03, '#ef7f2e', [s * .1, .62, .165], { rr: .015, r: [-.33, 0, s * -.04], q: .7 }); L.sph(.026, '#ffd45c', [s * .1, .56, .215], { m: 1, q: .28, s: [1, 1, .5] }); L.bte(.07, .36, .03, '#ef7f2e', [s * .09, .63, -.17], { rr: .015, r: [.32, 0, s * .1], q: .7 }); }
-    L.bte(.2, .14, .04, '#e2701f', [0, .45, .225], { rr: .02, q: .72 });
-  }));
-  const tete = ombre(pc(L => {
-    L.sph(.345, PEAU, [0, .3, 0], { s: [1.03, .95, .97], n: 44, q: .5 }); for (const s of [1, -1]) { L.sph(.075, PEAU, [s * .345, .27, 0], { s: [.6, 1, .9], q: .5 }); L.sph(.047, '#201a1e', [s * .125, .285, .3], { s: [.86, 1.25, .5], r: [0, s * .36, 0], q: .08, n: 20 }); L.sph(.014, '#ffffff', [s * .125 + .014, .312, .325], { e: 0, q: .2, n: 10 }); L.sph(.06, '#ee8262', [s * .205, .19, .262], { s: [1, .62, .25], r: [.1, s * .66, 0], q: .6 }); L.cap(.013, .055, '#5b2f1c', [s * .13, .388, .298], { r: [-.25, 0, Math.PI / 2 - s * .14], q: .7, n: 8 }); }
-    L.sph(.05, '#ea9c74', [0, .225, .335], { s: [1.1, .9, .9], q: .42 }); L.tube([[-.075, .15, .303], [-.035, .127, .317], [.035, .127, .317], [.075, .15, .303]], .0105, '#8e3f2c', { q: .5, k: 14, n: 8 });
-    // cheveux et bonnet
-    const h = []; for (let i = 0; i < 9; i++) { const a = Math.PI * (.93 + i / 8 * 1.14); h.push([Math.cos(a) * .3, .3 + (i % 2) * .025, Math.sin(a) * .29 + .0, .105]); } L.boules([[0, .33, -.06, .33], ...h], .07, '#6b3a22', { q: .6, n: 48, o: [0, .32, -.05] }); for (const s of [1, -1]) L.sph(.085, '#6b3a22', [s * .285, .385, .15], { s: [.7, 1.1, .9], q: .6 });
-    L.tour([[.352, .4], [.366, .43], [.355, .52], [.29, .63], [.16, .7], [0, .72]], '#d8412f', { q: .74, n: 44, r: [-.1, 0, 0], t: [3, [4, 1.1], .42] }); L.tore(.35, .055, '#f5e6c8', [0, .425, .012], { r: [Math.PI / 2 - .1, 0, 0], q: .82, n: 44, s: [1, 1, 1.15], t: [3, [.6, 5], .22] }); L.sph(.09, '#f5e6c8', [0, .73, -.075], { q: .85, n: 24 });
-  }, G, [0, .75, 0]));
-  const bras = [1, -1].map(s => ombre(pc(L => { L.cap(.068, .19, '#2f8a8f', [0, -.12, 0], { q: .72 }); L.cyl(.073, .073, .05, '#fff4dc', [0, -.235, 0], { q: .72 }); L.sph(.078, PEAU, [0, -.31, .01], { s: [.92, 1.05, 1], q: .5 }); L.cap(.026, .035, PEAU, [-s * .055, -.295, .045], { r: [.5, 0, -s * .5], q: .5, n: 10 }); }, G, [s * .215, .7, 0])));
-  const jambes = [1, -1].map(s => ombre(pc(L => { L.cap(.092, .1, '#ef7f2e', [0, -.08, 0], { q: .72 }); L.cyl(.1, .1, .07, '#f5e6c8', [0, -.175, 0], { q: .7 }); L.boules([[0, -.27, -.01, .095], [0, -.29, .085, .085]], .08, '#4b3a7c', { q: .35, n: 22 }); L.bte(.19, .04, .29, '#2e2450', [0, -.345, .035], { rr: .02, q: .5 }); }, G, [s * .11, .37, 0])));
+  // les morceaux articulés ; habille() change les formes, jamais le mouvement
+  const vide = () => {}, corps = pc(vide), tete = pc(vide, G, [0, .75, 0]), bras = [1, -1].map(s => pc(vide, G, [s * .215, .7, 0])), jambes = [1, -1].map(s => pc(vide, G, [s * .11, .37, 0]));
+  const deja = new Map(), met = (o, f, i = '') => { const c = H.n + ':' + noms.get(o) + i; if (!deja.has(c)) { const L = new Lot(); L.T3 = THREE; f(L); o.geometry = L.geo(); ombre(o); deja.set(c, o.geometry); } o.geometry = deja.get(c); }, noms = new Map([[corps, 'c'], [tete, 't'], ...bras.map(b => [b, 'b']), ...jambes.map(j => [j, 'j'])]);
+  const habille = n => { const p = PERSOS[H.n = n]; met(corps, p.corps); met(tete, p.tete); bras.forEach((o, i) => met(o, L => p.bras(L, i ? -1 : 1), i)); jambes.forEach(o => met(o, p.jambe)); };
   // la course : petits pas très vifs, buste penché, bras qui pompent, tête souple, freinage en glissade
-  let ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, x: 0, y: 0, z: 0, cap: 0, pied: 0,
+  let ph = 0, al = 0, pen = 0, vp = 0, tw = 0, frein = 0, va = 0, rou = 0; const H = { g: G, n: 0, habille, x: 0, y: 0, z: 0, cap: 0, pied: 0,
     maj(dt, v, t, vir = 0) {
       const E = r => 1 - Math.exp(-dt * r); al += (v - al) * E(v > al ? 16 : 11); if (al < .004) al = 0; const p0 = Math.floor(ph / Math.PI); const cad = 19 - 4 * Math.max(0, Math.min(1, (dt - .018) / .012)); ph += dt * (al > .02 ? 7 + (cad - 7) * al : 0); // pas moins serrés quand il y a peu d'images : chaque pas reste lisible
       H.pied = al > .35 && Math.floor(ph / Math.PI) !== p0 ? (p0 % 2 ? 1 : -1) : 0;
@@ -31,7 +22,7 @@ export function heros() {
       bras.forEach((b, i) => { const k = i ? 1 : -1, s = Math.sin(ph) * k; b.rotation.set(-s * 1.15 * al - al * .35 - frein * .5, 0, (i ? -1 : 1) * (.24 + al * .16 + frein * .5 + r * .025)); b.position.y = .7 + haut; });
       corps.position.y = haut; corps.rotation.set(0, tw * .16, 0); corps.scale.set(1 + ecr * .6 - r * .008, 1 - ecr + r * .012, 1 + ecr * .6 - r * .008);
       tete.position.set(0, .75 + haut * 1.25 - ecr * .5 + r * .008, 0); tete.rotation.set(-pen * .55 + Math.cos(ph * 2) * .015 * al, Math.sin(t * .7) * .1 * (1 - al) - tw * .06, -rou * .5 + tw * .05);
-      G.rotation.set(0, H.cap, 0); G.rotateX(pen); G.rotateZ(rou); G.position.set(H.x, H.y, H.z); } }; return H;
+      G.rotation.set(0, H.cap, 0); G.rotateX(pen); G.rotateZ(rou); G.position.set(H.x, H.y, H.z); } }; habille(n0); return H;
 }
 // une perche : tout en douceur, gros yeux, rayures franches
 export function poisson() {

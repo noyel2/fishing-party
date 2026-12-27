@@ -7,13 +7,18 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#79b7c4;touch-action:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #voile{position:fixed;inset:0;background:#2f8088;display:grid;place-items:center;color:#fff4dc;font:34px Titre,sans-serif;transition:opacity .7s,background .7s;z-index:5}
-#voile.pret{background:#2f808855;align-items:end;padding-bottom:calc(90px + env(safe-area-inset-bottom))}#voile.pret button{font-size:30px;min-height:76px;padding:2px 52px 0}
 #voile.fini{opacity:0;pointer-events:none}
 #bas{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;pointer-events:none}
 button{pointer-events:auto;font:23px/1 Titre,sans-serif;border:0;border-radius:24px;min-height:62px;padding:2px 26px 0;color:#fff;background:linear-gradient(#f0694f,#d8412f);box-shadow:inset 0 2px 1px #ffffff66,inset 0 -5px 8px #8d1f1455,0 5px 14px #14384055;transition:transform .12s,opacity .25s;cursor:pointer}
 button:active{transform:scale(.95)}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shadow:inset 0 2px 1px #fff,inset 0 -5px 8px #b0845022,0 5px 14px #14384055}
 #heure{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;min-height:50px;font-size:19px;padding:2px 20px 0}
+#perso{position:fixed;top:calc(78px + env(safe-area-inset-top));right:16px;min-height:50px;font-size:19px;padding:2px 20px 0}
+#choix{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none}
+#carte{background:linear-gradient(#fffaf0,#f7e8cb);color:#4a3428;border-radius:28px;padding:15px 24px 14px;text-align:center;width:min(340px,calc(100% - 40px));box-shadow:inset 0 2px 1px #fff,0 8px 22px #14384044;font-family:Titre,sans-serif}
+#nom{font-size:31px;line-height:1.1;font-weight:400;margin:0}#mot{font:17px/1.35 ui-rounded,-apple-system,system-ui,sans-serif;font-weight:500;margin:7px 0 6px;min-height:46px;display:grid;place-items:center}#rang{font-size:15px;color:#8a6a4e}
+#rangee{display:flex;gap:14px;align-items:center}#rangee .fl{width:66px;min-height:66px;padding:0;border-radius:50%;display:grid;place-items:center}#jouer{min-height:70px;padding:2px 40px 0;font-size:28px;border-radius:28px}
+@media (min-aspect-ratio:1/1){#choix{left:auto;right:4%;bottom:50%;transform:translateY(50%)}#carte{width:320px}}
 #ips{position:fixed;top:calc(16px + env(safe-area-inset-top));left:16px;font:16px Titre,sans-serif;color:#fff;background:#1c3a4699;border-radius:14px;padding:9px 13px 7px;pointer-events:none;max-width:calc(100% - 150px)}
 #ips:empty{display:none}
 [hidden]{display:none!important}
@@ -21,6 +26,8 @@ button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shado
 </style></head><body>
 <canvas id="c" aria-label="Un coin de pêche au bord du lac"></canvas>
 <button id="heure" class="clair">Le soir</button>
+<button id="perso" class="clair" hidden>Personnage</button>
+<div id="choix" hidden><div id="carte" aria-live="polite"><h1 id="nom"></h1><p id="mot"></p><div id="rang"></div></div><div id="rangee"><button id="avant" class="clair fl" aria-label="Personnage précédent"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5 8 13l8 8"/></svg></button><button id="jouer">Jouer</button><button id="apres" class="clair fl" aria-label="Personnage suivant"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#4a3428" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l8 8-8 8"/></svg></button></div></div>
 <div id="ips"></div>
 <div id="bas"><button id="retour" class="clair" hidden>Retour</button><button id="prise" hidden>Voir une prise</button><button id="peche" hidden>Pêcher ici</button></div>
 <div id="voile">Un instant…</div>

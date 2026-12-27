@@ -1,6 +1,7 @@
 import { THREE, clamp, lerp, lisse } from './formes.js';
 import { haut, lac, PONT, maille, distances } from './terrain.js';
 import { decor, lointain, HEURTE } from './decor.js';
+import { PERSOS } from './persos.js';
 import { matiere, decorLeger, eau, ciel, studio, cuisson, U, SOLEIL } from './rendu.js';
 import { grain } from './grain.js';
 import { heros, poisson } from './heros.js';
@@ -32,7 +33,8 @@ const envs = { matin: studio(R, 0), soir: studio(R, 1) }; let heure = Q.get('h')
 function regle(k) { heure = k; const h = H[k]; jour.color.copy(h.s); jour.intensity = h.i; S.environment = envs[k]; S.environmentIntensity = h.e; U.uSH.value = envs[k].userData.sh; U.uEk.value = h.e; R.toneMappingExposure = h.x; U.uN.value = h.n; const u = dome.material.uniforms; u.a.value.set(h.ciel[0]); u.b.value.set(h.ciel[1]); u.c.value.set(h.ciel[2]); U.uCi.value.set(h.ciel[1]); rp && rp.set(9, 99, 9); U.uBas.value.set(h.b); U.uHautC.value.set(h.h); U.uSC.value.copy(h.s).multiplyScalar(h.i); lampes.forEach(l => { l.intensity = l.userData.i; l.visible = !!h.n; }); halo.forEach(o => o.visible = !!h.n); $('heure').textContent = k === 'matin' ? 'Le soir' : 'Le matin'; }
 regle(heure);
 // ---------- pêcheur, canne, prise ----------
-const P = heros(); P.x = .1; P.z = 5.1; P.cap = -.15; S.add(P.g);
+let nPerso = 0; try { nPerso = clamp(+localStorage.getItem('essai-perso') || 0, 0, PERSOS.length - 1); } catch (e) { }
+const P = heros(nPerso); P.x = .1; P.z = 5.1; P.cap = -.15; S.add(P.g);
 const maillesT = ([a, b]) => { const c = document.createElement('canvas'), n = 256; c.width = c.height = n; const x = c.getContext('2d'), I = x.createImageData(n, n), d = U.uG.value.image.data; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 4, v = 150 + d[(j * 2 * 512 + i * 2) * 4 + 2] * .53; I.data[k] = I.data[k + 1] = I.data[k + 2] = Math.min(255, v); I.data[k + 3] = 255; } x.putImageData(I, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(a, b); t.anisotropy = 4; return t; };
 const T = U.uT, mains = new THREE.Group(); S.add(mains);
 const W = { hands: mains, scene: S, cam, vcam: cam, w: 1, h: 1, time: T, ramp: null, ink() { }, air: x => x, laine: null, std: ({ rug, laine, ..._ }) => W.std0({ rug, ..._, ...(laine ? { map: maillesT(laine) } : {}) }), std0: ({ rug, shininess, specular, ...o }) => new THREE.MeshStandardMaterial({ roughness: rug ?? .32, ...o }), lam: o => new THREE.MeshStandardMaterial({ roughness: .3, ...o }),
@@ -50,6 +52,8 @@ function reflet() {
   const a = [mer, terre, mains, G.line, P.g].map(o => [o, o.visible]); mer.visible = mains.visible = terre.visible = G.line.visible = false; R.setRenderTarget(RT); R.render(S, vc); R.setRenderTarget(null); a.forEach(([o, k]) => o.visible = k);
 }
 // ---------- caméra et gestes ----------
+let choix = 1, ch = 1, tourne = 0; const v3 = new V(), v4 = new V();
+const change = n => { nPerso = (n + PERSOS.length) % PERSOS.length; P.habille(nPerso); tourne = 0; const p = PERSOS[nPerso]; $('nom').textContent = p.nom; $('mot').textContent = p.mot; $('rang').textContent = (nPerso + 1) + ' sur ' + PERSOS.length; try { localStorage.setItem('essai-perso', nPerso); } catch (e) { } };
 let vir = 0, sx = 0, sz = 1, avx = 0, avz = 0, k = 0, but = 0, regardX = 0, regardY = 0, rx = 0, ry = 0, vit = 0, montre = 0, mk = 0, doigt = null, prox = 0, bouge = 0; const cible = new V(.3, .9, 4.2), base = new V(), dir = new V(0, 1, 0), pull = new V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), pa = new V(), pb = new V(), m4 = new THREE.Matrix4(), e4 = new THREE.Euler(0, 0, 0, 'YXZ'), UP = new V(0, 1, 0), lp = new V(-1.15, 0, -9.6), hp = new V();
 const surPont = (x, z) => Math.abs(x - PONT.x) < PONT.w - .32 && z > PONT.z1 + .42 && z < PONT.z0 + .3, libre = (x, z) => surPont(x, z) || lac(x, z) > .3 && Math.abs(x) < 10 && z < 11.5 && z > 1 && !HEURTE.some(h => Math.hypot(h[0] - x, h[1] - z) < h[2] + .2);
 const solY = (x, z) => { const h = haut(x, z); return Math.abs(x) < PONT.w && z < PONT.z0 + .1 && z > PONT.z1 ? PONT.y : Math.abs(x) < PONT.w ? lerp(PONT.y, h, lisse(PONT.z0 + .1, PONT.z0 + .5, z)) : h; };
@@ -67,42 +71,47 @@ function taille() { const w = innerWidth, h = innerHeight; if (w === w0 && h ===
 function pas(dt) {
   T.value += dt; const t = T.value, E = r => 1 - Math.exp(-dt * r);
   // marche
-  let mx = 0, mz = 0; if (!but && k < .1) { if (doigt) { mx = (doigt.X - doigt.x) / 38; mz = (doigt.Y - doigt.y) / 38; const l = Math.hypot(mx, mz); if (l > 1) { doigt.x += (l - 1) * mx / l * 38; doigt.y += (l - 1) * mz / l * 38; } } mx += (touches.ArrowRight || 0) - (touches.ArrowLeft || 0); mz += (touches.ArrowDown || 0) - (touches.ArrowUp || 0); }
+  let mx = 0, mz = 0; if (!but && !choix && k < .1) { if (doigt) { mx = (doigt.X - doigt.x) / 38; mz = (doigt.Y - doigt.y) / 38; const l = Math.hypot(mx, mz); if (l > 1) { doigt.x += (l - 1) * mx / l * 38; doigt.y += (l - 1) * mz / l * 38; } } mx += (touches.ArrowRight || 0) - (touches.ArrowLeft || 0); mz += (touches.ArrowDown || 0) - (touches.ArrowUp || 0); }
   let l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; l = 1; } if (l < .14) l = 0; if (l) l = .55 + .45 * clamp((l - .14) / .6, 0, 1); vit += (l - vit) * E(l > vit ? 14 : 9); vir *= 1 - E(10); if (l) { bouge = 1; const c = Math.atan2(mx, mz); let d = c - P.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); const q = d * E(17); P.cap += q; vir += (q / Math.max(dt, .001) - vir) * E(14); sx = mx / Math.hypot(mx, mz); sz = mz / Math.hypot(mx, mz); } else if (!but && !bouge) P.cap = -.12;
   if (vit > .03 && !but) { const s = vit * 6.3 * dt; for (const a of [0, .4, -.4, .8, -.8, 1.2, -1.2]) { const c = Math.cos(a), n = Math.sin(a), dx = (sx * c - sz * n) * s * c, dz = (sx * n + sz * c) * s * c; if (libre(P.x + dx, P.z + dz)) { P.x += dx; P.z += dz; break; } } } // contourne ce qu'il touche
   if (but) { const e = E(5); P.x += (0 - P.x) * e; P.z += (-1.9 - P.z) * e; let d = Math.PI - P.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); P.cap += d * E(9); }
+  if (choix) { if (doigt) { tourne += (doigt.X - doigt.x) * .012; doigt.x = doigt.X; } let d = .3 + tourne - P.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); P.cap += d * E(9); }
   P.y = solY(P.x, P.z); P.maj(dt, but ? clamp(Math.hypot(P.x, P.z + 1.9) * 1.2, 0, .8) : vit, t, vir); poussiere(dt); prox = !but && P.z < 3.4 && surPont(P.x, P.z);
   // caméra : du dessus vers les yeux, d'un seul mouvement
   k = CALME ? but : clamp(k + (but ? 1 : -1) * dt / 1.25, 0, 1); const z = k * k * (3 - 2 * k), A = cam.aspect, fv = 26, larg = A < .8 ? 8.3 : 12.5, D = Math.max(larg / 2 / Math.tan(Math.atan(Math.tan(fv * Math.PI / 360) * A)), 24), pi = .80;
   avx += ((but ? 0 : sx * vit * .75) - avx) * E(2.6); avz += ((but ? 0 : sz * vit * .9) - avz) * E(2.6); cible.x += (clamp(P.x, -6, 6) * .94 + avx - cible.x) * E(7); cible.z += (P.z + avz - (A < .8 ? 1.55 : .8) - cible.z) * E(7); cible.y = .75; pa.set(cible.x, cible.y + Math.sin(pi) * D, cible.z + Math.cos(pi) * D); m4.lookAt(pa, cible, UP); qa.setFromRotationMatrix(m4);
   rx += (regardX - rx) * E(10); ry += (regardY - ry) * E(10); pb.set(0, PONT.y + 1.55 + Math.sin(t * 1.1) * .006, -2.05); e4.set(-.075 + ry + Math.sin(t * .9) * .002, rx, 0); qb.setFromEuler(e4); const zp = lisse(0, .9, k); cam.position.lerpVectors(pa, pb, 1 - (1 - zp) ** 2.4); cam.quaternion.slerpQuaternions(qa, qb, lisse(.25, 1, k)); cam.fov = lerp(fv, A < .8 ? 64 : 52, z); cam.near = lerp(2, .06, lisse(0, .8, k)); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  P.g.visible = k < .8; loin.visible = dome.visible = k > .02; U.uH.value.set(P.x, P.y, P.z); U.uHk.value = 1;
+  // choix du personnage : la caméra descend le voir de près
+  ch = CALME ? choix : clamp(ch + (choix ? 1 : -1) * dt / .8, 0, 1); if (ch > 0) { const s = ch * ch * (3 - 2 * ch), h = A < .8 ? 1 : .8; v3.set(P.x, P.y + 1.75 * h, P.z + 6 * h); v4.set(P.x, P.y + (A < .8 ? .42 : .5), P.z); m4.lookAt(v3, v4, UP); qb.setFromRotationMatrix(m4); cam.position.lerp(v3, s); cam.quaternion.slerp(qb, s); cam.fov = lerp(cam.fov, 26, s); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+  P.g.visible = k < .8; loin.visible = dome.visible = k > .02 || ch > .02; U.uH.value.set(P.x, P.y, P.z); U.uHk.value = 1;
   // canne
   const f = k > .72; mains.visible = f; G.line.visible = bou.visible = f; pris.visible = f && mk > .01; mk = clamp(mk + (montre && k > .9 ? 1 : -1) * dt * 1.9, 0, 1); const mz2 = mk * mk * (3 - 2 * mk);
   if (f) { const s = lisse(.72, 1, k), wd = A > 1 ? 1 : 0; base.set(wd ? .2 : .1, (wd ? -.2 : -.235) - (1 - s) * .5 + Math.sin(t * 1.3) * .003, -.7).applyQuaternion(cam.quaternion).add(cam.position); const p = lerp(.82, 1.28, mz2), y = rx - .04 + mz2 * .1; dir.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)); if (!montre) lp.y = Math.sin(t * 2.1) * .012;
     hp.set(-.15, .06 + (1 - mz2) * -.9, -1.22).applyQuaternion(cam.quaternion).add(cam.position); pull.copy(mk > .3 ? hp : lp).sub(G.S.tip0).normalize().multiplyScalar(lerp(.1, .5, mz2)); if (mk > 0 && mk < 1) G.S.crank += dt * 9; else G.S.crank += (Math.ceil(G.S.crank / 6.28319 - .02) * 6.28319 - G.S.crank) * E(6); G.S.rotor += dt * (mk > 0 && mk < 1 ? 26 : 0); G.step(dt, base, dir, pull); G.draw(cam, dt);
     pris.position.copy(hp); pris.rotation.set(Math.sin(t * 1.7) * .04, rx - 1.42 + Math.sin(t * .8) * .16, Math.sin(t * 2.3) * .05); pris.scale.setScalar(1.02); pris.userData.maj(t); v1.copy(hp); v1.y += .355; bou.position.set(lp.x, lp.y + .01, lp.z); bou.rotation.set(Math.sin(t * 1.4) * .07, 0, Math.sin(t * 1.8) * .07); bou.scale.setScalar(1.9); bou.visible = f && mk < .5; if (mk < .5) { v1.copy(lp); v1.y += .55; } G.thread(v1, G.S.tip.distanceTo(v1) * (mk < .5 ? 1.02 : 1), dt, 0); }
-  $('peche').hidden = !(prox && k < .05 && !vue); $('retour').hidden = $('prise').hidden = !(but && k > .95 && !vue); $('heure').hidden = !!vue; const tx = montre ? 'Relâcher' : 'Voir une prise'; if ($('prise').textContent !== tx) $('prise').textContent = tx;
+  $('peche').hidden = !(prox && !choix && k < .05 && !vue); $('retour').hidden = $('prise').hidden = !(but && k > .95 && !vue); $('heure').hidden = !!vue; $('perso').hidden = !!vue || !!choix || k > .05; $('choix').hidden = !!vue || !choix; const tx = montre ? 'Relâcher' : 'Voir une prise'; if ($('prise').textContent !== tx) $('prise').textContent = tx;
 }
 const CR = [2, 1.7, 1.45, 1.25, 1.1, 1]; let cr = 0, att = 2, bas = 0; const pose = i => { cr = clamp(i, 0, CR.length); qual = Math.min(devicePixelRatio || 1, CR[Math.min(cr, CR.length - 1)]); U.uLg.value = cr >= CR.length ? 1 : 0; };
 let vue = Q.has('photo') ? 1 : 0; // le reflet n'est calculé qu'au bord de l'eau, et seulement quand la vue bouge
-var rq = new THREE.Quaternion(), rp = new V(9, 99, 9), rn = 0; function image() { taille(); U.uRk.value = lisse(.12, .75, k); if (k > .12 && (cam.position.distanceToSquared(rp) > 1e-3 || 1 - Math.abs(cam.quaternion.dot(rq)) > 2e-6 || rn++ > (U.uLg.value ? 60 : 20))) { rn = 0; rp.copy(cam.position); rq.copy(cam.quaternion); reflet(); } R.render(S, cam); }
+var rq = new THREE.Quaternion(), rp = new V(9, 99, 9), rn = 0; function image() { taille(); U.uPx.value = 2 * Math.tan(cam.fov * Math.PI / 360) / (innerHeight * qual); /* taille d'un point d'écran à un mètre */ U.uRk.value = lisse(.12, .75, k); if (k > .12 && (cam.position.distanceToSquared(rp) > 1e-3 || 1 - Math.abs(cam.quaternion.dot(rq)) > 2e-6 || rn++ > (U.uLg.value ? 60 : 20))) { rn = 0; rp.copy(cam.position); rq.copy(cam.quaternion); reflet(); } R.render(S, cam); }
 if (Q.has('cuit')) window.cuit = n => cuisson(R, geo, maille(1), 90 * n | 0, 220 * n | 0);
 else {
   // tout est préparé avant de lever le rideau : aucune saccade au premier passage
   R.shadowMap.needsUpdate = true; taille(); R.render(S, cam); U.uSM.value = jour.shadow.map.texture; U.uSMx.value.copy(jour.shadow.matrix); for (const z of ['soir', 'matin']) { regle(z); image(); } regle(Q.get('h') || 'matin'); k = 1; but = 1; mk = 1; montre = 1; pas(.016); G.LH.fait('tourne'); image(); k = but = mk = montre = 0; P.x = .1; P.z = 5.1; P.cap = -.12; cible.set(-.05, .75, 3.6); pas(.016); image();
   { const g = R.getContext(), x = new Uint8Array(4), lit = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); lit(); const t = performance.now(); let n = 0; do { pas(.016); image(); lit(); n++; } while (n < 8 && performance.now() - t < 350); const ms = (performance.now() - t) / n; pose(ms < 9 ? 0 : ms < 13 ? 1 : ms < 18 ? 2 : ms < 25 ? 3 : 4); } // puissance du téléphone, mesurée avant de lever le rideau
-  await document.fonts.load('20px Titre'); $('voile').classList.add('pret'); $('voile').innerHTML = '<button id="jouer">Jouer</button>'; $('jouer').onclick = () => { $('voile').classList.add('fini'); setTimeout(() => $('voile')?.remove(), 900); }; // un vrai appui : sans lui, Safari limite une page intégrée à 30 images/s
+  await document.fonts.load('20px Titre'); $('voile').classList.add('fini'); setTimeout(() => $('voile')?.remove(), 900); change(nPerso);
+  $('jouer').onclick = () => { choix = 0; tourne = 0; }; // un vrai appui : sans lui, Safari limite une page intégrée à 30 images/s
+  $('avant').onclick = () => change(nPerso - 1); $('apres').onclick = () => change(nPerso + 1); $('perso').onclick = () => { choix = 1; };
  
 }
 let av = 0; let nb0 = 0, dl = 1 / 60, cs = 0, ct = 0; let repos = 0, saut = 0, vf = 0, trav = 0, sonde = 1.5, attS = 1.5;
 // vrai temps de dessin d'une image : dit si le téléphone peine, ou s'il est bridé à 30 images/s
 function mesure() { const g = R.getContext(), x = new Uint8Array(4), lit = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); lit(); const t = performance.now(); image(); lit(); trav = performance.now() - t; }
- const boucle = t => { requestAnimationFrame(boucle); if (doigt || but || k > 0 || vit > .02 || mk > 0) repos = 0; if (repos > 240 && vf > 50 && (saut ^= 1)) return; repos++; // immobile : une image sur deux, le téléphone refroidit
+ const boucle = t => { requestAnimationFrame(boucle); if (doigt || but || k > 0 || ch > 0 && ch < 1 || vit > .02 || mk > 0) repos = 0; if (repos > 240 && vf > 50 && (saut ^= 1)) return; repos++; // immobile : une image sur deux, le téléphone refroidit
   const d = (t - av) / 1000; av = t; if (window.fige) return; const e = Math.min(d, .05); dl += (e - dl) * (nb0++ < 20 ? .4 : .08); pas(dl); if ((sonde -= e) < 0) { attS = Math.min(12, attS * 1.7); sonde = attS; mesure(); } else image(); // pas de temps lissé : mouvement régulier
   if (d < .25) { cs++; ct += d; } if (repos > 236) cs = ct = 0; if (ct > .5) { const f = cs / ct; vf = f; $('ips').textContent = Math.round(f) + ' images/s' + (trav ? ', ' + Math.round(trav) + ' ms' : '') + (f < 45 && trav && trav < 11 && !att ? ', bridé par le téléphone' : ''); adapte(f, trav); cs = ct = 0; } };
 // s'adapte au téléphone d'après le vrai temps de dessin : l'écran saute de 30 à 60 d'un coup, le nombre d'images seul ne dit pas si on s'approche.
 // sous 11 ms le jeu tient 60 : s'il reste à 30, c'est le téléphone qui se bride, inutile d'enlaidir.
 function adapte(f, ms) { if (!ms) return; if (att > 0) { att--; return; } if (f >= 52 || ms < 11) { bas = 0; return; } attS = Math.min(attS, 2); if (++bas > 1 && cr < CR.length) { pose(cr + (ms > 22 ? 2 : 1)); bas = 0; att = 2; trav = 0; sonde = .15; } }
-window.ES = { adapte, pose, etat: () => [cr, qual, U.uLg.value], pas, image, R, S, P, U, H, regle, cam, va(o) { if (o.x !== undefined) { P.x = o.x; P.z = o.z; bouge = 1; P.cap = o.cap ?? 0; cible.set(P.x, .75, P.z - 1.5); } if (o.but !== undefined) { but = o.but; k = o.but; montre = mk = o.montre || 0; } if (o.rx !== undefined) { regardX = rx = o.rx; } vue = o.vue ?? vue; } };
+window.ES = { change, sansChoix() { choix = ch = 0; }, adapte, pose, etat: () => [cr, qual, U.uLg.value], pas, image, R, S, P, U, H, regle, cam, va(o) { if (o.x !== undefined) { P.x = o.x; P.z = o.z; bouge = 1; P.cap = o.cap ?? 0; cible.set(P.x, .75, P.z - 1.5); } if (o.but !== undefined) { but = o.but; k = o.but; montre = mk = o.montre || 0; } if (o.rx !== undefined) { regardX = rx = o.rx; } vue = o.vue ?? vue; } };
 if (!Q.has('cuit')) requestAnimationFrame(boucle); window.pret = 1; document.body.dataset.ok = 1;
