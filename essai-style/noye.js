@@ -3,7 +3,7 @@
 // au nord en haut de l'escalier la bibliothèque, au nord-est la cave, et au nord-ouest une chambre que personne n'a vue depuis longtemps.
 // Tout au bout du monde, plus loin que la baleine (x < -1900).
 import { THREE, clamp, lisse } from './formes.js';
-export const KM = -2000, MANO = x => x < -1900, ZM = [KM - 40, -43, 80], SOLB = .3, HAUTB = 2.4;
+export const KM = -2000, MANO = x => x < -1900 && x > -2200, ZM = [KM - 40, -43, 80], SOLB = .3, HAUTB = 2.4;
 // ---------- les pièces : [x0, z0, x1, z1] ----------
 export const P_ = { hall: [-7, 13.2, 7, 25], salon: [-16, -8, 15, 12], serre: [-33, -8, -17.4, 13.4], bain: [16.4, -7.4, 31, 12], cave: [9.4, -27, 31, -9.2], biblio: [-16, -26.4, 8, -9], tresor: [-31.4, -26.4, -17.4, -9.4] };
 const dansR = (x, z, r) => Math.min(x - r[0], r[2] - x, z - r[1], r[3] - z);

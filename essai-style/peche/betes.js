@@ -7,6 +7,11 @@ const CAP = {
   dort: ['Gros dormeur', 'Tout doux au début. Le réveil est brutal.'], frappe: ['Crochet du droit', 'Ses coups secouent la canne sans arrêt.'],
   coupe: ['Coupe-fil', 'Le fil s’use bien plus vite avec lui.'], zigzag: ['Zigzag', 'Il change de côté sans prévenir.'],
   vole: ['Décollage', 'Il ne nage pas. Il survole.'], danse: ['Piste de danse', 'Il tourne sur lui-même en plein combat.'],
+  orbite: ['Mise en orbite', 'Il fait le tour, puis le tour, puis le tour.'], envol: ['Chute vers le haut', 'Il tombe en l’air. Attends qu’il redescende.'],
+  double: ['Dédoublement', 'Un seul des deux est au bout du fil.'], retard: ['Petit retard', 'Il revient là où il était tout à l’heure.'],
+  teleport: ['Ailleurs', 'Zioup ! Il est déjà à côté.'], aimant: ['Attirance', 'Il pêche des cuillères pendant que tu le pêches.'],
+  coucou: ['Plus grand dedans', 'Il change de taille quand ça l’arrange.'], pecheur: ['Pêche à l’humain', 'Il te lance sa ligne. Arrête de mouliner !'],
+  chanson: ['Refrain', 'Mouline sur les notes, il adore.'], galaxie: ['Nuit entière', 'Elle fait un peu tout ça, en plus grand.'],
   lourd: ['Poids mort', 'Ne se débat pas, mais alors pas du tout.'], tank: ['Increvable', 'Il lui faut deux fois plus de temps pour fatiguer.'], saute: ['Ressort', 'Passe plus de temps en l’air que dans l’eau.'],
 };
 const RAR = ['Commun', 'Peu commun', 'Rare', 'Épique', 'Légendaire'], FAM = { p: 'Poissons', d: 'Drôles de poissons', b: 'Bestioles', t: 'Trucs du fond du lac', l: 'Légendes' };

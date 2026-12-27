@@ -8,6 +8,7 @@ const Mat = (() => {
     pimente: { n: 'La Pimentée', p: 2000, b: [3, 3, 5], e: { lancer: 1.12, solide: 1.35, pousse: 1.5 }, c: ['#e0301e', '#ffc42e'], d: 'Elle épuise le poisson, et toi aussi.' },
     large: { n: 'Grand Large', p: 6500, b: [5, 5, 4], e: { lancer: 1.22, solide: 1.9, pousse: 1.45 }, c: ['#1f4fb0', '#ffffff'], d: 'Conçue pour les monstres du large.' },
     excali: { n: 'Excalicanne', p: 15000, b: [5, 5, 5], e: { lancer: 1.25, solide: 2.4, pousse: 1.8, rare: 1.2 }, c: ['#8f5cff', '#5cf0ff'], d: 'Quelqu’un l’a sortie d’un rocher.' },
+    comete: { n: 'La Queue de Comète', p: 0, b: [5, 5, 5], e: { lancer: 1.4, solide: 3.2, pousse: 2.3, rare: 1.6, holo: 1.5 }, c: ['#ff5f9a', '#ffe27a'], d: 'Papi l’a taillée dans une vraie. Elle est encore tiède.' },
   };
   const MOULINETS = {
     tictac: { n: 'Tic-Tac', p: 0, b: [1, 1], e: { vite: 1, frein: 0 }, c: ['#22bfae', '#15938f'], d: 'Il fait tic. Parfois tac.' },
