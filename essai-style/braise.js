@@ -1,7 +1,7 @@
 // La forme de l'Île-Volcan : une île mauve, un lac de lave rose au milieu, le volcan au nord, le camp des visiteurs à l'ouest,
 // les orgues de basalte à l'est, la plage et la crique de la baleine au sud. Posée très loin à l'ouest (x < -1400) ; le ventre de la baleine plus loin encore (x < -1700).
 import { THREE, clamp, lisse } from './formes.js';
-export const KV = -1600, KB = -1800, VOLC = x => x < -1400, VENTRE = x => x < -1700, ZV = [KV - 36, -39, 72];
+export const KV = -1600, KB = -1800, VOLC = x => x < -1400 && x > -1900, VENTRE = x => x < -1700 && x > -1900, ZV = [KV - 36, -39, 72];
 const mini = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
 const seg = (x, z, a, b, c, e) => { const u = c - a, w = e - b, t = clamp(((x - a) * u + (z - b) * w) / (u * u + w * w), 0, 1); return Math.hypot(x - a - u * t, z - b - w * t); }, fil = (R, x, z) => { let d = 99; for (let i = 1; i < R.length; i++) d = Math.min(d, seg(x, z, ...R[i - 1], ...R[i])); return d; };
 // ---------- la côte : un grand galet, une crique au sud, un cap au sud-est ----------

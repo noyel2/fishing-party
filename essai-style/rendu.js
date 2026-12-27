@@ -73,9 +73,13 @@ const GROT = `{vec2 q=vW.xz;vec4 dc=texture2D(uD,(q-uZo.xy)/uZo.z);float d=dc.r,
   vec3 n=mix(sab,mix(ter,mou,smoothstep(-px,px,c)),g);n=mix(n,vec3(.03,.10,.22),smoothstep(-.2,-2.6,d));col=mix(col,n,plat);}`;
 export function decorLeger(o = {}) {
   const m = new T3.ShaderMaterial({ uniforms: U, vertexShader: `uniform vec3 uSH[9],uSun,uLp[2];uniform float uEk,uN;uniform mat4 uSMx;varying vec3 vW;varying mediump vec3 vN,vA;${o.sol ? '' : 'attribute vec3 color;attribute vec4 aS,aT;varying mediump vec3 vC;varying vec4 vT;varying mediump vec3 vM;varying highp vec3 vO;'}${AMB}
-    void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;vA=max(ambSH(normal),vec3(0.))*uEk;
-      if(uN>.01)for(int i=0;i<2;i++){vec3 l=uLp[i]-w.xyz;float d=length(l);float f=max(1.-pow(d/7.,4.),0.);vA+=uN*vec3(1.,.456,.107)*(i==0?5.:7.)*3.14159*f*f/pow(max(d,.3),1.7)*max(dot(normal,l/d),0.);}
-      ${o.sol ? '' : 'vC=color;vT=aT;vM=aS.xyz;vA*=pow(vec3(max(aS.w,.02)),1.15-color*.75);vO=(uSMx*vec4(w.xyz+normal*.075,1.)).xyz;'}
+    void main(){vec3 pI=position,nI=normal;
+      #ifdef USE_INSTANCING
+      pI=(instanceMatrix*vec4(position,1.)).xyz;nI=normalize(mat3(instanceMatrix)*normal);
+      #endif
+      vec4 w=modelMatrix*vec4(pI,1.);vW=w.xyz;vN=nI;vA=max(ambSH(nI),vec3(0.))*uEk;
+      if(uN>.01)for(int i=0;i<2;i++){vec3 l=uLp[i]-w.xyz;float d=length(l);float f=max(1.-pow(d/7.,4.),0.);vA+=uN*vec3(1.,.456,.107)*(i==0?5.:7.)*3.14159*f*f/pow(max(d,.3),1.7)*max(dot(nI,l/d),0.);}
+      ${o.sol ? '' : 'vC=color;vT=aT;vM=aS.xyz;vA*=pow(vec3(max(aS.w,.02)),1.15-color*.75);vO=(uSMx*vec4(w.xyz+nI*.075,1.)).xyz;'}
       gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `#include <packing>
       ${PAR}${BROU}${OMBRE}${o.sol ? glsl + 'uniform sampler2D uL,uG;uniform float uPl;uniform vec3 uCi;' : `uniform sampler2D uG,uSM;${o.grotte ? 'uniform sampler2D uD;uniform vec3 uZo;' : ''}uniform vec3 uSH[9];uniform float uEk;varying mediump vec3 vC;varying vec4 vT;varying mediump vec3 vM;varying highp vec3 vO;${o.loin ? '' : AMB}
