@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Fishing Party, essai de style</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+@font-face{font-family:Titre;src:url(lilita.woff2);font-display:block}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#79b7c4;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#voile{position:fixed;inset:0;background:#2f8088;display:grid;place-items:center;color:#fff4dc;font:34px Titre,sans-serif;transition:opacity .7s;z-index:5}
+#voile.fini{opacity:0;pointer-events:none}
+#bas{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;pointer-events:none}
+button{pointer-events:auto;font:23px/1 Titre,sans-serif;border:0;border-radius:24px;min-height:62px;padding:2px 26px 0;color:#fff;background:linear-gradient(#f0694f,#d8412f);box-shadow:inset 0 2px 1px #ffffff66,inset 0 -5px 8px #8d1f1455,0 5px 14px #14384055;transition:transform .12s,opacity .25s;cursor:pointer}
+button:active{transform:scale(.95)}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.clair{color:#4a3428;background:linear-gradient(#fffaf0,#f1e0c0);box-shadow:inset 0 2px 1px #fff,inset 0 -5px 8px #b0845022,0 5px 14px #14384055}
+#heure{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;min-height:50px;font-size:19px;padding:2px 20px 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){button,#voile{transition:none}}
+</style></head><body>
+<canvas id="c" aria-label="Un coin de pêche au bord du lac"></canvas>
+<button id="heure" class="clair">Le soir</button>
+<div id="bas"><button id="retour" class="clair" hidden>Retour</button><button id="prise" hidden>Voir une prise</button><button id="peche" hidden>Pêcher ici</button></div>
+<div id="voile">Un instant…</div>
+<script type="module" src="jeu.js"></script></body></html>
