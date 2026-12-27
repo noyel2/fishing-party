@@ -10,17 +10,17 @@ const creeMains = ((W) => {
   // os : cylindre à bouts ronds dont l'épaisseur varie ; g creuse un peu le milieu, pour que les articulations se dessinent
   const os = (a, b, r1, r2, g = 0) => { const d = sub(b, a), L = dot(d, d); return p => { const x = p[0] - a[0], y = p[1] - a[1], z = p[2] - a[2], t = clamp((x * d[0] + y * d[1] + z * d[2]) / L, 0, 1); return Math.hypot(x - d[0] * t, y - d[1] * t, z - d[2] * t) - (r1 + (r2 - r1) * t - g * 4 * t * (1 - t)); }; };
   // trois doigts courts et dodus, d'une seule courbe, sans phalanges marquées
-  const RF = [.0166, .0172, .016], LA = [.036, .038, .034], LD = [.056, .058, .05], RP = .0186;
+  const RF = [.0205, .0212, .0198], LA = [.033, .034, .032], LD = [.05, .052, .046], RP = .0226;
   // tour : la main entière pivote autour de l'objet (lacet, roulis, tangage), puis chaque bout de doigt se recolle dessus
   const rot = (p, i, j, a) => { const q = [...p], c = Math.cos(a), s = Math.sin(a); q[i] = p[i] * c - p[j] * s; q[j] = p[i] * s + p[j] * c; return q; };
   function tourne(o) {
-    const [l, r, t] = o.tour, D = p => rot(rot(rot(p, 2, 0, -l), 0, 1, r), 1, 2, -t), T = p => add(D(p), v(0, 0, o.dz)), pince = (J, e) => { const n = J.length - 1, p = J[n], z = clamp(p[2], -o.dem, o.dem), u = nor(sub(p, v(0, 0, z))), d = sub(add(v(0, 0, z), u, o.R + e), p); return J.map((q, i) => add(q, d, i === n ? 1 : i === n - 1 ? .7 : i === n - 2 ? .25 : 0)); };
-    return { ...o, dos: D(o.dos), pouce: pince(o.pouce.map(T), .0166), doigts: o.doigts.map((J, i) => i < 2 ? pince(J.map(T), .0158) : J.map(T)) };
+    const [l, r, t] = o.tour, D = p => rot(rot(rot(p, 2, 0, -l), 0, 1, r), 1, 2, -t), T = p => add(D(p), v(0, 0, o.dz)), pince = (J, e) => { const n = J.length - 1, p = J[n], z = clamp(p[2], -o.dem, o.dem), u = nor(sub(p, v(0, 0, z))), d = sub(add(v(0, 0, z), u, o.R + e), p); return J.map((q, i) => add(q, d, i === n ? 1 : i === n - 1 ? .8 : i === n - 2 ? .4 : 0)); };
+    return { ...o, dos: D(o.dos), pouce: pince(o.pouce.map(T), .0198), doigts: o.doigts.map((J, i) => i < 2 ? pince(J.map(T), .0186) : J.map(T)) };
   }
   // courbe douce passant par des points, découpée en n morceaux
   const courbe = (J, n) => { const c = new THREE.CatmullRomCurve3(J.map(p => new THREE.Vector3(...p)), false, 'centripetal'); return c.getSpacedPoints(n).map(p => [p.x, p.y, p.z]); };
   // boudin : une courbe épaisse, r(t) = rayon le long du doigt ; une boule englobante évite les calculs inutiles
-  const boudin = (J, n, r) => { const Q = courbe(J, n), B = Q.slice(1).map((q, i) => os(Q[i], q, r(i / n), r((i + 1) / n))), c = Q[n >> 1], R = Math.max(...Q.map(q => len(sub(q, c)))) + r(0) * 1.2; const f = p => { const e = len(sub(p, c)) - R; if (e > .012) return e; let d = 9; for (const b of B) d = Math.min(d, b(p)); return d; }; f.Q = Q; return f; };
+  const boudin = (J, n, r) => { const Q = courbe(J, n), B = Q.slice(1).map((q, i) => os(Q[i], q, r(i / n), r((i + 1) / n))), c = Q[n >> 1], R = Math.max(...Q.map(q => len(sub(q, c)))) + r(0) * 1.2; const f = p => { const e = len(sub(p, c)) - R; if (e > .05) return e; let d = 9; for (const b of B) d = Math.min(d, b(p)); return d; }; f.Q = Q; return f; };
   function pose(o) {
     if (o.tour) o = tourne(o);
     const R = o.R, zs = o.zs, F = [], pol = (r, q, z) => v(Math.cos(q) * r, Math.sin(q) * r, z), M = [], ongles = [], JJ = [], N = 3;
@@ -28,23 +28,27 @@ const creeMains = ((W) => {
       const rf = RF[i], r = R + rf * .95, q0 = o.q0 + (o.dq ? o.dq[i] : 0), z = zs[i], m = o.doigts ? o.doigts[i][0] : pol(R + .023, q0, z + (o.sl || 0)); M.push(m); let J;
       if (o.doigts) J = o.doigts[i]; else if (o.libre && i === 0) { J = [m]; for (const s of o.libre) J.push(add(J[J.length - 1], nor(s), .026)); }
       else { let q = q0 + .3; while (len(sub(pol(r, q, z), m)) < LA[i] && q < q0 + 3) q += .01; const a = LD[i] / r; J = [m, pol(r + .002, q, z), pol(r, q + a * .34, z), pol(r, q + a * .67, z), pol(r, q + a, z)]; }
-      const b = boudin(J, 7, t => rf * (1.06 - .1 * Math.sin(t * 3.1) + .02 * t)), n = b.Q.length - 1; JJ.push(b.Q); F.push(b);
-      const e = b.Q[n], ax = nor(sub(e, b.Q[n - 1])), c = o.doigts ? sub(b.Q[n - 2], add(b.Q[n - 4], sub(e, b.Q[n - 4]), .5)) : o.libre && i === 0 ? v(-1, .3, 0) : v(e[0], e[1], 0), nn = nor(add(c, ax, -dot(c, ax))); ongles.push({ p: add(e, ax, .002), n: nn, ax, s: rf * .5 });
+      const b = boudin(J, 7, t => rf * (1.02 - .05 * Math.sin(t * 3.1) + .02 * t)), n = b.Q.length - 1; JJ.push(b.Q); F.push(b);
+      const e = b.Q[n], ax = nor(sub(e, b.Q[n - 1])), c = o.doigts ? sub(b.Q[n - 2], add(b.Q[n - 4], sub(e, b.Q[n - 4]), .5)) : o.libre && i === 0 ? v(-1, .3, 0) : v(e[0], e[1], 0), nn = nor(add(c, ax, -dot(c, ax))); ongles.push({ p: add(e, ax, .002), n: nn, ax, s: rf * .43 });
     }
     // paume : une seule masse ronde, comme un petit coussin
-    const mid = nor(o.dos), W0 = add(M[1], mid, .064), tr = nor(sub(M[0], M[2])), P = M.map((m, i) => os(m, add(W0, tr, .012 - i * .012), .0182, .0235)), po = os(add(W0, mid, -.022), add(W0, mid, .004), .029, .0315);
+    const mid = nor(o.dos), W0 = add(M[1], mid, .057), tr = nor(sub(M[0], M[2])), P = M.map((m, i) => os(m, add(W0, tr, .012 - i * .012), .0205, .0262)), po = os(add(W0, mid, -.026), add(W0, mid, .004), .0335, .0325);
     // pouce : une base charnue qui sort de la paume, un seul coude, un bout bien rond
-    const T = boudin(o.pouce, 8, t => RP * (1.12 - .2 * Math.sin(Math.min(1, t * 1.25) * 3.1416) * .55 - .04 * t)), n = T.Q.length - 1, te = T.Q[n], ta = nor(sub(te, T.Q[n - 1])), tc = o.on || v(te[0], te[1], 0), tn = nor(add(tc, ta, -dot(tc, ta))); ongles.push({ p: add(te, ta, .001), n: tn, ax: ta, s: RP * .56 });
-    const eminence = os(add(W0, mid, -.012), add(o.pouce[0], sub(o.pouce[1], o.pouce[0]), .25), .024, .0205);
-    const f = p => { let d = P[0](p); for (let i = 1; i < N; i++) d = smin(d, P[i](p), .02); d = smin(d, po(p), .02); d = smin(d, eminence(p), .022); let g = F[0](p); for (let i = 1; i < N; i++) g = smin(g, F[i](p), .0055); d = smin(d, g, .011); return smin(d, T(p), .009); };
+    const T = boudin(o.pouce, 8, t => RP * (1.12 - .2 * Math.sin(Math.min(1, t * 1.25) * 3.1416) * .55 - .04 * t)), n = T.Q.length - 1, te = T.Q[n], ta = nor(sub(te, T.Q[n - 1])), tc = o.on || v(te[0], te[1], 0), tn = nor(add(tc, ta, -dot(tc, ta))); ongles.push({ p: add(te, ta, .001), n: tn, ax: ta, s: RP * .47 });
+    const eminence = os(add(W0, mid, -.012), add(o.pouce[0], sub(o.pouce[1], o.pouce[0]), .25), .0275, .0245);
+    const f0 = p => { let d = P[0](p); for (let i = 1; i < N; i++) d = smin(d, P[i](p), .027); d = smin(d, po(p), .034); d = smin(d, eminence(p), .03); let g = F[0](p); for (let i = 1; i < N; i++) g = smin(g, F[i](p), .0065); d = smin(d, g, .02); return smin(d, T(p), .014); };
+    // fossettes : un petit creux tout doux à la base de chaque doigt, comme sur une main d'enfant
+    let nb = nor(cro(tr, mid)); if (M.reduce((s, m, i) => s + dot(nb, sub(m, JJ[i][JJ[i].length - 1])), 0) < 0) nb = nb.map(x => -x);
+    const FO = M.map(m => { let p = add(add(m, mid, .02), nb, .05); for (let i = 0; i < 24; i++) p = add(p, nb, -Math.max(-.01, f0(p)) * .8); return p; });
+    const f = p => { let d = f0(p); if (d < .02 && d > -.02) for (const c of FO) { const x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2], q = x * x + y * y + z * z; if (q < 4e-4) d += .0036 * Math.exp(-q / 4.6e-5); } return d; };
     const pts = [W0, add(W0, mid, .01), ...M, ...T.Q, ...JJ.flat()];
     const rose = [...JJ.map(Q => [Q[Q.length - 1], .02]), [te, .022]];
     return { f, pts, ongles, rose, W: W0, mid };
   }
   // champ -> maillage : un sommet par case traversée, puis recollé exactement sur la surface
   function mesh({ f, pts, rose }) {
-    const h = .0037, lo = [0, 1, 2].map(k => Math.min(...pts.map(p => p[k])) - .038), n = [0, 1, 2].map(k => Math.ceil((Math.max(...pts.map(p => p[k])) + .038 - lo[k]) / h / 4) * 4 + 1), [nx, ny, nz] = n, D = new Float32Array(nx * ny * nz), at = (i, j, k) => i + nx * (j + ny * k), P = (i, j, k) => [lo[0] + i * h, lo[1] + j * h, lo[2] + k * h];
-    for (let k = 0; k < nz; k += 4) for (let j = 0; j < ny; j += 4) for (let i = 0; i < nx; i += 4) { const c = f(P(i + 1.5, j + 1.5, k + 1.5)), loin = Math.abs(c) > h * 4.2; for (let c3 = k; c3 < Math.min(nz, k + 4); c3++) for (let b = j; b < Math.min(ny, j + 4); b++) for (let a = i; a < Math.min(nx, i + 4); a++) D[at(a, b, c3)] = loin ? c : f(P(a, b, c3)); }
+    const h = .0037, lo = [0, 1, 2].map(k => Math.min(...pts.map(p => p[k])) - .056), n = [0, 1, 2].map(k => Math.ceil((Math.max(...pts.map(p => p[k])) + .056 - lo[k]) / h / 4) * 4 + 1), [nx, ny, nz] = n, D = new Float32Array(nx * ny * nz), at = (i, j, k) => i + nx * (j + ny * k), P = (i, j, k) => [lo[0] + i * h, lo[1] + j * h, lo[2] + k * h];
+    for (let k = 0; k < nz; k += 4) for (let j = 0; j < ny; j += 4) for (let i = 0; i < nx; i += 4) { const c = f(P(i + 1.5, j + 1.5, k + 1.5)), loin = Math.abs(c) > h * 10; for (let c3 = k; c3 < Math.min(nz, k + 4); c3++) for (let b = j; b < Math.min(ny, j + 4); b++) for (let a = i; a < Math.min(nx, i + 4); a++) D[at(a, b, c3)] = loin ? c : f(P(a, b, c3)); }
     const id = new Int32Array(D.length).fill(-1), pos = [], I = [];
     for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { let s = 0; const c = []; for (let q = 0; q < 8; q++) { const d = D[at(i + (q & 1), j + (q >> 1 & 1), k + (q >> 2))]; c.push(d); if (d < 0) s++; } if (!s || s === 8) continue; let x = 0, y = 0, z = 0, m = 0; for (let q = 0; q < 8; q++) for (const e of [1, 2, 4]) if (!(q & e)) { const a = c[q], b = c[q | e]; if (a < 0 !== b < 0) { const t = a / (a - b); x += (q & 1) + (e === 1 ? t : 0); y += (q >> 1 & 1) + (e === 2 ? t : 0); z += (q >> 2) + (e === 4 ? t : 0); m++; } } id[at(i, j, k)] = pos.length; pos.push(P(i + x / m, j + y / m, k + z / m)); }
     const quad = (a, b, c, d, s) => { if (Math.min(a, b, c, d) < 0) return; s ? I.push(a, b, c, a, c, d) : I.push(a, c, b, a, d, c); };
@@ -110,7 +114,7 @@ const creeGear = ((W, Mains) => {
     return { holder, pose, at, F, fait };
   }
   // canne : l'index et le majeur devant le pied du moulinet, les deux autres derrière, le pouce couché dessus vers la pointe
-  const PR = { R: GR, q0: 2.55, sl: 0, zs: [-.002, -.0605, -.0945], dq: [0, 0, -.04], dos: [.02, .45, -.86], pouce: [[-.032, .034, -.084], [-.019, .046, -.058], [-.001, .0425, -.031], [.008, .0345, .001]] };
+  const PR = { R: GR, q0: 2.55, sl: 0, zs: [-.002, -.0605, -.0945], dq: [0, 0, -.04], dos: [.02, .45, -.86], pouce: [[-.032, .036, -.08], [-.019, .049, -.056], [-.002, .0465, -.033], [.006, .0385, -.006]] };
   const rhM = new THREE.Matrix4();
   // manivelle : pincée du bout des doigts, pouce d'un côté, index et majeur de l'autre, les deux derniers repliés sans toucher
   // (x : vers nous, y : vers le haut, z : vers le moulinet, en mm)
