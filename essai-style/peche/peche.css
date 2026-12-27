@@ -105,3 +105,6 @@ body:not([data-triche]) #tri{display:none!important}
 @keyframes trv{from{opacity:0;transform:translate(-50%,46px) scale(.93)}}@media(prefers-reduced-motion:reduce){#trv{animation:none}}
 .lit #deti+#trv{z-index:5}#bas #dete{padding:2px 22px 0}
 @media(orientation:landscape) and (max-height:560px){#trv{left:auto;right:calc(18px + env(safe-area-inset-right));transform:none;bottom:50%;translate:0 50%}@keyframes trv{from{opacity:0;transform:translateX(46px) scale(.93)}}}
+
+/* le grand froid : du givre qui gagne les bords de l'écran */
+#givre{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:2;background:radial-gradient(ellipse at 50% 48%,#fff0 42%,#dff3ffb3 74%,#f4fbff 100%)}

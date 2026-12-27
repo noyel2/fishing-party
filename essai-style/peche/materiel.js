@@ -3,30 +3,30 @@ const Mat = (() => {
   // barres affichées sur 5 ; les vrais effets sont dans e
   const CANNES = {
     bambou: { n: 'Bambou de Papi', p: 0, b: [1, 1, 2], e: { lancer: 1, solide: 1, pousse: 1 }, c: ['#ff4f3d', '#ff7a3c'], d: 'Elle a tout vu, elle a tout raté.' },
-    fleche: { n: 'Flèche Verte', p: 160, b: [3, 2, 2], e: { lancer: 1.1, solide: 1.15, pousse: 1.08 }, c: ['#2faf5a', '#9be04a'], d: 'Légère, et elle lance loin.' },
-    trappeur: { n: 'Trappeuse', p: 620, b: [2, 4, 3], e: { lancer: 1.08, solide: 1.5, pousse: 1.22 }, c: ['#8a5a34', '#f4e2c0'], d: 'Taillée pour les gros têtus.' },
-    pimente: { n: 'La Pimentée', p: 1100, b: [3, 3, 5], e: { lancer: 1.12, solide: 1.35, pousse: 1.5 }, c: ['#e0301e', '#ffc42e'], d: 'Elle épuise le poisson, et toi aussi.' },
-    large: { n: 'Grand Large', p: 2400, b: [5, 5, 4], e: { lancer: 1.22, solide: 1.9, pousse: 1.45 }, c: ['#1f4fb0', '#ffffff'], d: 'Conçue pour les monstres du large.' },
-    excali: { n: 'Excalicanne', p: 8500, b: [5, 5, 5], e: { lancer: 1.25, solide: 2.4, pousse: 1.8, rare: 1.2 }, c: ['#8f5cff', '#5cf0ff'], d: 'Quelqu’un l’a sortie d’un rocher.' },
+    fleche: { n: 'Flèche Verte', p: 250, b: [3, 2, 2], e: { lancer: 1.1, solide: 1.15, pousse: 1.08 }, c: ['#2faf5a', '#9be04a'], d: 'Légère, et elle lance loin.' },
+    trappeur: { n: 'Trappeuse', p: 900, b: [2, 4, 3], e: { lancer: 1.08, solide: 1.5, pousse: 1.22 }, c: ['#8a5a34', '#f4e2c0'], d: 'Taillée pour les gros têtus.' },
+    pimente: { n: 'La Pimentée', p: 2000, b: [3, 3, 5], e: { lancer: 1.12, solide: 1.35, pousse: 1.5 }, c: ['#e0301e', '#ffc42e'], d: 'Elle épuise le poisson, et toi aussi.' },
+    large: { n: 'Grand Large', p: 6500, b: [5, 5, 4], e: { lancer: 1.22, solide: 1.9, pousse: 1.45 }, c: ['#1f4fb0', '#ffffff'], d: 'Conçue pour les monstres du large.' },
+    excali: { n: 'Excalicanne', p: 15000, b: [5, 5, 5], e: { lancer: 1.25, solide: 2.4, pousse: 1.8, rare: 1.2 }, c: ['#8f5cff', '#5cf0ff'], d: 'Quelqu’un l’a sortie d’un rocher.' },
   };
   const MOULINETS = {
     tictac: { n: 'Tic-Tac', p: 0, b: [1, 1], e: { vite: 1, frein: 0 }, c: ['#22bfae', '#15938f'], d: 'Il fait tic. Parfois tac.' },
-    turbine: { n: 'Turbine', p: 140, b: [3, 2], e: { vite: 1.16, frein: .06 }, c: ['#ff9a2e', '#d86a1a'], d: 'Ramène plus vite que son ombre.' },
-    tambour: { n: 'Gros Tambour', p: 680, b: [2, 4], e: { vite: 1.1, frein: .2 }, c: ['#e0405a', '#a82440'], d: 'Un frein à arrêter un tracteur.' },
-    bigorneau: { n: 'Bigorneau XL', p: 1800, b: [4, 4], e: { vite: 1.28, frein: .2 }, c: ['#3f7be0', '#24519c'], d: 'Il enroule plus vite que tu ne penses.' },
-    astral: { n: 'Astral 9000', p: 6200, b: [5, 5], e: { vite: 1.42, frein: .3 }, c: ['#b060ff', '#6a2fb8'], d: 'La notice est en martien.' },
+    turbine: { n: 'Turbine', p: 150, b: [3, 2], e: { vite: 1.16, frein: .06 }, c: ['#ff9a2e', '#d86a1a'], d: 'Ramène plus vite que son ombre.' },
+    tambour: { n: 'Gros Tambour', p: 1500, b: [2, 4], e: { vite: 1.1, frein: .2 }, c: ['#e0405a', '#a82440'], d: 'Un frein à arrêter un tracteur.' },
+    bigorneau: { n: 'Bigorneau XL', p: 3400, b: [4, 4], e: { vite: 1.28, frein: .2 }, c: ['#3f7be0', '#24519c'], d: 'Il enroule plus vite que tu ne penses.' },
+    astral: { n: 'Astral 9000', p: 11000, b: [5, 5], e: { vite: 1.42, frein: .3 }, c: ['#b060ff', '#6a2fb8'], d: 'La notice est en martien.' },
   };
   const HAMECONS = {
     simple: { n: 'Hameçon simple', p: 0, e: {}, d: 'Il pique. C’est son métier.' },
-    triple: { n: 'Hameçon triple', p: 90, e: { rate: .4 }, d: 'Presque plus de ratés à l’attaque.' },
+    triple: { n: 'Hameçon triple', p: 60, e: { rate: .4 }, d: 'Presque plus de ratés à l’attaque.' },
     patient: { n: 'Hameçon patient', p: 210, e: { fenetre: 1.6 }, d: 'Plus de temps pour ferrer.' },
     costaud: { n: 'Hameçon costaud', p: 420, e: { gros: .45 }, d: 'Les petits l’évitent, les gros l’adorent.' },
-    dore: { n: 'Hameçon doré', p: 1500, e: { rare: 1.6, rate: .6 }, d: 'Les raretés viennent voir de plus près.' },
-    prisme: { n: 'Hameçon prisme', p: 3600, e: { holo: 3, fenetre: 1.3 }, d: 'Trois fois plus d’holographiques.' },
+    dore: { n: 'Hameçon doré', p: 2600, e: { rare: 1.6, rate: .6 }, d: 'Les raretés viennent voir de plus près.' },
+    prisme: { n: 'Hameçon prisme', p: 8000, e: { holo: 3, fenetre: 1.3 }, d: 'Trois fois plus d’holographiques.' },
   };
   const LEURRES = {
     grenouille: { n: 'Grenouille Titi', p: 0, e: {}, d: 'Le classique qui fait plop.' }, cuillere: { n: 'Cuillère clinquante', p: 130, e: { rare: 1.3 }, d: 'Elle brille, les curieux arrivent.' },
-    dodu: { n: 'Canard dodu', p: 380, e: { gros: .5 }, d: 'Un repas complet pour gros gabarits.' }, soucoupette: { n: 'Soucoupette', p: 2200, e: { rare: 1.7, holo: 2 }, d: 'Personne ne sait pourquoi ça marche.' },
+    dodu: { n: 'Canard dodu', p: 400, e: { gros: .5 }, d: 'Un repas complet pour gros gabarits.' }, soucoupette: { n: 'Soucoupette', p: 2200, e: { rare: 1.7, holo: 2 }, d: 'Personne ne sait pourquoi ça marche.' },
   };
   const APPATS = {
     pain: { n: 'Mie de pain', p: 0, k: 'p', d: 'Gratuite et sans fin. Chevesnes, ablettes, canards.' }, asticot: { n: 'Asticots', p: 2, k: 'a', d: 'Petits blancs, truites et ombles.' }, ver: { n: 'Vers de terre', p: 3, k: 'v', d: 'Presque tout ce qui vit au fond.' }, mais: { n: 'Maïs doux', p: 3, k: 'm', d: 'Carpes, tanches, brèmes.' },
@@ -43,8 +43,9 @@ const Mat = (() => {
   };
   const DIVERS = {
     aimant: { n: 'Aimant de pêche', p: 60, d: 'Il remonte tout ce qui est en fer au fond de l’eau.' }, mouche: { n: 'Soie et mouches', p: 180, d: 'La pêche à la mouche : du rythme et de la douceur.' }, velo: { n: 'Bicyclette', p: 520, d: 'Ou fais-la réparer avec des pièces trouvées à l’aimant.' }, aimant2: { n: 'Gros aimant', p: 0, d: '' }, ballon: { n: 'Montgolfière', p: 0, d: '' }, phare: { n: 'Lampe du phare', p: 0, d: '' },
-    sac2: { n: 'Grand sac', p: 110, d: '24 places au lieu de 12.' }, sac3: { n: 'Sac sans fond', p: 640, d: '60 places. On a perdu un stagiaire dedans.' },
-    tube: { n: 'Float tube canard', p: 240, d: 'Pour flotter sur les lacs, étangs et rivières.' }, bateau: { n: 'La Coquille', p: 50000, d: 'Un bateau à moteur. Le lac est à toi, et 10 places de plus.' }, voiture: { n: 'La Citronnette', p: 100000, d: 'Plus rapide qu’à pied, et 20 places dans le coffre.' }, coffre: { n: 'Remorque', p: 900, d: '60 places dans le coffre de la voiture.' },
+    manteau: { n: 'Le gros manteau', p: 1500, d: 'Bien rembourré. Avec lui, le Lac Gelé est à toi.' },
+    sac2: { n: 'Grand sac', p: 110, d: '24 places au lieu de 12.' }, sac3: { n: 'Sac sans fond', p: 1200, d: '60 places. On a perdu un stagiaire dedans.' },
+    tube: { n: 'Float tube canard', p: 240, d: 'Pour flotter sur les lacs, étangs et rivières.' }, bateau: { n: 'La Coquille', p: 14000, d: 'Un bateau à moteur. Le lac est à toi, et 10 places de plus.' }, voiture: { n: 'La Citronnette', p: 12000, d: 'Plus rapide qu’à pied, et 20 places dans le coffre.' }, coffre: { n: 'Remorque', p: 900, d: '60 places dans le coffre de la voiture.' },
   };
   const TOUT = { cannes: CANNES, moulinets: MOULINETS, hamecons: HAMECONS, leurres: LEURRES, mouches: MOUCHES, appats: APPATS, divers: DIVERS, detecteurs: DETECTEURS };
   const D0 = { or: 0, sac: [], malle: [], a: { cannes: ['bambou'], moulinets: ['tictac'], hamecons: ['simple'], leurres: ['grenouille'], mouches: ['seche'], divers: [], detecteurs: [] }, eq: { cannes: 'bambou', moulinets: 'tictac', hamecons: 'simple', leurres: 'grenouille', mouches: 'seche', appats: 'pain', detecteurs: '' }, app: {}, tre: {}, tv: {}, tn: [], papi: [], fouil: 0, lave: 0, tr: {}, ch: 0, pages: [], myst: {}, rig: 'leurre', etg: 2, vues: [], cof: [], port: [], q: {}, obj: 0, pos: null, bat: null, auto: null, vendu: 0, gagne: 0, cle: 0 };

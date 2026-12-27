@@ -8,7 +8,7 @@ Le jeu se reconstruit ici, petit à petit : formes simples et rondes, lumière d
 - `plan.js` : la carte de l’île tenue à deux mains (dessin fait par petits bouts dans les temps morts, dépliage, loupe, fiche de chaque lieu). Elle s’ouvre avec son bouton ou en continuant de dézoomer au-delà de `ZMAX` ; `LV` dans `jeu.js` est celui des deux (carnet ou carte) qu’on a en mains.
 - `canne.js` : la canne et les mains.
 - `pechemonde.js` : le pont entre le monde et la pêche (matières, ondes, gouttes, seau, nénuphars, canards, leurres).
-- `peche/` : la pêche elle-même, reprise de l'ancien jeu. `partie.js` : lancer, touche, combat, prise. `especes.js` : qui vit dans quel coin du lac. `fish.js`, `betes.js`, `fers.js` : les modèles. `peche.css` : l'affichage.
+- `peche/` : la pêche elle-même, reprise de l'ancien jeu. `partie.js` : lancer, touche, combat, prise. `especes.js` : qui vit dans quel coin du lac. `nouveaux.js` : les quarante prises ajoutées aux quatre premières zones. Le gros manteau (Zélie, 1500 pièces) ouvre le Lac Gelé : sans lui, `gelee()` dans `jeu.js` te change en glaçon. `fish.js`, `betes.js`, `fers.js` : les modèles. `peche.css` : l'affichage.
 - `grain.js` : la petite image peinte qui donne la matière (pinceau, bois, tricot, écailles).
 - `terres.js` : tout ce que l’agrandissement a ajouté (pied du Vieux Pic, canyon, marais, étangs, îlots, relief au loin). `terrain.js` fixe la forme de l’île entière.
 - `detecteur.js` : le détecteur de métaux (trésors tirés au sort chaque jour, balayage au doigt, pelle, fiche de la trouvaille). `tresors.js` : la liste des trésors et leurs dessins, gonflés en 3D. `dessous.js` : le Grille-Pain à ramasser au phare, monsieur Taupin et son troc, les boîtes de Papi, les lumières sous le lac, le rond dans l’herbe.

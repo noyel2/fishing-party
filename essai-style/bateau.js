@@ -4,7 +4,7 @@ import { matiere, U } from './rendu.js';
 import { autour, DOUX } from './decor.js';
 import { lac, PONT, PLANCHES } from './terrain.js';
 import { ressort } from './voiture.js';
-export const PRIXB = 50000, QUAI = [-1.62, -1.05, Math.PI], VB = 9.5;
+export const PRIXB = 14000, QUAI = [-1.62, -1.05, Math.PI], VB = 9.5;
 const T_ = '#2f8f94', K = '#fff1d6', R_ = '#e8513f', B = '#c28748', CR = '#e9e4da', PO = .17, tour = d => Math.atan2(Math.sin(d), Math.cos(d));
 // ce qui est dur sur l'eau : la vieille barque, en trois ronds
 const BARQUE = [-.85, 0, .85].map(o => [2.35 + Math.sin(.28) * o, -.6 + Math.cos(.28) * o, .5]);

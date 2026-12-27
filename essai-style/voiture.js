@@ -3,7 +3,7 @@ import { THREE, Lot, TAU, clamp, lerp, lisse } from './formes.js';
 import { matiere, U } from './rendu.js';
 import { HEURTE, autour } from './decor.js';
 import { haut, lac, monde, planche, hautP, PLANCHES } from './terrain.js';
-export const PRIX = 100000, EXPO = [1.45, 8.5, -.5], RAY = .48, LX = .56, LZ = 1.06;
+export const PRIX = 12000, EXPO = [1.45, 8.5, -.5], RAY = .48, LX = .56, LZ = 1.06;
 const tour = d => Math.atan2(Math.sin(d), Math.cos(d)), J = '#ffc21f', K = '#fff1d6', N = '#3b3540', CR = '#e9e4da';
 export const VMAX = 9, ressort = (o, b, dt) => { const n = Math.min(dt, .04); o.v += ((b - o.x) * 190 - o.v * 15) * n; o.x += o.v * n; };
 // le pont aide un peu : si on roule vers lui, la voiture se recentre toute seule
