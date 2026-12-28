@@ -7,3 +7,6 @@
 .ec{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;pointer-events:none;animation:cecl .6s cubic-bezier(.1,.8,.3,1) both}@keyframes cecl{from{transform:scale(.4)}60%{opacity:1}to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){#bes #bx{transition:none}}
 .lit #bas,.lit #annonce,.lit .cf{display:none!important}
+
+/* la carte se referme en touchant à côté : son bouton reste pour le clavier et les lecteurs d'écran */
+#bes.carte #bx:not(:focus-visible){opacity:0;pointer-events:none}

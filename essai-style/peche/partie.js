@@ -26,7 +26,7 @@
 
   // ---------- doigts ----------
   // le pouce reste posé, n'importe où. Vers le bas : la canne se lève et tire. Vers le haut : elle s'abaisse et on mouline fort.
-  const BAS = .58, pts = new Map(), keys = {}, fing = { id: null, down: 0, x: 0, y: 0, vx: 0, vy: 0, t: 0, dy: 9, mo: 0, de: 0, mv: 0 }, cv = $('c'), rb = $('reel'), at = e => e.isTrusted ? e.timeStamp : performance.now(), unit = () => Math.min(W.h, 900), grab = () => st === 'water' || st === 'fight' || st === 'bite';
+  const BAS = .58, pts = new Map(), keys = {}, fing = { id: null, down: 0, x: 0, y: 0, vx: 0, vy: 0, t: 0, dy: 9, mo: 0, de: 0, mv: 0 }, cv = $('c'), at = e => e.isTrusted ? e.timeStamp : performance.now(), unit = () => Math.min(W.h, 900), grab = () => st === 'water' || st === 'fight' || st === 'bite';
   const touch = () => { fing.down = pts.size + (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown ? 1 : 0) + (pad.tient ? 1 : 0); };
   // force du moulinet : pleine canne basse, nulle canne haute, et un coup de plus pendant qu'on l'abaisse
   function moulinet(dt) {
@@ -384,7 +384,7 @@
     // la zone d'ondes ne bouge que canne au repos : jamais de cassure dans l'eau
     if (st === 'ready' || st === 'whip') { simC.x = EYE.x - Math.sin(yaw) * 8.5; simC.z = EYE.z - Math.cos(yaw) * 8.5; } else if (st === 'cast' || st === 'water' || st === 'bite' || st === 'fight') { const p = st === 'cast' ? fly.b : st === 'water' ? lp : f.p, d = Math.max(.1, flat(p, EYE)), k = Math.max(8.5, d) / d, e = st === 'cast' ? 1 : ease(dt, 5); simC.x += (EYE.x + (p.x - EYE.x) * k - simC.x) * e; simC.z += (EYE.z + (p.z - EYE.z) * k - simC.z) * e; } simA = Math.min(.05, simA + dt); while (simA > 1 / 60) { simA -= 1 / 60; W.stepSim(simC.x, simC.z); }
     Snd.run(dt, st === 'cast' ? lv.length() * fly.k * 1.5 : 0, slip, T, wk, strain);
-    const g_ = grab(); put('reel', g_, v => { rb.hidden = !v; if (!v) rOff(); }); if (g_) { Gear.hub(proj).project(W.vcam); rb.style.transform = `translate(${(proj.x * .5 + .5) * W.w}px,${(-proj.y * .5 + .5) * W.h}px)`; } put('new', S.hold < 2.5 && !reel && (st === 'fight' || st === 'water' && t > 1.5), v => rb.classList.toggle('new', v));
+    const g_ = grab(); put('reel', g_, v => { if (!v) rOff(); });
     put('vig', Math.round(clamp(strain * .7, 0, .9) * 20) / 20, v => { $('vig').style.opacity = v; }); if (sayT > 0 && (sayT -= dt) <= 0) $('say').classList.remove('on'); linT = Math.max(0, linT - dt); put('lines', linT > 0, v => { $('lines').hidden = !v; });
     put('dist', st === 'cast' || st === 'fight' || st === 'water' && t < 2.2, v => { $('dist').style.opacity = v ? 1 : 0; }); if (st === 'cast' || st === 'fight') { put('pop', '', v => { }); if ($('dist').className) $('dist').className = ''; put('m', metres(st === 'cast' ? lp : f.p), v => { $('dist').textContent = v + ' m'; }); } else hud.m = null;
     const arm = st === 'ready' && armed && (!mou() || fo.on); put('pow', st === 'fight' || !!arm, v => { $('pow').hidden = !v; }); if (arm) put('ar', Math.round((mou() ? Math.max(.06, fo.n / 4) : clamp((peak - 70) / 55, .04, 1)) * 50) / 50, v => { $('pw').style.transform = `scaleX(${v})`; $('pow').dataset.l = v > .88 ? 3 : 1; }); if (st !== 'fight') hud.st = null; if (!arm) hud.ar = null; if (st === 'fight') put('st', Math.round(clamp(f.st / f.max, 0, 1) * 50) / 50, v => { $('pw').style.transform = `scaleX(${v})`; $('pow').dataset.l = v > .6 ? 2 : v > .25 ? 1 : 0; }); put('fury', !!(f && f.fury), v => $('pow').classList.toggle('fury', v));
