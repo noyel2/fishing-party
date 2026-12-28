@@ -1,5 +1,5 @@
 // L'habillage : réglages, accueil, rideau, petites annonces.
-const $ = i => document.getElementById(i), D0 = { vol: .8, vib: 1, jour: 12, qual: 'auto', tri: 0, or: 0, sec: 0, met: 'auto' };
+const $ = i => document.getElementById(i), D0 = { vol: .8, vib: 1, aide: 1, jour: 12, qual: 'auto', tri: 0, or: 0, sec: 0, met: 'auto' };
 export const OPT = window.OPT = { ...D0 }; try { const o = JSON.parse(localStorage.getItem('fp-options') || '{}'); for (const k in D0) if (typeof o[k] === typeof D0[k]) OPT[k] = o[k]; } catch (e) { }
 // sans le mode triche, on reste dans la première zone, le Grand Lac et son village (voir enclos.js)
 export const borne = () => !OPT.tri;

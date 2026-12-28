@@ -317,7 +317,7 @@
     else if (st === 'water' && bou()) s = (S.flot || 0) < 3 && t > 1 ? 'Attends que le bouchon plonge…' : ''; else if (st === 'water' && S.pop < 5 && still > .5 && t > 1.2) { s = 'Petits coups vers le bas'; }
     else if (st === 'bite') { s = 'Ferre ! Tire vers le bas'; hot = 1; }
     else if (st === 'fight') { if (f.fin) { if (S.fin < 3) { s = 'Sors-le ! Tire vers le bas'; hot = 1; } } else if (f.zw > 0) { s = 'Lâche tout !'; hot = 1; } else if (strain > .3) { s = 'Trop fort ! Laisse-le filer'; hot = 1; } else if (slack > 1) s = 'Mouline, ça se détend !'; else if (S.hold < 2.5 && !reel && slip < .05) s = 'Garde le pouce sur l’écran'; else if (S.geste < 2 && t > 2) { if (rp > 60) { s = 'Pouce vers le haut : mouline !'; } else { s = 'Pouce vers le bas : tire-le !'; } } }
-    if (s === tipK) return; tipK = s; $('tip').textContent = s; $('tip').className = (s ? 'on' : '') + (hot ? ' hot' : '');
+    if (window.OPT && !OPT.aide) s = ''; if (s === tipK) return; tipK = s; $('tip').textContent = s; $('tip').className = (s ? 'on' : '') + (hot ? ' hot' : '');
   }
   let linT = 0, linOn = 0; const lines = d => { if (!CALM) linT = Math.max(linT, d); };
   function lens(n) { for (let i = 0; i < n; i++) { const d = document.createElement('i'), s = 8 + Math.random() * 26; d.style.cssText = `left:${Math.random() * 96}%;top:${10 + Math.random() * 60}%;width:${s}px;height:${s * (1 + Math.random() * .4)}px`; $('lens').append(d); setTimeout(() => d.remove(), 2600); } }
