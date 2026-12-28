@@ -27,3 +27,7 @@ Le jeu se reconstruit ici, petit à petit : formes simples et rondes, lumière d
 - `rouille.js` : la vie du canyon (porte, relais, mine, bains, bivouac, village perché, plantes, âne), construite après le reste. Les plantes et objets s'y placent hors des chemins.
 - `manette.js` : la manette sur ordinateur. Bâton gauche pour marcher, conduire ou bouger la canne, gâchette droite pour mouliner, boutons reliés à ceux du jeu.
 - `ilots.js` : les îles du Grand Large ; `cavernes.js` : la grotte ; `citadins.js` et `plafond.js` : la Cité et son plafond d'eau.
+
+## Première zone fermée
+
+Sans le mode triche (`OPT.tri`), on reste autour du village et du ponton du Grand Lac : `enclos.js` pose la clôture et ses trois portillons « Bientôt », et `borne()` (dans `menus.js`) dit si la zone est fermée. La voiture, le bateau et les liens directs (#grotte, #ciel…) ne marchent alors plus. Pour ouvrir le jeu à tout le monde : faire renvoyer `false` à `borne()`, retirer les deux `OPT.tri` des liens directs, et les tests `OPT.tri` de `peche/boutique.js`.
