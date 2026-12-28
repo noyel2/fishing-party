@@ -2,7 +2,7 @@
 const Coins = (() => {
   const g = new THREE.Group(), L = [], ring = new THREE.RingGeometry(.85, 1, 48), disc = new THREE.CircleGeometry(1, 24); W.scene.add(g);
   const sh = new THREE.Shape(); sh.moveTo(.5, 0); sh.quadraticCurveTo(.2, .24, -.3, .05); sh.lineTo(-.55, .2); sh.lineTo(-.47, 0); sh.lineTo(-.55, -.2); sh.lineTo(-.3, -.05); sh.quadraticCurveTo(.2, -.24, .5, 0); const fish = new THREE.ShapeGeometry(sh, 8);
-  const mat = (color, opacity) => new THREE.MeshBasicMaterial({ color, opacity, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const mat = (color, opacity) => new THREE.MeshBasicMaterial({ color, opacity, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   const plat = (q, m, p) => { const o = new THREE.Mesh(q, m); o.rotation.x = -Math.PI / 2; o.renderOrder = 6; p.add(o); return o; };
   // ombre du leurre en vol : on voit où il va tomber
   const ombre = plat(disc, mat('#0d2a4a', .5), g); ombre.position.y = .03; ombre.visible = false;
@@ -21,7 +21,7 @@ const Coins = (() => {
   mk(); mk();
   function step(dt, libre, yaw, vus) {
     for (const s of L) {
-      s.t += dt; if (libre && s.t > s.life) s.off = 1; s.k = clamp(s.k + dt * (s.off ? -2.2 : 1.4), 0, 1); if (s.off && !s.k) { if (libre) place(s, yaw); else { s.o.visible = false; for (const j of s.sauts) j.p.visible = false; continue; } } s.o.visible = true;
+      s.t += dt; if (libre && s.t > s.life) s.off = 1; s.k = clamp(s.k + dt * (s.off ? -2.2 : 1.4), 0, 1); if (s.off && !s.k) { if (libre && !((s.pa = (s.pa || 0) - dt) > 0)) { place(s, yaw); s.pa = s.off ? .25 : 0; } else { s.o.visible = false; for (const j of s.sauts) j.p.visible = false; continue; } } s.o.visible = true;
       s.o.scale.setScalar(Math.max(.001, s.r * (1 - Math.pow(1 - s.k, 3)))); s.rings.forEach((m, i) => { const q = (s.t * .28 + i / 3) % 1; m.scale.setScalar(.3 + q * .7); m.position.y = .03; m.material.opacity = Math.sin(q * 3.1416) * .85; });
       s.fs.forEach((p, i) => { p.rotation.y += dt * (.9 + i * .25) * (i % 2 ? 1 : 1.2); });
       for (const j of s.sauts) {

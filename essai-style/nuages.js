@@ -2,6 +2,7 @@
 import { THREE, Lot, clamp, lisse, alea } from './formes.js';
 import { U, OMBRE_ } from './rendu.js';
 import { ZONE } from './terrain.js';
+import { elague } from './paquets.js';
 import { KN, ZN, LN, PONTON, PASSES, bancN, terreN } from './nuees.js';
 const f1 = x => x.toFixed(4), AMB = `uniform vec3 uSH[9],uSun,uSC;uniform float uEk;vec3 ambSH(vec3 n){return uSH[0]*.886227+uSH[1]*1.023328*n.y+uSH[2]*1.023328*n.z+uSH[3]*1.023328*n.x+uSH[4]*.858086*n.x*n.y+uSH[5]*.858086*n.y*n.z+uSH[6]*(.743125*n.z*n.z-.247708)+uSH[7]*.858086*n.x*n.z+uSH[8]*.429043*(n.x*n.x-n.y*n.y);}`;
 // la lumière dans un nuage : elle entre, tourne, et ressort rose dans les creux
@@ -68,6 +69,6 @@ export function* nuages(C, moi) {
   const V = []; for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 20 + (i * 37 % 46); V.push([Math.cos(a) * r, -13 - (i * 13 % 21), Math.sin(a) * r - 6, 3.4 + (i * 7 % 5) * .9]); } for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283 + (i % 3) * .06, r = 96 + (i * 29 % 60); V.push([Math.cos(a) * r, -9 + (i * 11 % 14), Math.sin(a) * r, 9 + (i * 5 % 7) * 1.6]); }
   for (let i = 0; i < 150; i++) { const q = i / 150 * 6.283; let r = 20; const x = d => LN[0] + Math.cos(q) * d, z = d => LN[1] + Math.sin(q) * d; while (r < 48 && bancN(x(r), z(r)) > .5) r += .25; const X = x(r), Z = z(r); if (terreN(X, Z) > -1.4) continue; if (PASSES.some(p => { const u = (X - p.x) * p.ax + (Z - p.z) * p.az; return u > -1 && u < p.l + 1 && Math.abs((Z - p.z) * p.ax - (X - p.x) * p.az) < 2.6; })) V.push([X, -2.5, Z, .95]); else V.push([X, -.75 - .4 * (i % 2), Z, 1.05 + .35 * (i % 3)]); }
   const mt = matNuage({ u: un, vh: 'uniform vec3 uFo;', w: 'float e=length(M[0].xyz)*.035;vec3 h=p*7.;float o=sin(h.x+1.7*sin(h.z))*sin(h.y*1.2+h.x*.6)*sin(h.z+h.y);w.xyz+=normalize(mat3(M)*n)*o*e;w.x+=min(3.5,length(M[0].xyz)*.3)*sin(uT*.03+w.z*.03);w.y+=.05*length(M[0].xyz)*sin(uT*.25+w.x*.05);', f: 'float dd=length(vW-cameraPosition);c=mix(c,uFo,smoothstep(26.,190.,dd)*.74);' }); mt.fragmentShader = 'uniform vec3 uFo;' + mt.fragmentShader; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
-  FO.forEach((g, k) => { const L = V.filter((_, i) => i % 3 === k), m = new THREE.InstancedMesh(g, mt, L.length); L.forEach(([x, y, z, s], i) => m.setMatrixAt(i, m4.compose(new THREE.Vector3(KN + x, y, z), q.setFromAxisAngle(Y, s > 8 ? Math.atan2(x, z) : i * 1.3), new THREE.Vector3(s * 1.15, s * .8, s)))); m.frustumCulled = false; C.add(m); }); un.FO = FO; return un; }
+  FO.forEach((g, k) => { const L = V.filter((_, i) => i % 3 === k), m = new THREE.InstancedMesh(g, mt, L.length); L.forEach(([x, y, z, s], i) => m.setMatrixAt(i, m4.compose(new THREE.Vector3(KN + x, y, z), q.setFromAxisAngle(Y, s > 8 ? Math.atan2(x, z) : i * 1.3), new THREE.Vector3(s * 1.15, s * .8, s)))); elague(m, 4, .4); C.add(m); }); un.FO = FO; return un; }
 // l'île vue d'en haut : où est son milieu, et combien de fois elle est plus petite
 export const FOND = -74, MINI = [0, -72, .34];

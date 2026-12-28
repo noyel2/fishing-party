@@ -3,6 +3,7 @@
 // au nord en haut de l'escalier la bibliothèque, au nord-est la cave, et au nord-ouest une chambre que personne n'a vue depuis longtemps.
 // Tout au bout du monde, plus loin que la baleine (x < -1900).
 import { THREE, clamp, lisse } from './formes.js';
+const h2_ = (a, b) => Math.sqrt(a * a + b * b); // appelé des millions de fois : bien plus vif que Math.hypot
 export const KM = -2000, MANO = x => x < -1900 && x > -2200, ZM = [KM - 40, -43, 80], SOLB = .3, HAUTB = 2.4;
 // ---------- les pièces : [x0, z0, x1, z1] ----------
 export const P_ = { hall: [-7, 13.2, 7, 25], salon: [-16, -8, 15, 12], serre: [-33, -8, -17.4, 13.4], bain: [16.4, -7.4, 31, 12], cave: [9.4, -27, 31, -9.2], biblio: [-16, -26.4, 8, -9], tresor: [-31.4, -26.4, -17.4, -9.4] };
@@ -15,13 +16,13 @@ export const ESC = [-3, -13.4, 3, -8.2]; // le grand escalier : il monte vers le
 export const DESC = [7.6, 12.4]; // l'escalier dérobé, de la bibliothèque à la cave
 const maison = (x, z) => Math.max(dansR(x, z, [-33.6, -27.6, 31.6, 13.8]), dansR(x, z, [-7.6, 9, 7.6, 25.6]));
 // ---------- les bassins ----------
-const galet = (x, z, a, b, u, v, f, o) => { const X = (x - a) / u, Z = (z - b) / v, q = Math.atan2(Z, X), l = Math.hypot(X, Z); return (1 + o * Math.sin(2 * q + f) + o * .9 * Math.sin(3 * q + f * 2.1) + o * .45 * Math.sin(5 * q + f * .7) - l) * Math.min(u, v); };
-const carre = (x, z, a, b, u, v, r) => { const X = Math.abs(x - a) - u + r, Z = Math.abs(z - b) - v + r; return r - Math.hypot(Math.max(X, 0), Math.max(Z, 0)) - Math.min(Math.max(X, Z), 0); };
+const galet = (x, z, a, b, u, v, f, o) => { const X = (x - a) / u, Z = (z - b) / v, q = Math.atan2(Z, X), l = h2_(X, Z); return (1 + o * Math.sin(2 * q + f) + o * .9 * Math.sin(3 * q + f * 2.1) + o * .45 * Math.sin(5 * q + f * .7) - l) * Math.min(u, v); };
+const carre = (x, z, a, b, u, v, r) => { const X = Math.abs(x - a) - u + r, Z = Math.abs(z - b) - v + r; return r - h2_(Math.max(X, 0), Math.max(Z, 0)) - Math.min(Math.max(X, Z), 0); };
 export const ILE = [-6.6, .6, 2.7], BAIGN = [23.7, 2.6, 5.7, 4.7], CANAL = [-20, -3.4, -12, 1.1];
 export const lacSalon = (x, z) => carre(x, z, -1, 2, 11.9, 6.6, 3.4) + .34 * Math.sin(x * .9 + 1) * Math.sin(z * .7 + x * .3);
-const ile = (x, z) => ILE[2] - Math.hypot((x - ILE[0]) / 1.15, z - ILE[1]) + .12 * Math.sin(x * 2 + z);
+const ile = (x, z) => ILE[2] - h2_((x - ILE[0]) / 1.15, z - ILE[1]) + .12 * Math.sin(x * 2 + z);
 const canal = (x, z) => Math.min(CANAL[3] + .1 * Math.sin(x * 1.3) - Math.abs(z - CANAL[1]), x - CANAL[0] + 3, CANAL[2] - x);
-export const mare = (x, z) => galet(x, z, -25.6, -1.4, 5, 4.7, .6, .07), bainD = (x, z) => { const X = (x - BAIGN[0]) / BAIGN[2], Z = (z - BAIGN[1]) / BAIGN[3], l = Math.hypot(X, Z); return (1 - l) * BAIGN[3] * (1 + .1 * Math.abs(X)); }, puits = (x, z) => galet(x, z, 21.4, -19.6, 7.4, 4.9, 2.1, .06);
+export const mare = (x, z) => galet(x, z, -25.6, -1.4, 5, 4.7, .6, .07), bainD = (x, z) => { const X = (x - BAIGN[0]) / BAIGN[2], Z = (z - BAIGN[1]) / BAIGN[3], l = h2_(X, Z); return (1 - l) * BAIGN[3] * (1 + .1 * Math.abs(X)); }, puits = (x, z) => galet(x, z, 21.4, -19.6, 7.4, 4.9, 2.1, .06);
 // la distance au bord : positive au sec, négative dans l'eau. Dehors, tout est inondé
 export const eauM = (x, z) => { const m = maison(x, z); if (m < 0) return m; let w = -9; if (z > -9 && x < 16) { w = Math.max(x > -17 ? lacSalon(x, z) : -9, canal(x, z), x < -16 ? mare(x, z) : -9); if (x > -14 && x < 4) w = Math.min(w, -ile(x, z)); } else if (x > 16 && z > -8) w = bainD(x, z); else if (x > 9 && z < -8) w = puits(x, z); return clamp(-w, -9, 6); };
 export const baieM = (x, z) => { const k = piece(x, z); return k === 'serre' ? 'serre' : k === 'bain' ? 'baignoire' : k === 'cave' ? 'cave' : 'salon'; }, BAIESM = { salon: 1, serre: 1, baignoire: 1, cave: 1 };
@@ -38,11 +39,11 @@ export const hautM = (x, z) => { const k = piece(x, z), e = eauM(x, z); if (Math
   if (k === 'bain') return SOLB; if (k === 'serre') return .04 + .3 * lisse(0, 1, e) + .06 * lisse(1, 2, e) * Math.sin(x * 1.1) * Math.sin(z * .9); return .02 + (SOLB - .02) * lisse(0, k === 'cave' ? .7 : 1.5, e); };
 export const solPlat = (x, z) => Math.min(hautM(x, z), z < -8.6 && x < 8.6 ? -3 : 9);
 // ---------- les ponts : un rayonnage tombé, une porte arrachée, une barrique ----------
-const pont = (id, x, z, ax, az, l, w, h) => { const n = Math.hypot(ax, az); return { id, pont: 1, x, z, ax: ax / n, az: az / n, l, w, h }; };
+const pont = (id, x, z, ax, az, l, w, h) => { const n = h2_(ax, az); return { id, pont: 1, x, z, ax: ax / n, az: az / n, l, w, h }; };
 export const PONTSM = [pont('rayon', -4.2, 8.9, -.36, -1, 6.9, .95, .24), pont('porte', -14.35, -1.55, 0, -1, 3.7, .95, .2)];
 for (const p of PONTSM) { const f = s => [p.x + p.ax * s, p.z + p.az * s], a = hautM(...f(0)), b = hautM(...f(p.l)); p.y = s => { const t = clamp(s / p.l, 0, 1); return a + (b - a) * t + p.h * Math.sin(Math.PI * t) ** .8; }; }
 export const PLANCHES_M = PONTSM.map(p => ({ ...p, x: p.x + KM }));
-export const allee = (x, z) => { if (x > -17) return 3; let d = 9; const R = [[-16, 8.1], [-20.4, 8.2], [-25.4, 7.4], [-30.4, 4.6], [-31.2, -1], [-29.4, -6.2], [-24, -7]]; for (let i = 1; i < R.length; i++) { const [a, b] = R[i - 1], [c, e] = R[i], u = c - a, w = e - b, t = clamp(((x - a) * u + (z - b) * w) / (u * u + w * w), 0, 1); d = Math.min(d, Math.hypot(x - a - u * t, z - b - w * t)); } return d - .72 - .06 * Math.sin(x * 2 + z * 1.6); };
+export const allee = (x, z) => { if (x > -17) return 3; let d = 9; const R = [[-16, 8.1], [-20.4, 8.2], [-25.4, 7.4], [-30.4, 4.6], [-31.2, -1], [-29.4, -6.2], [-24, -7]]; for (let i = 1; i < R.length; i++) { const [a, b] = R[i - 1], [c, e] = R[i], u = c - a, w = e - b, t = clamp(((x - a) * u + (z - b) * w) / (u * u + w * w), 0, 1); d = Math.min(d, h2_(x - a - u * t, z - b - w * t)); } return d - .72 - .06 * Math.sin(x * 2 + z * 1.6); };
 // ---------- les bougies : leur lumière est peinte sur les murs et sur le sol ----------
 export const BOUG = [[-6.2, 14.4, 1.6, 1], [6.2, 14.4, 1.6, 1], [-6.2, 23.4, 1.3, .8], [6.2, 23.4, 1.3, .8], [-3.3, 11.4, 1.5, 1], [3.3, 11.4, 1.5, 1], [-14.6, 10.8, 1.3, 1], [13.6, 10.9, 1.3, 1], [-13.6, -7.2, 1.7, 1.1], [-8.4, -7.3, 1.7, 1.1], [5.6, -7.3, 1.7, 1.1], [13.2, -6.8, 1.5, 1], [ILE[0] - .9, ILE[1] - .7, 1.6, 1.1], [-3.4, -8.1, 1.7, 1.1], [3.4, -8.1, 1.7, 1.1],
   [17.4, 11, 1.3, .9], [30, 11, 1.3, .9], [17.6, -7, 1.7, .9], [29.8, -7, 1.7, .9], [-18.6, 12.4, 1.1, .8], [-31.8, 11.6, 1.1, .8], [-31.9, -6.6, 1.1, .8], [-21.2, -6.9, 1, .7],

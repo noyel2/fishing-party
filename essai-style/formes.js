@@ -59,5 +59,7 @@ export class Lot {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let t = R; for (let j = 0; j < 60; j++) { const d = f(m[0] + x * t, m[1] + y * t, m[2] + z * t); if (d < .0008 * R) break; t -= d * .8; if (t < 0) { t = 0; break; } } const X = m[0] + x * t, Y = m[1] + y * t, Z = m[2] + z * t, d = f(X, Y, Z); p.setXYZ(i, X, Y, Z); v.set(f(X + e, Y, Z) - d, f(X, Y + e, Z) - d, f(X, Y, Z + e) - d).normalize(); N.setXYZ(i, v.x, v.y, v.z); }
     return this.add(g, c, o);
   }
+  // une fois posé, il ne sert plus : sa mémoire est rendue
+  vide() { for (const k of ['p', 'n', 'c', 's', 't', 'i', 'r']) this[k] = []; }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(this.s, 4)); g.setAttribute('aT', new THREE.Float32BufferAttribute(this.t, 4)); g.setIndex(this.i); g.userData.r = this.r; return g; }
 }

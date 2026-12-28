@@ -2,6 +2,7 @@
 import { THREE, Lot, clamp, lerp, lisse, TAU } from './formes.js';
 import { U } from './rendu.js';
 import { matNuage } from './nuages.js';
+import { elague } from './paquets.js';
 import { KV, CONE, CERCLE, NIDV, SOUF, BRAS, CAMP, BASS, RIV, hautV, laveV, terreV, coulV } from './braise.js';
 import { CLOCHE_V, BOITE } from './mauves.js';
 const PI = Math.PI, V = THREE.Vector3, FIN = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
@@ -10,7 +11,7 @@ export function* vies(C, moi, ctx) {
   const st = () => moi.S(), H = hautV, anim = [], M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), V1 = new V(), V2 = new V(), E4 = new THREE.Euler();
   const pc = (f, p, par = C, fin = .8) => { const L = new Lot(); L.fin = fin; f(L); const o = new THREE.Mesh(moi.tasse(L.geo()), moi.mat); o.position.set(...p); par.add(o); return o; };
   // ---------- les vapeurs : de petites boules de coton, blanches ou roses ----------
-  const boule = new THREE.SphereGeometry(1, 18, 13), nuee = (n, f) => { const o = new THREE.InstancedMesh(boule, matNuage(f ? { f } : {}), n); o.frustumCulled = false; C.add(o); let i = 0; return { o, met(x, y, z, s, sy = 1) { if (i < n && s > .004) o.setMatrixAt(i++, M4.compose(V1.set(KV + x, y, z), Q4, V2.set(s, s * sy, s))); }, fin() { o.count = i; o.instanceMatrix.needsUpdate = true; i = 0; } }; };
+  const boule = new THREE.SphereGeometry(1, 18, 13), nuee = (n, f) => { const o = elague(new THREE.InstancedMesh(boule, matNuage(f ? { f } : {}), n)); C.add(o); let i = 0; return { o, met(x, y, z, s, sy = 1) { if (i < n && s > .004) o.setMatrixAt(i++, M4.compose(V1.set(KV + x, y, z), Q4, V2.set(s, s * sy, s))); }, fin() { o.nb = i; o.instanceMatrix.needsUpdate = true; i = 0; } }; };
   const BL = nuee(300), RO = nuee(70, 'c*=mix(vec3(1.,.40,.56),vec3(1.,.74,.80),smoothstep(8.,17.,vW.y));'), EAU_ = nuee(90, 'c*=vec3(.42,.95,.98);');
   // là où la rivière de lave touche la mer, ça siffle doucement
   const vents = SOUF.map(p => p.map(([x, z]) => ({ x, z, y: H(x, z), jet: -9 })));

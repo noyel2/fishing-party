@@ -21,7 +21,7 @@ export const PASSES = PO.map(([a, b, A, B], i) => { const u = B[0] - A[0], w = B
 export const PONTON = { id: 'nues', x: 1.4, z: 19.8, ax: 0, az: -1, l: 7.8, w: .95 };
 // l'eau de la source : le bassin du haut, le bassin du bas, puis le ruisseau jusqu'aux nuages
 export const BASSIN = [11.4, -31.6, 3.1], RUIS = [[10.4, -30], [8.6, -27.8], [9.4, -25.6], [7.8, -23.4], [7.6, -21.4]];
-const seg = (x, z, a, b, c, e) => { const u = c - a, w = e - b, t = clamp(((x - a) * u + (z - b) * w) / (u * u + w * w), 0, 1); return Math.hypot(x - a - u * t, z - b - w * t); }, fil = (R, x, z) => { let d = 99; for (let i = 1; i < R.length; i++) d = Math.min(d, seg(x, z, ...R[i - 1], ...R[i])); return d; };
+const seg = (x, z, a, b, c, e) => { const u = c - a, w = e - b, t = clamp(((x - a) * u + (z - b) * w) / (u * u + w * w), 0, 1); return Math.hypot(x - a - u * t, z - b - w * t); }, fil = (R, x, z) => { let d = 99; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i]; d = Math.min(d, seg(x, z, a[0], a[1], b[0], b[1])); } return d; };
 export const ruisN = (x, z) => Math.min(fil(RUIS, x, z) - .5 - .08 * Math.sin(z * 2.1), Math.hypot((x - BASSIN[0]) / 1.12, z - BASSIN[1]) - BASSIN[2] - .22 * Math.sin(3 * Math.atan2(z - BASSIN[1], x - BASSIN[0]) + 1));
 // ---------- les chemins : une boucle qui passe par tous les ponts, et des bouts vers chaque chose à voir ----------
 const P_ = i => PASSES[i], deb = i => [P_(i).x - P_(i).ax * .2, P_(i).z - P_(i).az * .2], fin = i => [P_(i).x + P_(i).ax * (P_(i).l + .2), P_(i).z + P_(i).az * (P_(i).l + .2)];
