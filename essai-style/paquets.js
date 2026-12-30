@@ -1,11 +1,13 @@
 // Le décor immobile, envoyé à la carte graphique par paquets. Il est découpé en petites cases : à chaque image, seules celles
 // qui sont dans le champ partent, toutes ensemble. Plus les cases sont petites, moins on calcule de formes hors de l'écran.
 import { THREE } from './formes.js';
+import { plie } from './grenier.js';
 const M = new THREE.Matrix4(), F = new THREE.Frustum();
 // une fois les sommets chez la carte graphique, notre copie ne sert plus à rien : elle est rendue au téléphone
 let garde = 0; export const garder = () => { garde = 1; }; // l'atelier des ombres (?cuit) relit les sommets
-const rendre = function () { this.array = new this.array.constructor(0); };
-export const libere = g => { if (garde) return g; for (const k in g.attributes) g.attributes[k].onUpload(rendre); if (g.index) g.index.onUpload(rendre); return g; };
+// (les autres mondes, loin à l'ouest, sont d'abord confiés au grenier : il saura les ressortir)
+const rendre = function () { if (this.monde) plie(this); this.array = new this.array.constructor(0); };
+export const libere = g => { if (garde) return g; const w = g.boundingBox && g.boundingBox.max.x < -200 ? 1 : 0; for (const a of [...Object.values(g.attributes), g.index]) if (a) { a.monde = w; a.onUpload(rendre); } return g; };
 
 export class Paquets extends THREE.Mesh {
   // cases : { visible, i0, n } ; chacune est faite de petites cases qui se suivent dans l'index
@@ -43,7 +45,7 @@ export function paquets(g, m, t, omb) {
   const J = new Uint32Array(n), O = new Float64Array(bo); for (let i = 0; i < n; i += 3) { const q = T[i / 3], o = ou[q] * 6; let p = pos[q]; pos[q] += 3; for (let k = 0; k < 3; k++) { const v = I[i + k], a = v * 3, x = X[a], y = X[a + 1], z = X[a + 2]; J[p++] = v; if (x < O[o]) O[o] = x; if (x > O[o + 3]) O[o + 3] = x; if (y < O[o + 1]) O[o + 1] = y; if (y > O[o + 4]) O[o + 4] = y; if (z < O[o + 2]) O[o + 2] = z; if (z > O[o + 5]) O[o + 5] = z; } }
   for (let i = 0; i < O.length; i++) O[i] += i % 6 < 3 ? -1e-3 : 1e-3;
   const idx = new THREE.BufferAttribute(J, 1), forme = () => { const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(idx); return q; }, tout = forme(), bT = new THREE.Box3(), G = new THREE.Group();
-  for (const c of C) { const b = new THREE.Box3(); for (let q = de[c.j]; q < de[c.j + 1]; q++) { b.min.min(v.set(O[q * 6], O[q * 6 + 1], O[q * 6 + 2])); b.max.max(v.set(O[q * 6 + 3], O[q * 6 + 4], O[q * 6 + 5])); } bT.union(b); c.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); c.castShadow = !!omb; delete c.nb; c.forme = () => { const q = forme(); q.setDrawRange(c.i0, c.n); q.boundingSphere = c.boundingSphere; return q; }; }
+  for (const c of C) { const b = new THREE.Box3(); for (let q = de[c.j]; q < de[c.j + 1]; q++) { b.min.min(v.set(O[q * 6], O[q * 6 + 1], O[q * 6 + 2])); b.max.max(v.set(O[q * 6 + 3], O[q * 6 + 4], O[q * 6 + 5])); } bT.union(b); c.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); c.castShadow = !!omb; delete c.nb; c.forme = () => { const q = forme(); q.setDrawRange(c.i0, c.n); q.boundingSphere = c.boundingSphere; (tout.userData.formes ||= []).push(q); return q; }; }
   tout.boundingBox = bT; tout.boundingSphere = bT.getBoundingSphere(new THREE.Sphere()); libere(tout); if (!garde) g.setIndex(null);
   const o = new Paquets(tout, m, C, Int32Array.from(deb), Int32Array.from(nb), Float32Array.from(O), Int32Array.from(de)); o.castShadow = o.receiveShadow = !!omb; G.add(o); G.cases = C; return G;
 }

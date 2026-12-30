@@ -2,6 +2,7 @@
 import { THREE, clamp, lerp, lisse } from './formes.js';
 import { lac, chemin, neige, bois, sableux, monde, haut, pays, PLANCHES, ILES, MESAS } from './terrain.js';
 import { NOMS } from './vie.js';
+import { rendToile } from './grenier.js';
 const V = THREE.Vector3, PI = Math.PI, NC = 64, NL = 24, CALME = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // le papier (en points) et le monde (en pas) : le large, tout vide, est un peu resserré
 const LP = 1200, HP = 1740, X0 = -98, X1 = 90, Z0 = -107, Z1 = 85, CA = { x: 40, y: 218, w: 1120, h: 1094 };
@@ -159,7 +160,7 @@ export function plan(W, G, moi, LI) {
   // ce qui se voit sur la feuille : tant que rien n'a bougé, on ne la repeint pas
   let etat0 = ''; const etat = () => { const m = moi.ou(), S = moi.S(), r = q => q ? q.map(v => Math.round(v * 2)).join() : ''; return [OX, merF, choisi, r(m.auto), r(m.bateau), (S.lieux || []).length, choisi < 0 ? 0 : Object.keys(S.rec).length].join('|'); };
   function peint() {
-    if (!fini) return; etat0 = etat(); if (!tex) { feuille.width = LP; feuille.height = HP; tex = new THREE.CanvasTexture(feuille); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; mat.uniforms.m.value = tex; } g = feuille.getContext('2d'); g.drawImage(fond, 0, 0); const m = moi.ou(), S = moi.S(), vus = S.lieux || []; if (OX) peintLarge(S, vus); if (merF) fleche(OX ? 'L’île' : 'Le large', OX ? -1 : 1);
+    if (!fini) return; etat0 = etat(); if (!feuille.width || !tex) { feuille.width = LP; feuille.height = HP; } if (!tex) { tex = rendToile(new THREE.CanvasTexture(feuille), () => peint()); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; mat.uniforms.m.value = tex; } tex.garni(); g = feuille.getContext('2d'); g.drawImage(fond, 0, 0); const m = moi.ou(), S = moi.S(), vus = S.lieux || []; if (OX) peintLarge(S, vus); if (merF) fleche(OX ? 'L’île' : 'Le large', OX ? -1 : 1);
     for (const [q, f] of [[m.auto, D.voiture], [m.bateau, D.bateau]]) if (q && (q[0] > 98) === !!OX) pose(enX(q[0]), enY(q[1]) + 8, .95, () => { rond(0, -17, 37, '#fff6df'); trait(5); f(); }, 0);
     LX.forEach((l, i) => { if (i !== choisi) return; const x = enX(l.c[0]), y = enY(l.c[1]); g.setLineDash([18, 13]); rond(x, y, 58, null, 52); trait(12, '#fff6df'); trait(6, '#d8412f'); g.setLineDash([]); });
     // le cartouche du bas

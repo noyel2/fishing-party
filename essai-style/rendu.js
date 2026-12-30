@@ -1,6 +1,7 @@
 // La lumière : un grand soleil chaud, un ciel qui enveloppe tout, des ombres douces calculées d'avance.
 import { THREE, clamp } from './formes.js';
 import { glsl, ZONE } from './terrain.js';
+import { sansFond } from './grenier.js';
 // la neige, et la glace bleue parcourue de fines fêlures
 const NEI = `herbe=mix(herbe,mix(vec3(.50,.65,.86),vec3(.66,.79,.94),ton),ne);float f1=abs(sin(q.x*.55+1.4*sin(q.y*.42)+.25*sin(q.y*2.9))),f2=abs(sin(q.y*.6-1.3*sin(q.x*.5)+.22*sin(q.x*3.3)));vec3 gla=mix(vec3(.17,.47,.70),vec3(.33,.65,.84),smoothstep(-.1,2.9,d))*(.95+.1*ton);gla=mix(gla,vec3(.74,.90,.98),max(1.-smoothstep(.012,.03+px,f1),1.-smoothstep(.01,.026+px,f2))*.75+.55*smoothstep(.35,.0,d));sable=mix(sable,gla,ne);`;
 // coordonnées de la trame : face à la caméra vue du dessus, donc toujours régulière à l'écran, mais collée au monde
@@ -195,7 +196,7 @@ export function studio(R, f) { // f : 0 en plein jour, 1 au soleil couchant
   // lumière moyenne venant de chaque direction, mesurée dans le studio
   const sh = Array.from({ length: 9 }, () => new T3.Vector3()), RC = new T3.Raycaster(), d = new T3.Vector3(), N = 1600, col = new T3.Color(); s.updateMatrixWorld(true);
   if (f === 0 || f === 1) for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963; d.set(Math.cos(a) * r, y, Math.sin(a) * r); RC.set(new T3.Vector3(), d); const h = RC.intersectObjects(s.children)[0]; if (!h) continue; if (h.object.material.vertexColors) col.copy(A).lerp(d.y > 0 ? B : Z, clamp(Math.abs(d.y) * 2, 0, 1)); else col.copy(h.object.material.color); const b = [.282095, .488603 * d.y, .488603 * d.z, .488603 * d.x, 1.092548 * d.x * d.y, 1.092548 * d.y * d.z, .315392 * (3 * d.z * d.z - 1), 1.092548 * d.x * d.z, .546274 * (d.x * d.x - d.y * d.y)]; b.forEach((w, k) => { sh[k].x += col.r * w * 12.566 / N; sh[k].y += col.g * w * 12.566 / N; sh[k].z += col.b * w * 12.566 / N; }); }
-  const P = new T3.PMREMGenerator(R), t = P.fromScene(s, .03).texture; P.dispose(); t.userData = { sh }; return t;
+  const P = new T3.PMREMGenerator(R), q = P.fromScene(s, .03), t = q.texture; P.dispose(); sansFond(R, q); t.userData = { sh }; return t;
 }
 // ---------- préparation des ombres (faite une fois, au bureau) ----------
 export async function cuisson(R, deco, sol, nS = 90, nC = 220, gens = null) {

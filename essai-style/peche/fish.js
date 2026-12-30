@@ -22,7 +22,7 @@ const Fish = (() => {
       if (s.sk) s.sk(c, w, h); else if (s.cat) for (let i = 0; i < 16; i++) { c.fillStyle = '#5b61a6'; c.beginPath(); c.ellipse(150 + (i * 89 % 350), 14 + (i * 31 % 80), 20, 11, i, 0, 7); c.fill(); }
       else { c.lineWidth = 4; c.lineCap = 'round'; c.strokeStyle = 'rgba(22,33,63,.24)'; for (const [x, y] of [[230, 128], [286, 108], [286, 150], [342, 128], [398, 112], [398, 146]]) { c.beginPath(); c.arc(x, y, 13, -1.2, 1.2); c.stroke(); } }
       if (s.noeye && !s.teeth) return; c.strokeStyle = 'rgba(22,33,63,.75)'; c.lineWidth = 6; c.beginPath(); c.arc(112, h * .54, 44, -1, 1); c.stroke(); c.fillStyle = 'rgba(255,110,130,.55)'; c.beginPath(); c.ellipse(98, h * .6, 22, 14, 0, 0, 7); c.fill();
-    });
+    }, 0, 1);
   }
   const finTex = {}; const ft = c => finTex[c] || (finTex[c] = W.paint(64, 64, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(60,24,30,.17)'; g.lineWidth = 6; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 - 16, h); g.stroke(); } }, 1));
   const ball = new THREE.SphereGeometry(1, 18, 14), half = new THREE.SphereGeometry(1, 18, 8, 0, 6.2832, 0, 1.6);
