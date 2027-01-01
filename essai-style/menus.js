@@ -6,7 +6,7 @@ export const borne = () => !OPT.tri;
 // ---------- visite d'essai : l'adresse finit par #grotte et on arrive droit là-bas, avec une partie à part. La vraie partie n'est jamais touchée ----------
 export const VISITES = { grotte: ['La grotte', 'Descendre'], large: ['Le Grand Large', 'Prendre la mer'], cite: ['La Cité sous la mer', 'Plonger'], ville: ['La Cité, sans la descente', 'Entrer'], ciel: ['Les Îles du Ciel', 'S’envoler'], volcan: ['L’Île-Volcan', 'Se faire avaler'], manoir: ['Le Manoir Noyé', 'Entrer'], planete: ['Mirabou, l’autre planète', 'S’envoler'] };
 export const ESSAI = (() => { let s = ''; try { s = sessionStorage.getItem('fp-visite') || ''; if (s === 'non') sessionStorage.removeItem('fp-visite'); } catch (e) { } const n = s || location.hash.slice(1); return VISITES[n] && OPT.tri ? n : ''; })(); window.CLE = ESSAI ? 'fp-visite-1' : 'fp-monde-1';
-const visite = n => { try { sessionStorage.setItem('fp-visite', n || 'non'); } catch (e) { } location.hash = n; location.reload(); };
+const visite = n => { try { sessionStorage.setItem('fp-visite', n || 'non'); sessionStorage.setItem('fp-sanslogo', 1); } catch (e) { } location.hash = n; location.reload(); };
 const garde = () => { try { localStorage.setItem('fp-options', JSON.stringify(OPT)); } catch (e) { } };
 export function applique() { if (window.Snd_) Snd_.volume(OPT.vol); document.body.toggleAttribute('data-triche', !!OPT.tri); }
 // le rideau rond des vieux dessins animés : il se ferme, on change de lieu, il se rouvre
